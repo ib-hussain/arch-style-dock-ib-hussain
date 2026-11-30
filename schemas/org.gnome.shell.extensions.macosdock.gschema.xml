@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.macosdock"
+          path="/org/gnome/shell/extensions/macosdock/">
+    <key name="show-running-apps" type="b">
+      <default>true</default>
+      <summary>Show running apps</summary>
+      <description>Show apps that are open but not pinned, after the pinned apps</description>
+    </key>
+    <key name="show-apps-button" type="b">
+      <default>true</default>
+      <summary>Show the Show Apps button</summary>
+      <description>Show a button that opens the app grid, after the apps</description>
+    </key>
+    <key name="show-bin" type="b">
+      <default>true</default>
+      <summary>Show the Bin</summary>
+      <description>Show the Bin at the end of the dock, after a divider</description>
+    </key>
+    <key name="reserve-space" type="b">
+      <default>true</default>
+      <summary>Keep windows clear of the dock</summary>
+      <description>Reserve the strip the dock stands in, so that maximised windows stop above it instead of going behind it</description>
+    </key>
+    <key name="blur" type="b">
+      <default>true</default>
+      <summary>Background blur</summary>
+      <description>Blur what is behind the dock and its labels</description>
+    </key>
+  </schema>
+</schemalist>

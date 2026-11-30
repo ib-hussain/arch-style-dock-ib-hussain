@@ -1,0 +1,78 @@
+# Tests
+
+Everything here runs on plain Node (22 or later). It needs no GNOME Shell, no display and no browser.
+
+```bash
+npm run build        # the tests run the built extension in dist/
+node tests/run.mjs   # or: npm test, make test (which also builds)
+```
+
+`run.mjs` runs the three checks below, prints one line for each, and exits with 1 if any of them fails.
+
+## 1. The model against the page
+
+`src/lib/model` holds all of the dock's arithmetic: the boxes, the hover margins, the magnification, the CSS transitions
+and what is under the pointer. It is plain TypeScript with no GNOME imports, so it can be run next to the page it copies.
+
+The page, `macos-dock.html`, was run in headless Chromium (1920×1080, device pixel ratio 1) and recorded:
+
+| Recording | What it holds |
+| --- | --- |
+| `fixtures/dyn-*.json.gz` (11) | A scripted pointer path (enter, hold and leave; hop to the next icon; a slow and a fast sweep across the whole dock; the Bin; the dot; the dead bands around the icons; parking on the bottom strip). For every animation frame: computed margins, transforms, rectangles and `:hover` flags of all 15 items, the DOM events, and the CSS transition objects Chromium created (start times, keyframes, durations). |
+| `fixtures/settled.json.gz` | The page at rest and with the pointer parked on each of the 15 items, once everything has stopped moving: every computed value, and which element is topmost at each of 137 280 points around the dock. |
+
+`replay.mjs` gives the model each recording's pointer events, frame by frame, and compares every box, margin and scale with
+what Chromium computed. `settled.mjs` compares the settled geometry and the hit map. The tolerances are 0.02 px for margins,
+0.17 px for rectangles and 0.001 for scales. Chromium lays out on a grid of 1/64 px, which accounts for all of the remaining
+difference. Every `:hover` flag has to agree, and every one of the 16 × 137 280 hit-map points has to name the same element.
+
+```bash
+node tests/replay.mjs tests/fixtures/dyn-*.json.gz [--verbose]
+node tests/settled.mjs tests/fixtures/settled.json.gz [--verbose]
+```
+
+## 2. The extension against stand-ins for GNOME Shell
+
+`lifecycle.mjs` runs the built `dist/` code with stand-ins for `gi://…` and `resource:///org/gnome/shell/…` in
+`mock-shell/`. The stand-ins are strict: touching a destroyed actor throws, so does reading an unknown settings key, and an
+import that has no stand-in is an error. It checks that
+
+- enabling puts the dock on the screen and disabling takes all of it away (no handler, source, actor, timeline, file
+  monitor, menu or chrome is left; this is repeated three times), also while a menu is open and a rebuild is queued;
+- nothing polls: with nothing to animate, no frame is asked for and nothing is scheduled;
+- under hover, the actors show what a second, independent model computes from the same pointer and the same times, frame
+  by frame, and the frames stop when the dock has settled; hiding the dock stops them at once;
+- clicks, middle clicks, menus, the Bin, settings, monitor and scale changes, the preferences window, and that the schema,
+  the preferences, the stylesheet and the code agree on their keys and classes.
+
+`mutate.mjs` checks that these tests can fail. It breaks a copy of the build in 20 known ways, one at a time (a signal that
+is not disconnected, a timer that is not removed, a menu that is not destroyed, a box one pixel off, …) and expects the
+lifecycle tests to notice every one.
+
+```bash
+node tests/mutate.mjs
+```
+
+What this does not show: that GNOME Shell 50 has the methods the extension calls, and how the dock looks. The calls were
+checked by reading the GNOME Shell 50.6 source; the picture can only be judged on a running desktop.
+
+## Recording the page again
+
+`reference/record.cjs` makes the recordings. It is not needed to run the tests, and it needs Playwright:
+
+```bash
+npm install --no-save playwright && npx playwright install chromium
+node tests/reference/record.cjs --html path/to/macos-dock.html --out /tmp/recordings
+node tests/replay.mjs /tmp/recordings/dyn-*.json
+node tests/settled.mjs /tmp/recordings/settled.json
+```
+
+The page's pictures are replaced by generated squares while recording, so nothing is fetched from the network. If the
+page's CSS or script changes, the replay shows what no longer matches.
+
+A fresh recording can differ from the shipped ones by one frame at one moment. When this was written, a re-recording passed
+10 of 11 paths and all 16 settled states; in the fast sweep, a hover that started and was interrupted on the very next
+frame was answered by Chromium differently from the shipped recording: a margin 0.9 px off for one frame, and a container
+1.8 px wider for that frame. Chromium decides that case by whether the pointer event reaches the page before or after its
+animation clock ticks, and a recording does not show which. The model takes one of the two answers; neither is an error in
+the arithmetic.

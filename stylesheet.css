@@ -1,0 +1,58 @@
+/*
+ * The look of the dock, taken rule by rule from macos-dock.html, the page this extension copies.
+ *
+ * Only paint lives here. Sizes, positions, spacing and motion do not: the page's layout is computed by the model
+ * (src/lib/model) and applied by the view (src/lib/dockView.ts) as actor allocations and transforms, because St rounds
+ * every length in this file to whole pixels and the page's layout does not (a 1.5px divider, icons scaled by 1.1 to 1.5).
+ * The 5px dot and the 10px tooltip arrow are drawn with Cairo for the same reason.
+ */
+
+/* .dock-container
+ *   background: rgba(83, 83, 83, 0.25); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 16px
+ * In CSS the background also lies under the border, so the border's ring is the two layers on top of each other. St clears
+ * the background under a translucent border and paints the border colour alone. The border colour below is therefore
+ * the two layers composited: rgba(255, 255, 255, 0.18) over rgba(83, 83, 83, 0.25), in 8-bit arithmetic. */
+.macos-dock-container {
+  background-color: rgba(83, 83, 83, 0.25);
+  border: 1px solid rgba(164, 164, 164, 0.384);
+  border-radius: 16px;
+}
+
+/* .dock-container li .name
+ *   background: rgba(0, 0, 0, 0.5); color: rgba(255, 255, 255, 0.9); border-radius: 5px
+ * The page sets the tooltip in "San Francisco" at the browser's default size, 16px, weight 400. That face is a web font
+ * the page loads from Apple's CDN and is not redistributable, so it is used here when it is installed and the system's
+ * sans-serif stands in for it otherwise. The tooltip's width is always the measured width of the text, as in the page. */
+.macos-dock-tooltip {
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 5px;
+}
+
+.macos-dock-tooltip-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-family: "San Francisco", "San Francisco Display", "SF Pro Display", "SF Pro Text", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+/* .li-bin
+ *   border-left: 1.5px solid rgba(255, 255, 255, 0.4)
+ * The divider is an actor of its own, as wide as the browser makes that border at the monitor's scale. */
+.macos-dock-divider {
+  background-color: rgba(255, 255, 255, 0.4);
+}
+
+/* The "Show Apps" item. The page's icons are pictures of macOS apps; this item has none, so it is drawn to the same
+ * proportions as one: a rounded square with the macOS icon's corner radius (22.37%, of the 75px it is drawn at) and a
+ * glyph that follows the shell's own app-grid icon. */
+.macos-dock-showapps {
+  border-radius: 17px;
+  background-gradient-direction: vertical;
+  background-gradient-start: #f4f4f6;
+  background-gradient-end: #c4c4cc;
+}
+
+.macos-dock-showapps-glyph {
+  color: #3a3a42;
+  -st-icon-style: symbolic;
+}

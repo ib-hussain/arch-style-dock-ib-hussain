@@ -1,0 +1,988 @@
+// Stand-ins for the parts of GNOME Shell 50 that the extension calls, so that its own logic (lifecycle, signals, frames,
+// clicks, visibility, settings) can run under Node. They are written to be strict where GNOME is:
+//
+//   - any call on a destroyed actor throws, as it does in GJS ("already disposed");
+//   - disconnecting a handler that is not connected throws, and handler ids are per emitter, as for the shell's own
+//     EventEmitter;
+//   - GLib.source_remove() of an unknown source throws, and GSettings.get_boolean() of a key that is not in the schema
+//     throws (in the shell it aborts the process);
+//   - an unsupported constructor property or an unmocked module is an error, so nothing is silently accepted.
+//
+// What they cannot do is tell whether the real GNOME Shell has the method that is called: that was checked against the
+// shell's source and typings (see tests/README.md). These stand-ins prove the extension's logic, not GNOME's API.
+
+import { readFileSync } from "node:fs";
+
+const SCHEMA = new URL("../../schemas/org.gnome.shell.extensions.macosdock.gschema.xml", import.meta.url);
+
+export const world = {
+  /** Milliseconds. Advanced by `pump`; GLib.get_monotonic_time() reads it. */
+  clock: 0,
+  /** Where global.get_pointer() says the pointer is. */
+  pointer: [0, 0],
+  /** Every actor made since the last reset, to find the ones that were never destroyed. */
+  actors: [],
+  timelines: [],
+  idle: new Map(),
+  nextSource: 1,
+  fileMonitors: [],
+  pendingQueries: [],
+  launches: [],
+  popupManagers: [],
+  trashCount: 0,
+  /** Everything passed to console.error while a test runs. */
+  errors: [],
+  /** Called with the frame's time just before a timeline's frame is delivered. */
+  beforeFrame: null,
+};
+
+// ---------------------------------------------------------------------------------------------
+// Signals
+
+export class Emitter {
+  constructor() {
+    this._handlers = new Map();
+    this._nextId = 1;
+  }
+
+  _label() {
+    return this.constructor.name;
+  }
+
+  _alive() {}
+
+  connect(signal, callback) {
+    this._alive();
+    if (typeof callback !== "function") {
+      throw new TypeError(`${this._label()}.connect('${signal}'): the callback is not a function`);
+    }
+    const id = this._nextId++;
+    this._handlers.set(id, { signal, callback });
+    return id;
+  }
+
+  disconnect(id) {
+    this._alive();
+    if (!this._handlers.delete(id)) {
+      throw new Error(`${this._label()}: there is no handler with id ${id}`);
+    }
+  }
+
+  /** Runs the handlers in order; the first one to return true stops the emission, as for Clutter's event signals. */
+  emit(signal, ...args) {
+    this._alive();
+    for (const [id, handler] of [...this._handlers]) {
+      if (handler.signal !== signal || !this._handlers.has(id)) continue;
+      if (handler.callback(this, ...args)) return true;
+    }
+    return false;
+  }
+
+  liveHandlers() {
+    return [...this._handlers.values()].map((handler) => handler.signal);
+  }
+
+  reset() {
+    this._handlers.clear();
+    this._nextId = 1;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Actors (Clutter / St)
+
+class CairoContext {
+  constructor() {
+    this.calls = [];
+    this.disposed = false;
+  }
+  _record(name, args) {
+    if (this.disposed) throw new Error(`cairo: ${name}() after $dispose()`);
+    this.calls.push([name, ...args]);
+  }
+  setSourceRGBA(...args) {
+    this._record("setSourceRGBA", args);
+  }
+  arc(...args) {
+    this._record("arc", args);
+  }
+  fill(...args) {
+    this._record("fill", args);
+  }
+  moveTo(...args) {
+    this._record("moveTo", args);
+  }
+  lineTo(...args) {
+    this._record("lineTo", args);
+  }
+  closePath(...args) {
+    this._record("closePath", args);
+  }
+  $dispose() {
+    this.disposed = true;
+  }
+}
+
+export class Actor extends Emitter {
+  constructor(props = {}) {
+    super();
+    this._destroyed = false;
+    this.parent = null;
+    this.children = [];
+    this.x = 0;
+    this.y = 0;
+    this.w = null;
+    this.h = null;
+    this.tx = 0;
+    this.ty = 0;
+    this.sx = 1;
+    this.sy = 1;
+    this.pivot = [0, 0];
+    this.reactive = false;
+    this._visible = true;
+    this.effects = new Map();
+    for (const [key, value] of Object.entries(props)) this.setProp(key, value);
+    world.actors.push(this);
+  }
+
+  setProp(key, value) {
+    switch (key) {
+      case "visible":
+        this._visible = value;
+        break;
+      case "reactive":
+        this.reactive = value;
+        break;
+      case "name":
+      case "style_class":
+      case "x_align":
+      case "y_align":
+        this[key] = value;
+        break;
+      default:
+        throw new Error(`${this._label()}: unsupported property '${key}'`);
+    }
+  }
+
+  _label() {
+    return `${this.constructor.name}${this.name ? `#${this.name}` : ""}${
+      this.style_class ? `.${this.style_class}` : ""
+    }`;
+  }
+
+  _alive() {
+    if (this._destroyed) {
+      throw new Error(`Object ${this._label()} has been already disposed — impossible to access it`);
+    }
+  }
+
+  get visible() {
+    this._alive();
+    return this._visible;
+  }
+
+  show() {
+    this._alive();
+    this._visible = true;
+  }
+
+  hide() {
+    this._alive();
+    this._visible = false;
+  }
+
+  add_child(child) {
+    this._alive();
+    child._alive();
+    if (child.parent) throw new Error(`${child._label()} already has a parent`);
+    child.parent = this;
+    this.children.push(child);
+  }
+
+  remove_child(child) {
+    this._alive();
+    if (child.parent !== this) throw new Error(`${child._label()} is not a child of ${this._label()}`);
+    this.children = this.children.filter((c) => c !== child);
+    child.parent = null;
+  }
+
+  set_child_above_sibling(child, sibling) {
+    this._alive();
+    if (child.parent !== this) throw new Error(`${child._label()} is not a child of ${this._label()}`);
+    this.children = this.children.filter((c) => c !== child);
+    if (sibling === null) {
+      this.children.push(child);
+    } else {
+      const at = this.children.indexOf(sibling);
+      if (at < 0) throw new Error("set_child_above_sibling: the sibling is not a child");
+      this.children.splice(at + 1, 0, child);
+    }
+  }
+
+  set_position(x, y) {
+    this._alive();
+    this.x = x;
+    this.y = y;
+  }
+
+  set_size(w, h) {
+    this._alive();
+    this.w = w;
+    this.h = h;
+  }
+
+  set_translation(x, y, z) {
+    this._alive();
+    this.tx = x;
+    this.ty = y;
+    this.tz = z;
+  }
+
+  set_scale(x, y) {
+    this._alive();
+    this.sx = x;
+    this.sy = y;
+  }
+
+  set_pivot_point(x, y) {
+    this._alive();
+    this.pivot = [x, y];
+  }
+
+  set_reactive(reactive) {
+    this._alive();
+    this.reactive = reactive;
+  }
+
+  get_effect(name) {
+    this._alive();
+    return this.effects.get(name) ?? null;
+  }
+
+  add_effect_with_name(name, effect) {
+    this._alive();
+    if (this.effects.has(name)) throw new Error(`${this._label()} already has an effect named ${name}`);
+    this.effects.set(name, effect);
+  }
+
+  remove_effect_by_name(name) {
+    this._alive();
+    this.effects.delete(name);
+  }
+
+  destroy() {
+    this._alive();
+    for (const child of [...this.children]) child.destroy();
+    if (this.parent) {
+      this.parent.children = this.parent.children.filter((c) => c !== this);
+      this.parent = null;
+    }
+    this.emit("destroy");
+    this._destroyed = true;
+    this._handlers.clear();
+  }
+
+  reset() {
+    super.reset();
+    this.children = [];
+  }
+}
+
+class Widget extends Actor {}
+
+class Bin extends Widget {
+  setProp(key, value) {
+    if (key === "child") {
+      this.child = value;
+      this.add_child(value);
+    } else {
+      super.setProp(key, value);
+    }
+  }
+}
+
+/** The text is measured as 8px a character, so that widths are predictable. */
+class Label extends Widget {
+  set_text(text) {
+    this._alive();
+    this.text = text;
+  }
+
+  get_preferred_width(_forHeight) {
+    this._alive();
+    return [0, (this.text ?? "").length * 8];
+  }
+}
+
+class Icon extends Widget {
+  setProp(key, value) {
+    if (key === "icon_name" || key === "icon_size" || key === "gicon") this[key] = value;
+    else super.setProp(key, value);
+  }
+
+  set_gicon(gicon) {
+    this._alive();
+    this.gicon = gicon;
+  }
+}
+
+class DrawingArea extends Widget {
+  constructor(props) {
+    super(props);
+    this.contexts = [];
+  }
+
+  get_context() {
+    this._alive();
+    const context = new CairoContext();
+    this.contexts.push(context);
+    return context;
+  }
+}
+
+class Timeline extends Emitter {
+  static new_for_actor(actor, duration) {
+    const timeline = new Timeline(actor, duration);
+    world.timelines.push(timeline);
+    return timeline;
+  }
+
+  constructor(actor, duration) {
+    super();
+    this.actor = actor;
+    this.duration = duration;
+    this.running = false;
+    this.startedAt = 0;
+    this.starts = 0;
+  }
+
+  start() {
+    this.actor._alive();
+    if (this.running) return;
+    this.running = true;
+    this.startedAt = world.clock;
+    this.starts++;
+  }
+
+  stop() {
+    this.running = false;
+  }
+}
+
+export class Event {
+  constructor(type, x = 0, y = 0, button = 0) {
+    this._type = type;
+    this._x = x;
+    this._y = y;
+    this._button = button;
+  }
+  type() {
+    return this._type;
+  }
+  get_coords() {
+    return [this._x, this._y];
+  }
+  get_button() {
+    return this._button;
+  }
+}
+
+const Clutter = {
+  Actor,
+  Timeline,
+  EVENT_PROPAGATE: false,
+  EVENT_STOP: true,
+  BUTTON_PRIMARY: 1,
+  BUTTON_MIDDLE: 2,
+  BUTTON_SECONDARY: 3,
+  ActorAlign: { FILL: 0, START: 1, CENTER: 2, END: 3 },
+  EventType: { NOTHING: 0, KEY_PRESS: 1, KEY_RELEASE: 2, MOTION: 3, BUTTON_PRESS: 4, BUTTON_RELEASE: 5, ENTER: 6, LEAVE: 7 },
+};
+
+// ---------------------------------------------------------------------------------------------
+// Shell
+
+class BlurEffect {
+  constructor(props) {
+    this.mode = props.mode;
+    this.radius = props.radius;
+    this.brightness = props.brightness;
+  }
+  set_radius(radius) {
+    this.radius = radius;
+  }
+}
+
+export class FakeApp {
+  constructor(id, name, { running = false, canOpenNewWindow = true, desktop = true, actions = [] } = {}) {
+    this.id = id;
+    this.name = name;
+    this.running = running;
+    this.canOpenNewWindow = canOpenNewWindow;
+    this.desktop = desktop;
+    this.actions = actions;
+    this.calls = [];
+    this.iconActor = null;
+    this.iconSizes = [];
+  }
+  get_id() {
+    return this.id;
+  }
+  get_name() {
+    return this.name;
+  }
+  get_state() {
+    return this.running ? Shell.AppState.RUNNING : Shell.AppState.STOPPED;
+  }
+  can_open_new_window() {
+    return this.canOpenNewWindow;
+  }
+  open_new_window(workspace) {
+    this.calls.push(["open_new_window", workspace]);
+  }
+  activate() {
+    this.calls.push(["activate"]);
+  }
+  request_quit() {
+    this.calls.push(["request_quit"]);
+  }
+  launch_action(action, timestamp, workspace) {
+    this.calls.push(["launch_action", action, timestamp, workspace]);
+  }
+  get_app_info() {
+    if (!this.desktop) return null;
+    return {
+      list_actions: () => this.actions,
+      get_action_name: (action) => `Action ${action}`,
+    };
+  }
+  create_icon_texture(size) {
+    this.iconSizes.push(size);
+    this.iconActor = new Icon({ icon_name: this.id, icon_size: size });
+    return this.iconActor;
+  }
+}
+
+class AppSystem extends Emitter {
+  constructor() {
+    super();
+    this.running = [];
+  }
+  get_running() {
+    return [...this.running];
+  }
+  reset() {
+    super.reset();
+    this.running = [];
+  }
+}
+
+const Shell = {
+  BlurEffect,
+  BlurMode: { ACTOR: 0, BACKGROUND: 1 },
+  AppState: { STOPPED: 0, STARTING: 1, RUNNING: 2 },
+  AppSystem: { get_default: () => appSystem },
+};
+
+// ---------------------------------------------------------------------------------------------
+// GLib / Gio
+
+class GLibError extends Error {
+  constructor(domain, code, message) {
+    super(message);
+    this.domain = domain;
+    this.code = code;
+  }
+  matches(domain, code) {
+    return domain === this.domain && code === this.code;
+  }
+}
+
+const GLib = {
+  PRIORITY_DEFAULT: 0,
+  PRIORITY_DEFAULT_IDLE: 200,
+  SOURCE_REMOVE: false,
+  SOURCE_CONTINUE: true,
+  Error: GLibError,
+  idle_add(_priority, callback) {
+    const id = world.nextSource++;
+    world.idle.set(id, callback);
+    return id;
+  },
+  source_remove(id) {
+    if (!world.idle.delete(id)) {
+      throw new Error(`Source ID ${id} was not found when attempting to remove it`);
+    }
+    return true;
+  },
+  get_monotonic_time() {
+    return world.clock * 1000;
+  },
+};
+
+class Cancellable {
+  constructor() {
+    this.cancelled = false;
+  }
+  cancel() {
+    this.cancelled = true;
+  }
+}
+
+class FileMonitor extends Emitter {
+  constructor() {
+    super();
+    this.cancelled = false;
+  }
+  cancel() {
+    this.cancelled = true;
+    return true;
+  }
+}
+
+class File {
+  constructor(uri) {
+    this.uri = uri;
+  }
+  monitor_directory(_flags, _cancellable) {
+    const monitor = new FileMonitor();
+    world.fileMonitors.push(monitor);
+    return monitor;
+  }
+  query_info_async(attributes, _flags, _priority, cancellable, callback) {
+    if (attributes !== "trash::item-count") throw new Error(`unexpected attributes '${attributes}'`);
+    world.pendingQueries.push({ file: this, cancellable, callback });
+  }
+  query_info_finish(result) {
+    if (result.cancellable.cancelled) {
+      throw new GLibError(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED, "Operation was cancelled");
+    }
+    return {
+      get_attribute_uint32(name) {
+        if (name !== "trash::item-count") throw new Error(`unexpected attribute '${name}'`);
+        return world.trashCount;
+      },
+    };
+  }
+}
+
+const Gio = {
+  SettingsBindFlags: { DEFAULT: 0 },
+  FileMonitorFlags: { NONE: 0 },
+  FileQueryInfoFlags: { NONE: 0 },
+  IOErrorEnum: { CANCELLED: 19 },
+  Cancellable,
+  File: { new_for_uri: (uri) => new File(uri) },
+  ThemedIcon: { new_from_names: (names) => ({ names }) },
+  AppInfo: {
+    launch_default_for_uri_async(uri, context, cancellable, callback) {
+      world.launches.push({ uri, context, cancellable, callback });
+    },
+    launch_default_for_uri_finish(result) {
+      if (result.error) throw new Error(result.error);
+      return true;
+    },
+  },
+};
+
+/** GSettings, with the keys, types and defaults read from the extension's own schema file. */
+class Settings extends Emitter {
+  constructor() {
+    super();
+    this.schema = new Map();
+    const xml = readFileSync(SCHEMA, "utf8");
+    for (const match of xml.matchAll(/<key name="([^"]+)" type="([^"]+)">\s*<default>([^<]*)<\/default>/g)) {
+      this.schema.set(match[1], { type: match[2], value: match[3] === "true" });
+    }
+    this.values = new Map();
+    this.bindings = [];
+    this.reset();
+  }
+  _key(key, type) {
+    const entry = this.schema.get(key);
+    if (!entry) throw new Error(`g_settings_schema_get_value: key '${key}' is not in the schema`);
+    if (entry.type !== type) throw new Error(`key '${key}' is of type '${entry.type}', not '${type}'`);
+    return entry;
+  }
+  get_boolean(key) {
+    this._key(key, "b");
+    return this.values.get(key);
+  }
+  set_boolean(key, value) {
+    this._key(key, "b");
+    if (this.values.get(key) === value) return;
+    this.values.set(key, value);
+    this.emit(`changed::${key}`, key);
+    this.emit("changed", key);
+  }
+  bind(key, object, property, flags) {
+    this._key(key, "b");
+    this.bindings.push({ key, object, property, flags });
+  }
+  reset() {
+    super.reset();
+    this.bindings = [];
+    this.values = new Map([...this.schema].map(([key, entry]) => [key, entry.value]));
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Libraries of the shell's own (resource:///org/gnome/shell/...)
+
+class Stage extends Emitter {}
+class ThemeContext extends Emitter {}
+
+class Display extends Emitter {
+  constructor() {
+    super();
+    this.scale = 1;
+    this.fullscreen = false;
+  }
+  get_monitor_scale(index) {
+    if (index !== 0) throw new Error(`there is no monitor ${index}`);
+    return this.scale;
+  }
+  get_monitor_in_fullscreen(index) {
+    if (index !== 0) throw new Error(`there is no monitor ${index}`);
+    return this.fullscreen;
+  }
+  reset() {
+    super.reset();
+    this.scale = 1;
+    this.fullscreen = false;
+  }
+}
+
+class Overview extends Emitter {
+  constructor() {
+    super();
+    this.visible = false;
+    this.showAppsCalls = 0;
+  }
+  showApps() {
+    this.showAppsCalls++;
+  }
+  reset() {
+    super.reset();
+    this.visible = false;
+    this.showAppsCalls = 0;
+  }
+}
+
+const uiGroup = new Actor();
+
+class LayoutManager extends Emitter {
+  constructor() {
+    super();
+    this.chrome = new Map();
+    this.primaryMonitor = null;
+  }
+  addChrome(actor, params) {
+    actor._alive();
+    if (this.chrome.has(actor)) throw new Error(`${actor._label()} is chrome already`);
+    uiGroup.add_child(actor);
+    this.chrome.set(actor, params);
+  }
+  removeChrome(actor) {
+    if (!this.chrome.delete(actor)) throw new Error(`${actor._label()} is not chrome`);
+    uiGroup.remove_child(actor);
+  }
+  reset() {
+    super.reset();
+    this.chrome.clear();
+    this.primaryMonitor = { index: 0, x: 0, y: 0, width: 1920, height: 1080 };
+  }
+}
+
+class Favourites extends Emitter {
+  constructor() {
+    super();
+    this.apps = [];
+    this.known = [];
+  }
+  getFavorites() {
+    return [...this.apps];
+  }
+  isFavorite(id) {
+    return this.apps.some((app) => app.get_id() === id);
+  }
+  addFavorite(id) {
+    const app = this.known.find((a) => a.get_id() === id);
+    if (!app) return false;
+    this.apps.push(app);
+    this.emit("changed");
+    return true;
+  }
+  removeFavorite(id) {
+    const before = this.apps.length;
+    this.apps = this.apps.filter((app) => app.get_id() !== id);
+    if (this.apps.length === before) return false;
+    this.emit("changed");
+    return true;
+  }
+  reset() {
+    super.reset();
+    this.apps = [];
+    this.known = [];
+  }
+}
+
+class PopupMenuItem extends Emitter {
+  constructor(label) {
+    super();
+    this.label = label;
+  }
+}
+
+class PopupSeparatorMenuItem extends Emitter {}
+
+class PopupMenu extends Emitter {
+  constructor(source, arrowAlignment, arrowSide) {
+    super();
+    this.source = source;
+    this.arrowAlignment = arrowAlignment;
+    this.arrowSide = arrowSide;
+    this.actor = new Widget({ style_class: "popup-menu" });
+    this.items = [];
+    this.isOpen = false;
+    this.destroyed = false;
+  }
+  addMenuItem(item) {
+    if (this.destroyed) throw new Error("the menu has been destroyed");
+    this.items.push(item);
+  }
+  open(_animation) {
+    this.source._alive();
+    if (this.isOpen) return;
+    this.isOpen = true;
+    this.emit("open-state-changed", true);
+  }
+  close(_animation) {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    this.emit("open-state-changed", false);
+  }
+  /** As in the shell: destroying a menu closes it first, and closing is announced. */
+  destroy() {
+    if (this.destroyed) throw new Error("the menu has been destroyed already");
+    this.close();
+    this.destroyed = true;
+    this.actor.destroy();
+    this._handlers.clear();
+  }
+}
+
+class PopupMenuManager {
+  constructor(owner) {
+    owner._alive();
+    this.owner = owner;
+    this.menus = new Set();
+    world.popupManagers.push(this);
+  }
+  addMenu(menu) {
+    this.menus.add(menu);
+  }
+  removeMenu(menu) {
+    if (!this.menus.delete(menu)) throw new Error("removeMenu: the menu was not added");
+  }
+}
+
+class Extension {
+  constructor(metadata) {
+    this.metadata = metadata;
+  }
+  getSettings() {
+    return settings;
+  }
+}
+
+// Preferences (a separate process in GNOME, hence a separate library)
+class PreferencesGroup {
+  constructor(props) {
+    this.props = props;
+    this.rows = [];
+  }
+  add(row) {
+    this.rows.push(row);
+  }
+}
+class PreferencesPage {
+  constructor(props) {
+    this.props = props;
+    this.groups = [];
+  }
+  add(group) {
+    this.groups.push(group);
+  }
+}
+class SwitchRow {
+  constructor(props) {
+    this.props = props;
+    this.active = false;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The one shell there is
+
+export const settings = new Settings();
+export const stage = new Stage();
+export const themeContext = new ThemeContext();
+export const display = new Display();
+export const overview = new Overview();
+export const layoutManager = new LayoutManager();
+export const favourites = new Favourites();
+export const appSystem = new AppSystem();
+
+/** Everything that holds signal handlers and outlives the extension. */
+export const singletons = {
+  settings,
+  stage,
+  themeContext,
+  display,
+  overview,
+  layoutManager,
+  favourites,
+  appSystem,
+  uiGroup,
+};
+
+const St = {
+  Widget,
+  Bin,
+  Label,
+  Icon,
+  DrawingArea,
+  Side: { TOP: 0, RIGHT: 1, BOTTOM: 2, LEFT: 3 },
+  ThemeContext: {
+    get_for_stage(candidate) {
+      if (candidate !== stage) throw new Error("get_for_stage: not the stage");
+      return themeContext;
+    },
+  },
+};
+
+export const gi = { Clutter, St, Shell, Gio, GLib, Adw: { PreferencesPage, PreferencesGroup, SwitchRow } };
+
+export const resources = {
+  "resource:///org/gnome/shell/ui/main.js": { layoutManager, overview, uiGroup },
+  "resource:///org/gnome/shell/ui/appFavorites.js": { getAppFavorites: () => favourites },
+  "resource:///org/gnome/shell/ui/popupMenu.js": {
+    PopupMenuManager,
+    PopupMenu,
+    PopupMenuItem,
+    PopupSeparatorMenuItem,
+  },
+  "resource:///org/gnome/shell/ui/boxpointer.js": { PopupAnimation: { NONE: 0, SLIDE: 1, FADE: 2, FULL: 3 } },
+  "resource:///org/gnome/shell/extensions/extension.js": { Extension },
+  "resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js": { ExtensionPreferences: Extension },
+};
+
+// The shell's global object.
+globalThis.global = {
+  display,
+  stage,
+  get_pointer: () => [world.pointer[0], world.pointer[1], 0],
+  get_current_time: () => 12345,
+  create_app_launch_context: (timestamp, workspace) => ({ timestamp, workspace }),
+};
+
+// ---------------------------------------------------------------------------------------------
+// Driving the shell from a test
+
+/** Back to a fresh session: one 1920x1080 monitor at scale 1, nothing running, nothing pinned, every setting at its default. */
+export function resetWorld() {
+  world.clock = 0;
+  world.pointer = [100, 100];
+  world.timelines = [];
+  world.idle.clear();
+  world.nextSource = 1;
+  world.fileMonitors = [];
+  world.pendingQueries = [];
+  world.launches = [];
+  world.popupManagers = [];
+  world.trashCount = 0;
+  world.errors = [];
+  world.beforeFrame = null;
+  for (const emitter of Object.values(singletons)) emitter.reset();
+  world.actors = [];
+}
+
+/** Advance the clock by `dt` ms and deliver one frame to every running timeline. Returns how many frames were delivered. */
+export function pump(dt = 1000 / 60) {
+  world.clock += dt;
+  const running = world.timelines.filter((timeline) => timeline.running);
+  if (running.length > 1) throw new Error(`${running.length} timelines are running at once`);
+  for (const timeline of running) {
+    world.beforeFrame?.(world.clock);
+    timeline.emit("new-frame", world.clock - timeline.startedAt);
+  }
+  return running.length;
+}
+
+/** Pump until no timeline is running. Returns the number of frames it took. Throws if the dock never settles. */
+export function settle(limit = 600) {
+  let frames = 0;
+  for (let i = 0; i < limit; i++) {
+    if (pump() === 0) return frames;
+    frames++;
+  }
+  throw new Error(`the dock was still asking for frames after ${limit} frames`);
+}
+
+/** Run every pending idle source once, as the main loop would. Returns how many ran. */
+export function runIdle() {
+  let ran = 0;
+  for (const [id, callback] of [...world.idle]) {
+    if (!world.idle.has(id)) continue;
+    ran++;
+    if (callback() === GLib.SOURCE_REMOVE) world.idle.delete(id);
+  }
+  return ran;
+}
+
+/** Complete every pending asynchronous query of the Bin (cancelled ones complete with an error, as in GIO). */
+export function completeQueries() {
+  const pending = world.pendingQueries;
+  world.pendingQueries = [];
+  for (const query of pending) query.callback(query.file, { cancellable: query.cancellable });
+  return pending.length;
+}
+
+/** Finish the nth launch request, successfully or with an error message. */
+export function finishLaunch(index, error = null) {
+  const launch = world.launches[index];
+  launch.callback(null, { error });
+}
+
+/** Everything the extension left behind that it should not have. An empty list is a clean disable. */
+export function leaks() {
+  const found = [];
+  for (const [name, emitter] of Object.entries(singletons)) {
+    const live = emitter.liveHandlers();
+    if (live.length > 0) found.push(`${name} still has handlers for: ${live.join(", ")}`);
+  }
+  for (const actor of world.actors) {
+    if (!actor._destroyed) found.push(`actor not destroyed: ${actor._label()}`);
+  }
+  for (const timeline of world.timelines) {
+    if (timeline.running) found.push("a frame timeline is still running");
+    if (timeline.liveHandlers().length > 0) found.push("a frame timeline still has a handler");
+  }
+  for (const monitor of world.fileMonitors) {
+    if (!monitor.cancelled) found.push("a file monitor was not cancelled");
+    if (monitor.liveHandlers().length > 0) found.push("a file monitor still has a handler");
+  }
+  for (const query of world.pendingQueries) {
+    if (!query.cancellable.cancelled) found.push("an asynchronous query of the Bin was left running");
+  }
+  if (world.idle.size > 0) found.push(`${world.idle.size} idle source(s) left`);
+  if (layoutManager.chrome.size > 0) found.push(`${layoutManager.chrome.size} chrome actor(s) left`);
+  for (const manager of world.popupManagers) {
+    if (manager.menus.size > 0) found.push("a popup menu was left in the menu manager");
+  }
+  if (world.errors.length > 0) found.push(`console.error was called: ${world.errors.join(" | ")}`);
+  return found;
+}
+
+resetWorld();

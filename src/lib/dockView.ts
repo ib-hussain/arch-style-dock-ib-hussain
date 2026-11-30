@@ -1,0 +1,408 @@
+/**
+ * The dock's actors. This file only draws: every position, size, scale and visibility it applies comes from the
+ * geometry of model/dockModel.ts (the HTML dock's layout, hover and transitions), and every look it gives an actor
+ * comes from stylesheet.css (the HTML dock's CSS).
+ *
+ * Actor tree, bottom to top, which is the page's paint order:
+ *
+ *   root                 non-reactive strip along the bottom edge of the monitor
+ *     container          .dock-container   (reactive; carries the backdrop blur)
+ *     divider            .li-bin's border-left
+ *     icon, dot          each li's img and its `::after` dot, item after item
+ *     tooltip, arrow     .name and .name::after (one shared pair, moved to the hovered item)
+ *
+ * Every drawn box is a whole-pixel rectangle chosen by `paintGeometry`; an icon is placed at a whole-pixel position
+ * and then scaled and nudged with the actor's own transform (scale, translation), which is what the page does with
+ * `transform: scale() translateY()` on the img. The texture of an icon is rendered at its largest size (see icons.ts).
+ */
+
+import Clutter from "gi://Clutter";
+import Shell from "gi://Shell";
+import St from "gi://St";
+import { ICON_TEXTURE_SIZE } from "./icons.js";
+import { CSS, type Geometry, paintGeometry, type Rect } from "./model/dockModel.js";
+
+/** Height of the strip the dock is drawn in. The highest thing painted is the tooltip, 69px above the container. */
+const STRIP_HEIGHT = 160;
+
+/** `backdrop-filter: blur(13px)`: a Gaussian blur with a standard deviation of 13 CSS pixels. */
+const BLUR_SIGMA = 13;
+const BLUR_EFFECT = "macos-dock-blur";
+
+export interface ViewItem {
+  id: string;
+  label: string;
+  /** Whether this item gets the divider (`.li-bin`'s border-left) and the dot. */
+  hasDivider: boolean;
+  hasDot: boolean;
+  /** Called once per id, when the item first appears; the view owns the actor from then on. */
+  createIcon: () => Clutter.Actor;
+}
+
+export interface ViewInput {
+  /** The pointer entered, moved over or left a part of the dock: look at where it is on the next frame. */
+  onPointer(): void;
+  onPress(event: Clutter.Event): boolean;
+  onRelease(event: Clutter.Event): boolean;
+}
+
+/** The last box applied to an actor, so that unchanged values are not sent to Clutter again. */
+class RectPlacement {
+  private x = Number.NaN;
+  private y = Number.NaN;
+  private w = Number.NaN;
+  private h = Number.NaN;
+
+  apply(actor: Clutter.Actor, r: Rect, originX: number, originY: number): void {
+    const x = r.x - originX;
+    const y = r.y - originY;
+    if (x !== this.x || y !== this.y) {
+      actor.set_position(x, y);
+      this.x = x;
+      this.y = y;
+    }
+    if (r.w !== this.w || r.h !== this.h) {
+      actor.set_size(r.w, r.h);
+      this.w = r.w;
+      this.h = r.h;
+    }
+  }
+}
+
+/**
+ * The same for an icon, which keeps a whole-pixel position and puts the fraction into the actor's translation, so
+ * that a still icon is drawn on whole pixels whatever the allocation does with fractional positions.
+ */
+class IconPlacement {
+  private x = Number.NaN;
+  private y = Number.NaN;
+  private fx = Number.NaN;
+  private fy = Number.NaN;
+  private scale = Number.NaN;
+
+  apply(actor: Clutter.Actor, quad: Rect, originX: number, originY: number): void {
+    const wholeX = Math.floor(quad.x);
+    const wholeY = Math.floor(quad.y);
+    const fx = quad.x - wholeX;
+    const fy = quad.y - wholeY;
+    const scale = quad.w / ICON_TEXTURE_SIZE;
+    if (wholeX - originX !== this.x || wholeY - originY !== this.y) {
+      this.x = wholeX - originX;
+      this.y = wholeY - originY;
+      actor.set_position(this.x, this.y);
+    }
+    if (fx !== this.fx || fy !== this.fy) {
+      this.fx = fx;
+      this.fy = fy;
+      actor.set_translation(fx, fy, 0);
+    }
+    if (scale !== this.scale) {
+      this.scale = scale;
+      actor.set_scale(scale, scale);
+    }
+  }
+}
+
+interface ItemView {
+  id: string;
+  label: string;
+  icon: Clutter.Actor;
+  divider: St.Widget | null;
+  dot: St.DrawingArea | null;
+  iconPlacement: IconPlacement;
+  dividerPlacement: RectPlacement;
+  dotPlacement: RectPlacement;
+  /** False until the first placement, so that a new actor is never seen at the origin. */
+  placed: boolean;
+}
+
+export class DockView {
+  readonly root: St.Widget;
+  private readonly container: St.Widget;
+  private readonly tooltip: St.Bin;
+  private readonly tooltipLabel: St.Label;
+  private readonly arrow: St.DrawingArea;
+  private readonly containerPlacement = new RectPlacement();
+  private readonly tooltipPlacement = new RectPlacement();
+  private readonly arrowPlacement = new RectPlacement();
+  private items: ItemView[] = [];
+  private originX = 0;
+  private originY = 0;
+  private shownLabel = "";
+  private blurEnabled = false;
+  private scale: number;
+
+  constructor(
+    private readonly input: ViewInput,
+    scale: number,
+  ) {
+    this.scale = scale;
+
+    // Hidden until the dock has something to show and is allowed to be seen (see Dock.updateVisibility).
+    this.root = new St.Widget({ name: "macos-dock", reactive: false, visible: false });
+    this.container = new St.Widget({
+      style_class: "macos-dock-container",
+      reactive: true,
+      visible: false,
+    });
+    this.tooltipLabel = new St.Label({
+      style_class: "macos-dock-tooltip-label",
+      x_align: Clutter.ActorAlign.CENTER,
+      y_align: Clutter.ActorAlign.CENTER,
+    });
+    this.tooltip = new St.Bin({
+      style_class: "macos-dock-tooltip",
+      child: this.tooltipLabel,
+      reactive: true,
+      visible: false,
+    });
+    this.arrow = new St.DrawingArea({
+      style_class: "macos-dock-tooltip-arrow",
+      reactive: true,
+      visible: false,
+    });
+    this.arrow.connect("repaint", () => drawArrow(this.arrow));
+
+    this.root.add_child(this.container);
+    this.root.add_child(this.tooltip);
+    this.root.add_child(this.arrow);
+    this.wire(this.container);
+    this.wire(this.tooltip);
+    this.wire(this.arrow);
+  }
+
+  /** Put the strip along the bottom edge of a monitor; the model's viewport must be set to the same monitor. */
+  setMonitor(monitor: { x: number; y: number; width: number; height: number }): void {
+    this.originX = monitor.x;
+    this.originY = monitor.y + monitor.height - STRIP_HEIGHT;
+    this.root.set_position(this.originX, this.originY);
+    this.root.set_size(monitor.width, STRIP_HEIGHT);
+  }
+
+  /** The output's device scale: needed for the blur, whose radius is in device pixels. */
+  setScale(scale: number): void {
+    this.scale = scale;
+    for (const actor of [this.container, this.arrow]) {
+      const effect = actor.get_effect(BLUR_EFFECT);
+      if (effect instanceof Shell.BlurEffect) effect.set_radius(this.blurRadius());
+    }
+  }
+
+  /** The backdrop blur of `.dock-container` and of the tooltip's arrow, the only two boxes with a backdrop-filter. */
+  setBlur(enabled: boolean): void {
+    if (enabled === this.blurEnabled) return;
+    this.blurEnabled = enabled;
+    for (const actor of [this.container, this.arrow]) {
+      if (enabled) {
+        actor.add_effect_with_name(
+          BLUR_EFFECT,
+          new Shell.BlurEffect({
+            mode: Shell.BlurMode.BACKGROUND,
+            radius: this.blurRadius(),
+            brightness: 1,
+          }),
+        );
+      } else {
+        actor.remove_effect_by_name(BLUR_EFFECT);
+      }
+    }
+  }
+
+  /**
+   * Width of a tooltip for this text: the text plus the page's 15px of padding on both sides. Needs the strip to be on
+   * the stage (the font comes from the theme).
+   */
+  measureTooltip(text: string): number {
+    this.tooltipLabel.set_text(text);
+    this.shownLabel = text;
+    const [, natural] = this.tooltipLabel.get_preferred_width(-1);
+    return natural + 2 * CSS.namePaddingX;
+  }
+
+  iconOf(id: string): Clutter.Actor | null {
+    return this.items.find((item) => item.id === id)?.icon ?? null;
+  }
+
+  /** Bring the actors in line with a new list, keeping the actors of items that stay. */
+  setItems(entries: ViewItem[]): void {
+    const previous = new Map(this.items.map((item) => [item.id, item]));
+    const next: ItemView[] = [];
+    for (const entry of entries) {
+      let item = previous.get(entry.id);
+      if (item) previous.delete(entry.id);
+      else item = this.createItem(entry);
+      item.label = entry.label;
+      this.syncDot(item, entry.hasDot);
+      next.push(item);
+    }
+    for (const removed of previous.values()) {
+      removed.icon.destroy();
+      removed.divider?.destroy();
+      removed.dot?.destroy();
+    }
+    this.items = next;
+    this.restack();
+  }
+
+  /** Draw one frame of the model's geometry. `hoveredLi` is the item whose tooltip is shown, or -1. */
+  apply(geometry: Geometry, hoveredLi: number): void {
+    const paint = paintGeometry(geometry);
+    const ox = this.originX;
+    const oy = this.originY;
+
+    if (!this.container.visible) this.container.show();
+    this.containerPlacement.apply(this.container, paint.container, ox, oy);
+
+    const count = Math.min(this.items.length, paint.items.length);
+    for (let i = 0; i < count; i++) {
+      const item = this.items[i];
+      const part = paint.items[i];
+      item.iconPlacement.apply(item.icon, part.icon, ox, oy);
+      if (item.divider && part.divider) {
+        item.dividerPlacement.apply(item.divider, part.divider, ox, oy);
+        if (!item.divider.visible) item.divider.show();
+      }
+      if (item.dot && part.dot) {
+        item.dotPlacement.apply(item.dot, part.dot, ox, oy);
+        if (!item.dot.visible) item.dot.show();
+      }
+      if (!item.placed) {
+        item.placed = true;
+        item.icon.show();
+      }
+    }
+
+    const hovered = hoveredLi >= 0 && hoveredLi < count ? paint.items[hoveredLi] : null;
+    if (hovered?.name && hovered.arrow) {
+      const label = this.items[hoveredLi].label;
+      if (label !== this.shownLabel) {
+        this.tooltipLabel.set_text(label);
+        this.shownLabel = label;
+      }
+      this.tooltipPlacement.apply(this.tooltip, hovered.name, ox, oy);
+      this.arrowPlacement.apply(this.arrow, hovered.arrow, ox, oy);
+      if (!this.tooltip.visible) this.tooltip.show();
+      if (!this.arrow.visible) this.arrow.show();
+    } else {
+      if (this.tooltip.visible) this.tooltip.hide();
+      if (this.arrow.visible) this.arrow.hide();
+    }
+  }
+
+  destroy(): void {
+    this.items = [];
+    this.root.destroy();
+  }
+
+  // -------------------------------------------------------------------------------------------
+
+  private blurRadius(): number {
+    // Shell.BlurEffect's radius is twice the Gaussian's sigma, and counts device pixels.
+    return Math.round(2 * BLUR_SIGMA * this.scale);
+  }
+
+  private createItem(entry: ViewItem): ItemView {
+    const icon = entry.createIcon();
+    icon.set_reactive(true);
+    icon.set_pivot_point(0, 0);
+    icon.hide();
+    this.root.add_child(icon);
+    this.wire(icon);
+
+    let divider: St.Widget | null = null;
+    if (entry.hasDivider) {
+      divider = new St.Widget({
+        style_class: "macos-dock-divider",
+        reactive: false,
+        visible: false,
+      });
+      this.root.add_child(divider);
+    }
+    return {
+      id: entry.id,
+      label: entry.label,
+      icon,
+      divider,
+      dot: null,
+      iconPlacement: new IconPlacement(),
+      dividerPlacement: new RectPlacement(),
+      dotPlacement: new RectPlacement(),
+      placed: false,
+    };
+  }
+
+  private syncDot(item: ItemView, wanted: boolean): void {
+    if (wanted && !item.dot) {
+      const dot = new St.DrawingArea({
+        style_class: "macos-dock-dot",
+        reactive: false,
+        visible: false,
+      });
+      dot.connect("repaint", () => drawDot(dot));
+      this.root.add_child(dot);
+      item.dot = dot;
+    } else if (!wanted && item.dot) {
+      item.dot.destroy();
+      item.dot = null;
+    }
+  }
+
+  /** Paint order: container, dividers, then each item's icon and dot in turn, then the tooltip. */
+  private restack(): void {
+    const order: Clutter.Actor[] = [this.container];
+    for (const item of this.items) {
+      if (item.divider) order.push(item.divider);
+    }
+    for (const item of this.items) {
+      order.push(item.icon);
+      if (item.dot) order.push(item.dot);
+    }
+    order.push(this.tooltip, this.arrow);
+    for (const actor of order) this.root.set_child_above_sibling(actor, null);
+  }
+
+  /**
+   * Everything that can be under the pointer wakes the frame ticker; presses and releases go to the dock. These handlers
+   * are connected to actors this view creates and destroys, so they go away with the actors.
+   */
+  private wire(actor: Clutter.Actor): void {
+    const pointer = () => {
+      this.input.onPointer();
+      return Clutter.EVENT_PROPAGATE;
+    };
+    actor.connect("enter-event", pointer);
+    actor.connect("motion-event", pointer);
+    actor.connect("leave-event", pointer);
+    actor.connect("button-press-event", (_actor: Clutter.Actor, event: Clutter.Event) =>
+      this.input.onPress(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE,
+    );
+    actor.connect("button-release-event", (_actor: Clutter.Actor, event: Clutter.Event) =>
+      this.input.onRelease(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE,
+    );
+  }
+}
+
+/** `.li-1::after`: a 5x5 box with `border-radius: 50%` and `background: rgba(255, 255, 255, 0.5)`. */
+function drawDot(area: St.DrawingArea): void {
+  const cr = area.get_context();
+  const r = CSS.dotSize / 2;
+  cr.setSourceRGBA(1, 1, 1, 0.5);
+  cr.arc(r, r, r, 0, 2 * Math.PI);
+  cr.fill();
+  cr.$dispose();
+}
+
+/**
+ * `.name::after`: a zero-size box whose 10px borders make a 20x10 triangle: left and right borders transparent, the top
+ * border `rgba(0, 0, 0, 0.5)`, so the visible shape is the downward triangle (0,0) (20,0) (10,10).
+ */
+function drawArrow(area: St.DrawingArea): void {
+  const cr = area.get_context();
+  cr.setSourceRGBA(0, 0, 0, 0.5);
+  cr.moveTo(0, 0);
+  cr.lineTo(2 * CSS.arrowHalfWidth, 0);
+  cr.lineTo(CSS.arrowHalfWidth, CSS.arrowHeight);
+  cr.closePath();
+  cr.fill();
+  cr.$dispose();
+}
