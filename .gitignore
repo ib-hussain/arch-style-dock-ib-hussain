@@ -3,6 +3,7 @@ dist/
 dist-legacy/
 *.js.map
 schemas/*.compiled
+arch-style-dock@*.zip
 
 # Internal docs
 ROADMAP.md

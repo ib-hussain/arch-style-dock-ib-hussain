@@ -25,6 +25,7 @@ export const world = {
   actors: [],
   timelines: [],
   idle: new Map(),
+  timeouts: new Map(),
   nextSource: 1,
   fileMonitors: [],
   pendingQueries: [],
@@ -138,6 +139,7 @@ export class Actor extends Emitter {
     this.ty = 0;
     this.sx = 1;
     this.sy = 1;
+    this.translation_y = 0;
     this.pivot = [0, 0];
     this.reactive = false;
     this._visible = true;
@@ -243,6 +245,14 @@ export class Actor extends Emitter {
     this._alive();
     this.sx = x;
     this.sy = y;
+  }
+
+  remove_all_transitions() { this._alive(); }
+  ease({ translation_y, duration, mode }) {
+    this._alive();
+    if (duration !== 200 || mode !== Clutter.AnimationMode.EASE_IN_OUT_QUAD)
+      throw new Error("unexpected dock reveal animation");
+    this.translation_y = translation_y;
   }
 
   set_pivot_point(x, y) {
@@ -389,6 +399,7 @@ export class Event {
 }
 
 const Clutter = {
+  AnimationMode: { EASE_IN_OUT_QUAD: 1 },
   Actor,
   Timeline,
   EVENT_PROPAGATE: false,
@@ -510,8 +521,13 @@ const GLib = {
     world.idle.set(id, callback);
     return id;
   },
+  timeout_add(_priority, delay, callback) {
+    const id = world.nextSource++;
+    world.timeouts.set(id, { deadline: world.clock + delay, callback });
+    return id;
+  },
   source_remove(id) {
-    if (!world.idle.delete(id)) {
+    if (!world.idle.delete(id) && !world.timeouts.delete(id)) {
       throw new Error(`Source ID ${id} was not found when attempting to remove it`);
     }
     return true;
@@ -545,6 +561,9 @@ class File {
   constructor(uri) {
     this.uri = uri;
   }
+  query_exists(_cancellable) {
+    return this.uri === "/mock/custom-icon.png";
+  }
   monitor_directory(_flags, _cancellable) {
     const monitor = new FileMonitor();
     world.fileMonitors.push(monitor);
@@ -573,7 +592,8 @@ const Gio = {
   FileQueryInfoFlags: { NONE: 0 },
   IOErrorEnum: { CANCELLED: 19 },
   Cancellable,
-  File: { new_for_uri: (uri) => new File(uri) },
+  File: { new_for_uri: (uri) => new File(uri), new_for_path: (path) => new File(path) },
+  FileIcon: class { constructor({ file }) { this.file = file; } },
   ThemedIcon: { new_from_names: (names) => ({ names }) },
   AppInfo: {
     launch_default_for_uri_async(uri, context, cancellable, callback) {
@@ -593,7 +613,7 @@ class Settings extends Emitter {
     this.schema = new Map();
     const xml = readFileSync(SCHEMA, "utf8");
     for (const match of xml.matchAll(/<key name="([^"]+)" type="([^"]+)">\s*<default>([^<]*)<\/default>/g)) {
-      this.schema.set(match[1], { type: match[2], value: match[3] === "true" });
+      this.schema.set(match[1], { type: match[2], value: match[2] === "b" ? match[3] === "true" : match[3].slice(1, -1) });
     }
     this.values = new Map();
     this.bindings = [];
@@ -609,6 +629,17 @@ class Settings extends Emitter {
     this._key(key, "b");
     return this.values.get(key);
   }
+  get_string(key) {
+    this._key(key, "s");
+    return this.values.get(key);
+  }
+  set_string(key, value) {
+    this._key(key, "s");
+    if (this.values.get(key) === value) return;
+    this.values.set(key, value);
+    this.emit(`changed::${key}`, key);
+    this.emit("changed", key);
+  }
   set_boolean(key, value) {
     this._key(key, "b");
     if (this.values.get(key) === value) return;
@@ -617,7 +648,7 @@ class Settings extends Emitter {
     this.emit("changed", key);
   }
   bind(key, object, property, flags) {
-    this._key(key, "b");
+    if (!this.schema.has(key)) throw new Error(`unknown setting ${key}`);
     this.bindings.push({ key, object, property, flags });
   }
   reset() {
@@ -659,6 +690,7 @@ class Overview extends Emitter {
     super();
     this.visible = false;
     this.showAppsCalls = 0;
+    this.dash = new Actor();
   }
   showApps() {
     this.showAppsCalls++;
@@ -667,6 +699,7 @@ class Overview extends Emitter {
     super.reset();
     this.visible = false;
     this.showAppsCalls = 0;
+    this.dash.show();
   }
 }
 
@@ -677,6 +710,7 @@ class LayoutManager extends Emitter {
     super();
     this.chrome = new Map();
     this.primaryMonitor = null;
+    this.overviewGroup = new Actor();
   }
   addChrome(actor, params) {
     actor._alive();
@@ -791,6 +825,7 @@ class PopupMenuManager {
 class Extension {
   constructor(metadata) {
     this.metadata = metadata;
+    this.path = "/mock/extensions/arch-style-dock@ib-hussain";
   }
   getSettings() {
     return settings;
@@ -822,6 +857,7 @@ class SwitchRow {
     this.active = false;
   }
 }
+class EntryRow extends SwitchRow {}
 
 // ---------------------------------------------------------------------------------------------
 // The one shell there is
@@ -863,7 +899,7 @@ const St = {
   },
 };
 
-export const gi = { Clutter, St, Shell, Gio, GLib, Adw: { PreferencesPage, PreferencesGroup, SwitchRow } };
+export const gi = { Clutter, St, Shell, Gio, GLib, Adw: { PreferencesPage, PreferencesGroup, SwitchRow, EntryRow } };
 
 export const resources = {
   "resource:///org/gnome/shell/ui/main.js": { layoutManager, overview, uiGroup },
@@ -897,6 +933,7 @@ export function resetWorld() {
   world.pointer = [100, 100];
   world.timelines = [];
   world.idle.clear();
+  world.timeouts.clear();
   world.nextSource = 1;
   world.fileMonitors = [];
   world.pendingQueries = [];
@@ -912,6 +949,13 @@ export function resetWorld() {
 /** Advance the clock by `dt` ms and deliver one frame to every running timeline. Returns how many frames were delivered. */
 export function pump(dt = 1000 / 60) {
   world.clock += dt;
+  for (const [id, source] of [...world.timeouts]) {
+    if (world.clock >= source.deadline) {
+      world.timeouts.delete(id);
+      if (source.callback() === GLib.SOURCE_CONTINUE)
+        world.timeouts.set(id, { ...source, deadline: world.clock + dt });
+    }
+  }
   const running = world.timelines.filter((timeline) => timeline.running);
   if (running.length > 1) throw new Error(`${running.length} timelines are running at once`);
   for (const timeline of running) {
@@ -978,6 +1022,9 @@ export function leaks() {
     if (!query.cancellable.cancelled) found.push("an asynchronous query of the Bin was left running");
   }
   if (world.idle.size > 0) found.push(`${world.idle.size} idle source(s) left`);
+  if (world.timeouts.size > 0) found.push(`${world.timeouts.size} timeout source(s) left`);
+  if (layoutManager.overviewGroup.children.length > 0) found.push("overview actor left");
+  if (!overview.dash.visible) found.push("built-in dash left hidden");
   if (layoutManager.chrome.size > 0) found.push(`${layoutManager.chrome.size} chrome actor(s) left`);
   for (const manager of world.popupManagers) {
     if (manager.menus.size > 0) found.push("a popup menu was left in the menu manager");

@@ -22,9 +22,9 @@ import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import St from "gi://St";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
-import { AppSource, BIN_ID, type DockEntry } from "./appSource.js";
+import { AppSource, BIN_ID, type DockEntry, SHOW_APPS_ID } from "./appSource.js";
 import { DockMenu } from "./contextMenu.js";
-import { DockView, binGicon, createIcon, type ViewItem } from "./dockView.js";
+import { binGicon, createIcon, DockView, type ViewItem } from "./dockView.js";
 import { FrameTicker } from "./frameTicker.js";
 import { CSS, DockModel, hitTest, type ItemSpec } from "./model.js";
 import { SignalManager } from "./signalManager.js";
@@ -42,6 +42,10 @@ export class Dock {
   private readonly menu: DockMenu;
   private readonly source: AppSource;
   private readonly trash: TrashMonitor;
+  private showAppsIcon: Gio.Icon;
+  private readonly extensionPath: string;
+  private readonly edge: St.Widget;
+  private readonly dashWasVisible: boolean;
 
   /** Replaced when the output's scale changes: the scale decides how the 1.5px divider is snapped, and is fixed per model. */
   private model: DockModel;
@@ -55,10 +59,18 @@ export class Dock {
   private overviewActive: boolean;
   private rebuildId = 0;
   private motionId = 0;
+  private concealId = 0;
+  private revealed = false;
+  private inOverview = false;
   /** The item and button of a press that has not been released yet. */
   private pressed: { id: string; button: number } | null = null;
 
-  constructor(private readonly settings: Gio.Settings) {
+  constructor(
+    private readonly settings: Gio.Settings,
+    extensionPath: string,
+  ) {
+    this.extensionPath = extensionPath;
+    this.showAppsIcon = this.loadShowAppsIcon();
     const scale = this.outputScale(Main.layoutManager.primaryMonitor);
     this.modelScale = scale;
     this.model = new DockModel({ scale });
@@ -78,6 +90,18 @@ export class Dock {
       affectsStruts: false,
       trackFullscreen: false,
     });
+    this.edge = new St.Widget({ name: "macos-dock-edge", reactive: true, visible: false });
+    Main.layoutManager.addChrome(this.edge, { affectsStruts: false, trackFullscreen: false });
+    this.signals.connect(this.edge, "enter-event", () => {
+      this.reveal();
+      return Clutter.EVENT_PROPAGATE;
+    });
+    this.signals.connect(this.edge, "motion-event", () => {
+      this.reveal();
+      return Clutter.EVENT_PROPAGATE;
+    });
+    this.dashWasVisible = Main.overview.dash.visible;
+    Main.overview.dash.hide();
 
     this.ticker = new FrameTicker(this.view.root, (now) => this.frame(now));
     this.menu = new DockMenu(
@@ -90,6 +114,7 @@ export class Dock {
 
     this.view.setBlur(settings.get_boolean("blur"));
     this.connectSignals();
+    if (this.overviewActive) this.moveToOverview(true);
     this.source.start();
     this.syncTrash();
     this.placeOnMonitor();
@@ -98,12 +123,14 @@ export class Dock {
 
   destroy(): void {
     this.ticker.stop();
+    this.cancelConceal();
     if (this.rebuildId !== 0) {
       GLib.source_remove(this.rebuildId);
       this.rebuildId = 0;
     }
     this.signals.disconnectAll();
     this.motionId = 0;
+    if (this.dashWasVisible) Main.overview.dash.show();
 
     this.menu.destroy();
     this.trash.stop();
@@ -114,7 +141,10 @@ export class Dock {
       this.strut.destroy();
       this.strut = null;
     }
-    Main.layoutManager.removeChrome(this.view.root);
+    Main.layoutManager.removeChrome(this.edge);
+    this.edge.destroy();
+    if (this.inOverview) Main.layoutManager.overviewGroup.remove_child(this.view.root);
+    else Main.layoutManager.removeChrome(this.view.root);
     this.view.destroy();
   }
 
@@ -126,11 +156,20 @@ export class Dock {
 
     signals.connect(settings, "changed::show-running-apps", () => this.queueRebuild());
     signals.connect(settings, "changed::show-apps-button", () => this.queueRebuild());
+    signals.connect(settings, "changed::show-apps-icon-path", () => {
+      this.showAppsIcon = this.loadShowAppsIcon();
+      const icon = this.view.iconOf(SHOW_APPS_ID);
+      if (icon instanceof St.Icon) icon.set_gicon(this.showAppsIcon);
+    });
     signals.connect(settings, "changed::show-bin", () => {
       this.syncTrash();
       this.queueRebuild();
     });
     signals.connect(settings, "changed::reserve-space", () => this.updateStrut());
+    signals.connect(settings, "changed::auto-hide", () => {
+      this.updateStrut();
+      this.updateVisibility();
+    });
     signals.connect(settings, "changed::blur", () =>
       this.view.setBlur(settings.get_boolean("blur")),
     );
@@ -139,10 +178,12 @@ export class Dock {
     signals.connect(global.display, "in-fullscreen-changed", () => this.updateVisibility());
     signals.connect(Main.overview, "showing", () => {
       this.overviewActive = true;
+      this.moveToOverview(true);
       this.updateVisibility();
     });
     signals.connect(Main.overview, "hidden", () => {
       this.overviewActive = false;
+      this.moveToOverview(false);
       this.updateVisibility();
     });
     // The tooltips' widths come from the theme's font: measure them again when it changes.
@@ -165,7 +206,15 @@ export class Dock {
     this.model.setPointer(x, y);
     const result = this.model.tick(now);
     this.view.apply(result.geometry, result.hoveredLi);
-    this.followPointer(result.hoveredLi >= 0);
+    this.followPointer(
+      result.hoveredLi >= 0 || (this.revealed && this.settings.get_boolean("auto-hide")),
+    );
+    if (this.revealed && this.settings.get_boolean("auto-hide") && !this.overviewActive) {
+      const c = result.geometry.container;
+      const inside = x >= c.x && x <= c.x + c.w && y >= c.y - 80 && y <= c.y + c.h;
+      if (inside || this.menu.isOpen) this.cancelConceal();
+      else this.scheduleConceal();
+    }
     // A press whose release the dock never saw (the pointer was let go elsewhere) must not complete a later click.
     if (result.hoveredLi < 0) this.pressed = null;
     return result.animating;
@@ -209,6 +258,7 @@ export class Dock {
       }
       this.view.setMonitor(monitor);
       this.model.setViewport(monitor.x + monitor.width / 2, monitor.y + monitor.height);
+      this.placeEdge();
     }
     this.updateStrut();
     this.updateVisibility();
@@ -227,7 +277,11 @@ export class Dock {
   /** The strip the dock stands in, as a strut: the work area of the monitor ends above it. */
   private updateStrut(): void {
     const monitor = Main.layoutManager.primaryMonitor;
-    if (!monitor || !this.settings.get_boolean("reserve-space")) {
+    if (
+      !monitor ||
+      !this.settings.get_boolean("reserve-space") ||
+      this.settings.get_boolean("auto-hide")
+    ) {
       if (this.strut) {
         Main.layoutManager.removeChrome(this.strut);
         this.strut.destroy();
@@ -251,21 +305,93 @@ export class Dock {
     const show =
       monitor !== null &&
       this.entries.length > 0 &&
-      !this.overviewActive &&
       !global.display.get_monitor_in_fullscreen(monitor.index);
-    if (show === this.shown) return;
-    this.shown = show;
-
-    if (show) {
-      this.view.root.show();
-      this.wake();
+    if (show !== this.shown) {
+      this.shown = show;
+      if (show) this.view.root.show();
+      else {
+        this.ticker.stop();
+        this.followPointer(false);
+        this.menu.close();
+        this.model.setPointer(null, null);
+        this.view.root.hide();
+      }
+    }
+    if (!show) {
+      this.cancelConceal();
+      this.edge.hide();
+      this.revealed = false;
       return;
     }
-    this.ticker.stop();
-    this.followPointer(false);
+    if (this.overviewActive || !this.settings.get_boolean("auto-hide")) this.reveal();
+    else if (!this.revealed) {
+      this.view.setRevealed(false, false);
+      this.edge.show();
+    } else this.wake();
+  }
+
+  /** Keep one actor, with the same children, in both the desktop and the applications overview. */
+  private moveToOverview(overview: boolean): void {
+    if (overview === this.inOverview) return;
     this.menu.close();
-    this.model.setPointer(null, null);
-    this.view.root.hide();
+    if (overview) {
+      Main.layoutManager.removeChrome(this.view.root);
+      Main.layoutManager.overviewGroup.add_child(this.view.root);
+    } else {
+      Main.layoutManager.overviewGroup.remove_child(this.view.root);
+      Main.layoutManager.addChrome(this.view.root, {
+        affectsStruts: false,
+        trackFullscreen: false,
+      });
+    }
+    this.inOverview = overview;
+  }
+
+  private placeEdge(): void {
+    const monitor = Main.layoutManager.primaryMonitor;
+    if (!monitor) return;
+    const c = this.model.currentGeometry.container;
+    this.edge.set_position(Math.max(monitor.x, Math.floor(c.x)), monitor.y + monitor.height - 2);
+    this.edge.set_size(Math.min(monitor.width, Math.ceil(c.w)), 2);
+  }
+
+  private loadShowAppsIcon(): Gio.Icon {
+    const custom = this.settings.get_string("show-apps-icon-path").trim();
+    const candidate = custom.startsWith("/") ? Gio.File.new_for_path(custom) : null;
+    const file = candidate?.query_exists(null)
+      ? candidate
+      : Gio.File.new_for_path(`${this.extensionPath}/media/logo.png`);
+    return new Gio.FileIcon({ file });
+  }
+
+  private reveal(): void {
+    if (!this.shown) return;
+    this.cancelConceal();
+    if (this.revealed) return;
+    this.revealed = true;
+    this.edge.hide();
+    this.view.setRevealed(true);
+    this.wake();
+  }
+
+  private scheduleConceal(): void {
+    if (this.concealId !== 0) return;
+    this.concealId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 350, () => {
+      this.concealId = 0;
+      this.revealed = false;
+      this.menu.close();
+      this.followPointer(false);
+      this.model.setPointer(null, null);
+      this.view.setRevealed(false);
+      this.edge.show();
+      return GLib.SOURCE_REMOVE;
+    });
+  }
+
+  private cancelConceal(): void {
+    if (this.concealId === 0) return;
+    GLib.source_remove(this.concealId);
+    this.concealId = 0;
   }
 
   // -------------------------------------------------------------------------------------------
@@ -298,6 +424,7 @@ export class Dock {
     this.view.setItems(this.entries.map((entry) => this.viewItem(entry)));
     this.specs = this.entries.map((entry) => this.itemSpec(entry));
     this.model.setItems(this.specs);
+    this.placeEdge();
     this.updateVisibility();
     this.wake();
   }
@@ -308,7 +435,7 @@ export class Dock {
       label: entry.label,
       hasDivider: entry.kind === "bin",
       hasDot: entry.running,
-      createIcon: () => createIcon(entry, this.trash.isFull),
+      createIcon: () => createIcon(entry, this.trash.isFull, this.showAppsIcon),
     };
   }
 
@@ -360,6 +487,7 @@ export class Dock {
         if (entry.app?.can_open_new_window()) entry.app.open_new_window(-1);
         break;
       case Clutter.BUTTON_SECONDARY:
+        this.cancelConceal();
         this.menu.open(entry, this.view.iconOf(entry.id) ?? this.view.root);
         break;
     }

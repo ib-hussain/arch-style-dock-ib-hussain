@@ -17,15 +17,15 @@
  */
 
 import Clutter from "gi://Clutter";
+import Gio from "gi://Gio";
 import Shell from "gi://Shell";
 import St from "gi://St";
-import Gio from "gi://Gio";
 import type { DockEntry } from "./appSource.js";
-import { FOCUS_TABLE, CSS, type Geometry, paintGeometry, type Rect } from "./model.js";
+import { CSS, FOCUS_TABLE, type Geometry, paintGeometry, type Rect } from "./model.js";
 import { SignalManager } from "./signalManager.js";
 
 /** Height of the strip the dock is drawn in. The highest thing painted is the tooltip, 69px above the container. */
-const STRIP_HEIGHT = 160;
+export const STRIP_HEIGHT = 160;
 
 /** `backdrop-filter: blur(13px)`: a Gaussian blur with a standard deviation of 13 CSS pixels. */
 const BLUR_SIGMA = 13;
@@ -38,8 +38,6 @@ const BLUR_EFFECT = "macos-dock-blur";
 export const ICON_TEXTURE_SIZE = Math.ceil(
   CSS.itemSize * Math.max(...FOCUS_TABLE.map(([, scale]) => scale)),
 );
-
-const SHOW_APPS_GLYPH_SIZE = 44;
 
 export interface ViewItem {
   id: string;
@@ -153,6 +151,8 @@ export class DockView {
 
     // Hidden until the dock has something to show and is allowed to be seen (see Dock.updateVisibility).
     this.root = new St.Widget({ name: "macos-dock", reactive: false, visible: false });
+    // The hidden dock is wholly below the monitor; its independent edge sensor lives in Dock.
+    this.root.translation_y = STRIP_HEIGHT;
     this.container = new St.Widget({
       style_class: "macos-dock-container",
       reactive: true,
@@ -190,6 +190,20 @@ export class DockView {
     this.originY = monitor.y + monitor.height - STRIP_HEIGHT;
     this.root.set_position(this.originX, this.originY);
     this.root.set_size(monitor.width, STRIP_HEIGHT);
+  }
+
+  /** Edge reveal is outside the page; when visible the root sits at the page's exact coordinates. */
+  setRevealed(revealed: boolean, animate = true): void {
+    this.root.remove_all_transitions();
+    const translation_y = revealed ? 0 : STRIP_HEIGHT;
+    if (animate)
+      // GJS accepts the GObject property spelling; @girs currently types the ease() key as translationY.
+      this.root.ease({
+        translation_y,
+        duration: CSS.liTransitionMs,
+        mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD,
+      } as Parameters<typeof this.root.ease>[0]);
+    else this.root.translation_y = translation_y;
   }
 
   /** The output's device scale: needed for the blur, whose radius is in device pixels. */
@@ -391,11 +405,17 @@ export class DockView {
     this.signals.connect(actor, "enter-event", pointer);
     this.signals.connect(actor, "motion-event", pointer);
     this.signals.connect(actor, "leave-event", pointer);
-    this.signals.connect(actor, "button-press-event", (_actor: Clutter.Actor, event: Clutter.Event) =>
-      this.input.onPress(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE,
+    this.signals.connect(
+      actor,
+      "button-press-event",
+      (_actor: Clutter.Actor, event: Clutter.Event) =>
+        this.input.onPress(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE,
     );
-    this.signals.connect(actor, "button-release-event", (_actor: Clutter.Actor, event: Clutter.Event) =>
-      this.input.onRelease(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE,
+    this.signals.connect(
+      actor,
+      "button-release-event",
+      (_actor: Clutter.Actor, event: Clutter.Event) =>
+        this.input.onRelease(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE,
     );
   }
 }
@@ -412,7 +432,11 @@ export function binGicon(full: boolean): Gio.Icon {
 }
 
 /** Create the actor for an application, Show Apps tile, or Bin entry. */
-export function createIcon(entry: DockEntry, binIsFull: boolean): Clutter.Actor {
+export function createIcon(
+  entry: DockEntry,
+  binIsFull: boolean,
+  showAppsIcon: Gio.Icon,
+): Clutter.Actor {
   switch (entry.kind) {
     case "app":
       if (entry.app) return entry.app.create_icon_texture(ICON_TEXTURE_SIZE);
@@ -421,21 +445,12 @@ export function createIcon(entry: DockEntry, binIsFull: boolean): Clutter.Actor 
         icon_size: ICON_TEXTURE_SIZE,
       });
 
-    case "show-apps": {
-      const glyph = new St.Icon({
-        icon_name: "view-app-grid-symbolic",
-        icon_size: SHOW_APPS_GLYPH_SIZE,
-        style_class: "macos-dock-showapps-glyph",
-        x_align: Clutter.ActorAlign.CENTER,
-        y_align: Clutter.ActorAlign.CENTER,
-      });
-      const tile = new St.Bin({
+    case "show-apps":
+      return new St.Icon({
+        gicon: showAppsIcon,
+        icon_size: ICON_TEXTURE_SIZE,
         style_class: "macos-dock-showapps",
-        child: glyph,
       });
-      tile.set_size(ICON_TEXTURE_SIZE, ICON_TEXTURE_SIZE);
-      return tile;
-    }
 
     case "bin":
       return new St.Icon({

@@ -11,6 +11,7 @@ node_modules: package.json package-lock.json
 	@touch node_modules
 
 build: node_modules
+	npm run clean
 	npm run build
 	glib-compile-schemas --strict schemas/
 
@@ -26,6 +27,8 @@ install: build
 	cp -r dist/* $(INSTALL_DIR)/
 	cp metadata.json $(INSTALL_DIR)/
 	cp stylesheet.css $(INSTALL_DIR)/
+	mkdir -p $(INSTALL_DIR)/media
+	cp media/logo.png $(INSTALL_DIR)/media/
 	cp -r schemas $(INSTALL_DIR)/
 	@echo "Installed. Log out and back in (Wayland cannot restart the shell), then run: make enable"
 
@@ -46,9 +49,12 @@ enable-ubuntu-dock:
 zip: build
 	@cp metadata.json dist/
 	@cp stylesheet.css dist/
+	@mkdir -p dist/media
+	@cp media/logo.png dist/media/
 	@mkdir -p dist/schemas
 	@cp schemas/*.gschema.xml dist/schemas/
 	@rm -f dist/schemas/gschemas.compiled
+	@rm -f $(UUID).v$(VERSION).zip
 	@cd dist && zip -r ../$(UUID).v$(VERSION).zip . -x '*.map' -x 'schemas/gschemas.compiled'
 	@echo "Created $(UUID).v$(VERSION).zip"
 

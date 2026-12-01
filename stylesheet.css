@@ -36,15 +36,10 @@
   background-color: rgba(255, 255, 255, 0.4);
 }
 
-/* Show Apps tile; a real app/distribution icon may replace this glyph later. */
+/* Show Apps is the actual RGBA media/logo.png image. No tile is painted behind it. */
 .macos-dock-showapps {
-  border-radius: 17px;
-  background-gradient-direction: vertical;
-  background-gradient-start: rgba(244, 244, 246, 1);
-  background-gradient-end: rgba(196, 196, 204, 1);
-}
-
-.macos-dock-showapps-glyph {
-  color: #3a3a42;
-  -st-icon-style: symbolic;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
 }

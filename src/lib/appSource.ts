@@ -1,5 +1,5 @@
 /**
- * What the dock shows, in order: pinned apps, then running apps that are not pinned, then the "Show Apps" tile, then
+ * What the dock shows, in order: "Show Apps", pinned apps, then running apps that are not pinned, then
  * (after the divider) the Bin. The HTML dock is a row of app icons followed by `.li-bin`; this is that row for a real
  * desktop. The source only decides *what* is listed; drawing is the view's job and clicking is the dock's.
  */
@@ -50,6 +50,15 @@ export class AppSource {
 
   entries(): DockEntry[] {
     const entries: DockEntry[] = [];
+    if (this.settings.get_boolean("show-apps-button")) {
+      entries.push({
+        id: SHOW_APPS_ID,
+        kind: "show-apps",
+        label: "Show Apps",
+        app: null,
+        running: false,
+      });
+    }
     const pinned = AppFavorites.getAppFavorites().getFavorites();
     const pinnedIds = new Set(pinned.map((app) => app.get_id()));
 
@@ -74,15 +83,6 @@ export class AppSource {
       this.runningOrder = [];
     }
 
-    if (this.settings.get_boolean("show-apps-button")) {
-      entries.push({
-        id: SHOW_APPS_ID,
-        kind: "show-apps",
-        label: "Show Apps",
-        app: null,
-        running: false,
-      });
-    }
     if (this.settings.get_boolean("show-bin")) {
       entries.push({ id: BIN_ID, kind: "bin", label: "Bin", app: null, running: false });
     }

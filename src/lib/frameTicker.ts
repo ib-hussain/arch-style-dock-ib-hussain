@@ -41,11 +41,15 @@ export class FrameTicker {
     if (this.timeline) return;
     const timeline = Clutter.Timeline.new_for_actor(this.actor, FOREVER_MS);
     this.origin = GLib.get_monotonic_time() / 1000;
-    this.handlerId = this.signals.connect(timeline, "new-frame", (_timeline: Clutter.Timeline, msecs: number) => {
-      const now = Math.max(this.latest, this.origin + msecs);
-      this.latest = now;
-      if (!this.onFrame(now)) this.stop();
-    });
+    this.handlerId = this.signals.connect(
+      timeline,
+      "new-frame",
+      (_timeline: Clutter.Timeline, msecs: number) => {
+        const now = Math.max(this.latest, this.origin + msecs);
+        this.latest = now;
+        if (!this.onFrame(now)) this.stop();
+      },
+    );
     this.timeline = timeline;
     timeline.start();
   }
