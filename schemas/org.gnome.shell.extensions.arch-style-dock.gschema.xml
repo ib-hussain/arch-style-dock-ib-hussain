@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="org.gnome.shell.extensions.macosdock"
-          path="/org/gnome/shell/extensions/macosdock/">
-    <key name="show-running-apps" type="b">
-      <default>true</default>
-      <summary>Show running apps</summary>
-      <description>Show apps that are open but not pinned, after the pinned apps</description>
-    </key>
+  <schema id="org.gnome.shell.extensions.arch-style-dock"
+          path="/org/gnome/shell/extensions/arch-style-dock/">
     <key name="show-apps-button" type="b">
       <default>true</default>
       <summary>Show the Show Apps button</summary>
       <description>Show a button that opens the app grid, after the apps</description>
+    </key>
+    <key name="show-running-apps" type="b">
+      <default>true</default>
+      <summary>Show running apps</summary>
+      <description>Show apps that are open but not pinned, after the pinned apps</description>
     </key>
     <key name="show-bin" type="b">
       <default>true</default>

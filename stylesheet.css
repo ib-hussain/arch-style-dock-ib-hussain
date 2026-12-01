@@ -14,10 +14,15 @@
  * the two layers composited: rgba(255, 255, 255, 0.18) over rgba(83, 83, 83, 0.25), in 8-bit arithmetic. */
 .macos-dock-container {
   background-color: rgba(83, 83, 83, 0.25);
-  border: 1px solid rgba(164, 164, 164, 0.384);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 16px;
 }
 
+@font-face {
+  font-family: "San Francisco"; /** or system font? **/
+  font-weight: 400;
+  src: url("https://applesocial.s3.amazonaws.com/assets/styles/fonts/sanfrancisco/sanfranciscodisplay-regular-webfont.woff");
+}
 /* .dock-container li .name
  *   background: rgba(0, 0, 0, 0.5); color: rgba(255, 255, 255, 0.9); border-radius: 5px
  * The page sets the tooltip in "San Francisco" at the browser's default size, 16px, weight 400. That face is a web font
@@ -25,6 +30,8 @@
  * sans-serif stands in for it otherwise. The tooltip's width is always the measured width of the text, as in the page. */
 .macos-dock-tooltip {
   background-color: rgba(0, 0, 0, 0.5);
+        background: rgba(0, 0, 0, 0.5);
+        color: rgba(255, 255, 255, 0.9);
   border-radius: 5px;
 }
 
@@ -33,6 +40,7 @@
   font-family: "San Francisco", "San Francisco Display", "SF Pro Display", "SF Pro Text", sans-serif;
   font-size: 16px;
   font-weight: 400;
+  src: url("https://applesocial.s3.amazonaws.com/assets/styles/fonts/sanfrancisco/sanfranciscodisplay-regular-webfont.woff");
 }
 
 /* .li-bin

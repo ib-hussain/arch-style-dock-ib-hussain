@@ -1,6 +1,6 @@
-UUID = arch-style-dock@ib-hussain
+UUID = $(shell node -p "require('./metadata.json').uuid")
 INSTALL_DIR = $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
-VERSION = $(shell node -p "require('./package.json').version")
+VERSION = $(shell node -p "require('./metadata.json').version")
 # Ubuntu ships its own dock as a system extension. Two docks at the bottom of the screen is never what you want.
 UBUNTU_DOCK = ubuntu-dock@ubuntu.com
 

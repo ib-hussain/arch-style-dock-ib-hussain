@@ -2,7 +2,7 @@
   "name": "MacOS Dock",
   "description": "A copy of the macOS dock for GNOME Shell: the same look, the same magnification, the same timing.",
   "uuid": "arch-style-dock@ib-hussain",
-  "shell-version": ["50"],
+  "shell-version": ["45","46","47","48","49","50"],
   "url": "https://github.com/ib-hussain/arch-style-dock-ib-hussain",
   "version": 17,
   "settings-schema": "org.gnome.shell.extensions.arch-style-dock"
