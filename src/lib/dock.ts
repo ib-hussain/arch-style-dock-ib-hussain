@@ -2,7 +2,7 @@
  * The dock: the one object that owns the model, the view and everything that feeds them, and that does what only a
  * desktop dock does (clicks, hiding, reserving screen space).
  *
- * The page's dock is a function of the pointer and of time; so is this one. model/dockModel.ts holds the page's layout,
+ * The page's dock is a function of the pointer and of time; so is this one. src/lib/model.ts holds the page's layout,
  * hover rules and transitions and knows nothing of GNOME; dockView.ts holds the actors that draw the model's geometry.
  * This class is where the shell comes in:
  *
@@ -24,10 +24,9 @@ import St from "gi://St";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
 import { AppSource, BIN_ID, type DockEntry } from "./appSource.js";
 import { DockMenu } from "./contextMenu.js";
-import { DockView, type ViewItem } from "./dockView.js";
+import { DockView, binGicon, createIcon, type ViewItem } from "./dockView.js";
 import { FrameTicker } from "./frameTicker.js";
-import { binGicon, createIcon } from "./icons.js";
-import { CSS, DockModel, hitTest, type ItemSpec } from "./model/dockModel.js";
+import { CSS, DockModel, hitTest, type ItemSpec } from "./model.js";
 import { SignalManager } from "./signalManager.js";
 import { TrashMonitor } from "./trash.js";
 

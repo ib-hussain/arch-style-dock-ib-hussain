@@ -1,4 +1,4 @@
-// Reads a recording made from macos-dock.html (tests/reference/record.cjs): JSON, plain or gzipped.
+// Reads a recording made from production-mockup.html (tests/reference/record.cjs): JSON, plain or gzipped.
 // The recordings that ship in tests/fixtures are gzipped; a fresh one from the recorder is plain.
 
 import { readFileSync } from "node:fs";

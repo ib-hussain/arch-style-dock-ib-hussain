@@ -6,10 +6,12 @@
 
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
+import { SignalManager } from "./signalManager.js";
 
 const TRASH_URI = "trash:///";
 
 export class TrashMonitor {
+  private readonly signals = new SignalManager();
   private monitor: Gio.FileMonitor | null = null;
   private monitorId = 0;
   private query: Gio.Cancellable | null = null;
@@ -28,8 +30,9 @@ export class TrashMonitor {
   }
 
   start(): void {
-    this.monitor = this.file.monitor_directory(Gio.FileMonitorFlags.NONE, null);
-    this.monitorId = this.monitor.connect("changed", () => this.refresh());
+    const monitor = this.file.monitor_directory(Gio.FileMonitorFlags.NONE, null);
+    this.monitor = monitor;
+    this.monitorId = this.signals.connect(monitor, "changed", () => this.refresh());
     this.refresh();
   }
 
@@ -37,7 +40,7 @@ export class TrashMonitor {
     this.query?.cancel();
     this.query = null;
     if (this.monitor) {
-      this.monitor.disconnect(this.monitorId);
+      this.signals.disconnect(this.monitor, this.monitorId);
       this.monitor.cancel();
       this.monitor = null;
       this.monitorId = 0;

@@ -1,8 +1,8 @@
 // Settled-state parity: the model against rest and 15 "pointer parked on icon i" states recorded from
-// macos-dock.html in Chromium (see tests/README.md): every computed margin / transform / rect, the tooltip
+// production-mockup.html in Chromium (see tests/README.md): every computed margin / transform / rect, the tooltip
 // rect, and a 1px hit map (which element is topmost at each sampled point).
 //
-//   node tests/settled.mjs <settled.json> [--model <dir with dockModel.js>] [--verbose]
+//   node tests/settled.mjs <settled.json> [--model <dir with model.js>] [--verbose]
 import { readRecording } from "./recording.mjs";
 import { resolve, dirname } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -15,8 +15,8 @@ const opt = (name, dflt) => {
 };
 const verbose = args.includes("--verbose");
 const file = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--model");
-const modelDir = resolve(opt("--model", resolve(here, "../dist/lib/model")));
-const { DockModel, hitTest } = await import(pathToFileURL(resolve(modelDir, "dockModel.js")).href);
+const modelDir = resolve(opt("--model", resolve(here, "../dist/lib")));
+const { DockModel, hitTest } = await import(pathToFileURL(resolve(modelDir, "model.js")).href);
 
 const rec = readRecording(file);
 const g = rec.geometry;
@@ -48,8 +48,10 @@ for (const [key, st] of Object.entries(rec.states)) {
   let t = 0;
   for (let k = 0; k < 30; k++) model.tick((t += FRAME));
   if (st.pointer) model.setPointer(st.pointer[0], st.pointer[1]);
-  let res;
-  for (let k = 0; k < 120; k++) res = model.tick((t += FRAME));
+  let res = model.tick(t);
+  for (let k = 0; k < 240 && res.animating; k++) {
+    res = model.tick((t += FRAME));
+  }
   const geo = res.geometry;
   const snap = st.snap;
 

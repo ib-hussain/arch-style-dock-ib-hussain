@@ -1,6 +1,6 @@
 // Runs every check that needs neither GNOME Shell nor a browser, against the built extension in dist/:
 //
-//   1. the dock's model against recordings of macos-dock.html while the pointer moves (tests/fixtures/dyn-*.json.gz)
+//   1. the dock's model against recordings of production-mockup.html while the pointer moves (tests/fixtures/dyn-*.json.gz)
 //   2. the model against the page at rest and with the pointer parked on every icon (tests/fixtures/settled.json.gz)
 //   3. the extension's own code, run against stand-ins for GNOME Shell (tests/lifecycle.mjs)
 //
@@ -18,7 +18,7 @@ const project = resolve(here, "..");
 const fixtures = join(here, "fixtures");
 const verbose = process.argv.includes("--verbose");
 
-for (const built of ["extension.js", "prefs.js", "lib/model/dockModel.js"]) {
+for (const built of ["extension.js", "prefs.js", "lib/model.js", "lib/dockView.js"]) {
   if (!existsSync(join(project, "dist", built))) {
     console.error(`dist/${built} is missing: build first (npm run build, or make build).`);
     process.exit(2);

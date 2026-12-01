@@ -1,5 +1,5 @@
 'use strict';
-// Ground-truth harness: drives macos-dock.html in headless Chromium and records computed styles, rects, DOM events and
+// Ground-truth harness: drives production-mockup.html in headless Chromium and records computed styles, rects, DOM events and
 // CSS-transition internals. Nothing here is part of the extension: it produces the reference numbers that
 // tests/replay.mjs and tests/settled.mjs compare the dock's model with. Needs Playwright (see tests/README.md).
 const fs = require('fs');

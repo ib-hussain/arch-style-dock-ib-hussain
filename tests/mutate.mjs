@@ -26,7 +26,7 @@ const BREAKS = [
     "this.rebuild();",
     0,
   ],
-  ["a replaced menu still notifies", "lib/contextMenu.js", "menu.disconnect(this.stateId);", "", 0],
+  ["closing a menu no longer wakes the dock", "lib/contextMenu.js", "this.onClosed();", "void 0;", 0],
   [
     "the stage's motion listener is never removed",
     "lib/dock.js",

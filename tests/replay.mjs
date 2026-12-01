@@ -1,7 +1,7 @@
-// Replays a recording made from macos-dock.html in Chromium (see tests/README.md) through the
+// Replays a recording made from production-mockup.html in Chromium (see tests/README.md) through the
 // extension's pure DockModel and reports every difference.
 //
-//   node tests/replay.mjs <recording.json>... [--model <dir with dockModel.js>] [--verbose]
+//   node tests/replay.mjs <recording.json>... [--model <dir with model.js>] [--verbose]
 //
 // A recording holds, per animation frame, the computed margins / transforms / rects / :hover flags
 // the browser produced, plus the real pointer events that drove it.
@@ -16,14 +16,14 @@ const opt = (name, dflt) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : dflt;
 };
-const modelDir = resolve(opt("--model", resolve(here, "../dist/lib/model")));
+const modelDir = resolve(opt("--model", resolve(here, "../dist/lib")));
 const verbose = flag("--verbose");
 const files = args.filter((a, i) => !a.startsWith("--") && !["--model", "--margin", "--transform", "--assign", "--hit"].includes(args[i - 1]));
 // Which frame a recorded pointermove belongs to: `ts` = first frame starting at or after the event's own timestamp
 // (fits the recordings best); `now` = the frame during whose start the page's handler ran.
 const assign = opt("--assign", "ts");
 
-const { DockModel } = await import(pathToFileURL(resolve(modelDir, "dockModel.js")).href);
+const { DockModel } = await import(pathToFileURL(resolve(modelDir, "model.js")).href);
 
 // Chromium lays out in LayoutUnits of 1/64 px (0.0156); margins snap to it per item, so a 15-item row can drift by up to ~11/64 px.
 // That explains every residual below these tolerances.

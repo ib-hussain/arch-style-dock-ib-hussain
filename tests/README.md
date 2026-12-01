@@ -14,7 +14,7 @@ node tests/run.mjs   # or: npm test, make test (which also builds)
 `src/lib/model` holds all of the dock's arithmetic: the boxes, the hover margins, the magnification, the CSS transitions
 and what is under the pointer. It is plain TypeScript with no GNOME imports, so it can be run next to the page it copies.
 
-The page, `macos-dock.html`, was run in headless Chromium (1920×1080, device pixel ratio 1) and recorded:
+The page, `production-mockup.html`, was run in headless Chromium (1920×1080, device pixel ratio 1) and recorded:
 
 | Recording | What it holds |
 | --- | --- |
@@ -62,7 +62,7 @@ checked by reading the GNOME Shell 50.6 source; the picture can only be judged o
 
 ```bash
 npm install --no-save playwright && npx playwright install chromium
-node tests/reference/record.cjs --html path/to/macos-dock.html --out /tmp/recordings
+node tests/reference/record.cjs --html path/to/production-mockup.html --out /tmp/recordings
 node tests/replay.mjs /tmp/recordings/dyn-*.json
 node tests/settled.mjs /tmp/recordings/settled.json
 ```

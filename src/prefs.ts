@@ -1,6 +1,7 @@
 import Adw from "gi://Adw";
 import Gio from "gi://Gio";
 import { ExtensionPreferences } from "resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js";
+import { SignalManager } from "./lib/signalManager.js";
 
 interface SwitchRow {
   key: string;
@@ -40,14 +41,17 @@ const SCREEN_ROWS: SwitchRow[] = [
 ];
 
 export default class MacosDockPreferences extends ExtensionPreferences {
+  private readonly signals = new SignalManager();
   /** Kept for as long as the window is open: a bound Gio.Settings must not be collected while its rows are on screen. */
   private settings: Gio.Settings | null = null;
 
   async fillPreferencesWindow(window: Adw.PreferencesWindow): Promise<void> {
     const settings = this.getSettings();
     this.settings = settings;
-    window.connect("close-request", () => {
+    let closeId = 0;
+    closeId = this.signals.connect(window, "close-request", () => {
       this.settings = null;
+      this.signals.disconnect(window, closeId);
       return false;
     });
 

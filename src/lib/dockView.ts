@@ -1,7 +1,7 @@
 /**
  * The dock's actors. This file only draws: every position, size, scale and visibility it applies comes from the
- * geometry of model/dockModel.ts (the HTML dock's layout, hover and transitions), and every look it gives an actor
- * comes from stylesheet.css (the HTML dock's CSS).
+ * geometry of src/lib/model.ts (the HTML dock layout, hover and transitions), and every look it gives an actor
+ * comes from stylesheet.css (the HTML dock CSS).
  *
  * Actor tree, bottom to top, which is the page's paint order:
  *
@@ -13,14 +13,16 @@
  *
  * Every drawn box is a whole-pixel rectangle chosen by `paintGeometry`; an icon is placed at a whole-pixel position
  * and then scaled and nudged with the actor's own transform (scale, translation), which is what the page does with
- * `transform: scale() translateY()` on the img. The texture of an icon is rendered at its largest size (see icons.ts).
+ * `transform: scale() translateY()` on the img. The texture of an icon is rendered at its largest size in this file.
  */
 
 import Clutter from "gi://Clutter";
 import Shell from "gi://Shell";
 import St from "gi://St";
-import { ICON_TEXTURE_SIZE } from "./icons.js";
-import { CSS, type Geometry, paintGeometry, type Rect } from "./model/dockModel.js";
+import Gio from "gi://Gio";
+import type { DockEntry } from "./appSource.js";
+import { FOCUS_TABLE, CSS, type Geometry, paintGeometry, type Rect } from "./model.js";
+import { SignalManager } from "./signalManager.js";
 
 /** Height of the strip the dock is drawn in. The highest thing painted is the tooltip, 69px above the container. */
 const STRIP_HEIGHT = 160;
@@ -28,6 +30,16 @@ const STRIP_HEIGHT = 160;
 /** `backdrop-filter: blur(13px)`: a Gaussian blur with a standard deviation of 13 CSS pixels. */
 const BLUR_SIGMA = 13;
 const BLUR_EFFECT = "macos-dock-blur";
+
+/**
+ * Icon rendering belongs with the view so that texture size and actor placement are defined in one place.
+ * The texture is 75 logical pixels: a 50px icon multiplied by the model's maximum 1.5x magnification.
+ */
+export const ICON_TEXTURE_SIZE = Math.ceil(
+  CSS.itemSize * Math.max(...FOCUS_TABLE.map(([, scale]) => scale)),
+);
+
+const SHOW_APPS_GLYPH_SIZE = 44;
 
 export interface ViewItem {
   id: string;
@@ -117,6 +129,7 @@ interface ItemView {
 }
 
 export class DockView {
+  private readonly signals = new SignalManager();
   readonly root: St.Widget;
   private readonly container: St.Widget;
   private readonly tooltip: St.Bin;
@@ -161,7 +174,7 @@ export class DockView {
       reactive: true,
       visible: false,
     });
-    this.arrow.connect("repaint", () => drawArrow(this.arrow));
+    this.signals.connect(this.arrow, "repaint", () => drawArrow(this.arrow));
 
     this.root.add_child(this.container);
     this.root.add_child(this.tooltip);
@@ -236,6 +249,9 @@ export class DockView {
       next.push(item);
     }
     for (const removed of previous.values()) {
+      this.signals.disconnectSource(removed.icon);
+      if (removed.divider) this.signals.disconnectSource(removed.divider);
+      if (removed.dot) this.signals.disconnectSource(removed.dot);
       removed.icon.destroy();
       removed.divider?.destroy();
       removed.dot?.destroy();
@@ -290,6 +306,7 @@ export class DockView {
   }
 
   destroy(): void {
+    this.signals.disconnectAll();
     this.items = [];
     this.root.destroy();
   }
@@ -338,10 +355,11 @@ export class DockView {
         reactive: false,
         visible: false,
       });
-      dot.connect("repaint", () => drawDot(dot));
+      this.signals.connect(dot, "repaint", () => drawDot(dot));
       this.root.add_child(dot);
       item.dot = dot;
     } else if (!wanted && item.dot) {
+      this.signals.disconnectSource(item.dot);
       item.dot.destroy();
       item.dot = null;
     }
@@ -370,19 +388,64 @@ export class DockView {
       this.input.onPointer();
       return Clutter.EVENT_PROPAGATE;
     };
-    actor.connect("enter-event", pointer);
-    actor.connect("motion-event", pointer);
-    actor.connect("leave-event", pointer);
-    actor.connect("button-press-event", (_actor: Clutter.Actor, event: Clutter.Event) =>
+    this.signals.connect(actor, "enter-event", pointer);
+    this.signals.connect(actor, "motion-event", pointer);
+    this.signals.connect(actor, "leave-event", pointer);
+    this.signals.connect(actor, "button-press-event", (_actor: Clutter.Actor, event: Clutter.Event) =>
       this.input.onPress(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE,
     );
-    actor.connect("button-release-event", (_actor: Clutter.Actor, event: Clutter.Event) =>
+    this.signals.connect(actor, "button-release-event", (_actor: Clutter.Actor, event: Clutter.Event) =>
       this.input.onRelease(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE,
     );
   }
 }
 
-/** `.li-1::after`: a 5x5 box with `border-radius: 50%` and `background: rgba(255, 255, 255, 0.5)`. */
+// ---------------- Consolidated icon and drawing helpers ----------------
+
+/** Return a themed trash icon for the empty or full Bin state. */
+export function binGicon(full: boolean): Gio.Icon {
+  return Gio.ThemedIcon.new_from_names(
+    full
+      ? ["user-trash-full", "user-trash", "user-trash-symbolic"]
+      : ["user-trash", "user-trash-symbolic"],
+  );
+}
+
+/** Create the actor for an application, Show Apps tile, or Bin entry. */
+export function createIcon(entry: DockEntry, binIsFull: boolean): Clutter.Actor {
+  switch (entry.kind) {
+    case "app":
+      if (entry.app) return entry.app.create_icon_texture(ICON_TEXTURE_SIZE);
+      return new St.Icon({
+        icon_name: "application-x-executable",
+        icon_size: ICON_TEXTURE_SIZE,
+      });
+
+    case "show-apps": {
+      const glyph = new St.Icon({
+        icon_name: "view-app-grid-symbolic",
+        icon_size: SHOW_APPS_GLYPH_SIZE,
+        style_class: "macos-dock-showapps-glyph",
+        x_align: Clutter.ActorAlign.CENTER,
+        y_align: Clutter.ActorAlign.CENTER,
+      });
+      const tile = new St.Bin({
+        style_class: "macos-dock-showapps",
+        child: glyph,
+      });
+      tile.set_size(ICON_TEXTURE_SIZE, ICON_TEXTURE_SIZE);
+      return tile;
+    }
+
+    case "bin":
+      return new St.Icon({
+        gicon: binGicon(binIsFull),
+        icon_size: ICON_TEXTURE_SIZE,
+      });
+  }
+}
+
+/** Paint the running-app indicator: a 5px semi-transparent white circle. */
 function drawDot(area: St.DrawingArea): void {
   const cr = area.get_context();
   const r = CSS.dotSize / 2;
@@ -392,10 +455,7 @@ function drawDot(area: St.DrawingArea): void {
   cr.$dispose();
 }
 
-/**
- * `.name::after`: a zero-size box whose 10px borders make a 20x10 triangle: left and right borders transparent, the top
- * border `rgba(0, 0, 0, 0.5)`, so the visible shape is the downward triangle (0,0) (20,0) (10,10).
- */
+/** Paint the tooltip's downward-pointing 20x10 triangular arrow. */
 function drawArrow(area: St.DrawingArea): void {
   const cr = area.get_context();
   cr.setSourceRGBA(0, 0, 0, 0.5);

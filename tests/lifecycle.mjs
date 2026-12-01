@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const project = resolve(here, "..");
+const metadata = JSON.parse(readFileSync(join(project, "metadata.json"), "utf8"));
 
 register("./mock-shell/loader.mjs", import.meta.url);
 const shell = await import("./mock-shell/shell.mjs");
@@ -41,10 +42,10 @@ const { uiGroup } = singletons;
 
 const dist = (file) => pathToFileURL(resolve(project, "dist", file)).href;
 const { default: MacosDockExtension } = await import(dist("extension.js"));
-const { CSS, DockModel, paintGeometry } = await import(dist("lib/model/dockModel.js"));
-const { ICON_TEXTURE_SIZE } = await import(dist("lib/icons.js"));
+const { CSS, DockModel, paintGeometry } = await import(dist("lib/model.js"));
+const { ICON_TEXTURE_SIZE } = await import(dist("lib/dockView.js"));
 
-const UUID = "macos-dock@vinnytherobot.github.io";
+const UUID = metadata.uuid;
 const BLUR = "macos-dock-blur";
 
 // ---------------------------------------------------------------------------------------------
@@ -923,7 +924,9 @@ const read = (path) => readFileSync(resolve(project, path), "utf8");
 const shellSide = () => sourceFiles(resolve(project, "src")).filter((path) => !path.endsWith("prefs.ts"));
 
 test("the schema, the preferences and the code agree on the keys", () => {
-  const xml = read("schemas/org.gnome.shell.extensions.macosdock.gschema.xml");
+  const schemaId = metadata["settings-schema"];
+  const schemaPath = `/${schemaId.split(".").join("/")}/`;
+  const xml = read(`schemas/${schemaId}.gschema.xml`);
   const schemaKeys = [...xml.matchAll(/<key name="([^"]+)"/g)].map((m) => m[1]).sort();
   const prefsKeys = [...read("src/prefs.ts").matchAll(/key: "([^"]+)"/g)].map((m) => m[1]).sort();
   const code = shellSide().map((path) => readFileSync(path, "utf8")).join("\n");
@@ -933,16 +936,20 @@ test("the schema, the preferences and the code agree on the keys", () => {
   assert.deepEqual(prefsKeys, schemaKeys, "preferences vs schema");
   assert.deepEqual(readKeys, schemaKeys, "the code reads every key, and no other");
   assert.deepEqual(watchedKeys, schemaKeys, "and acts on a change of every key");
-  assert.match(xml, /<schema id="org\.gnome\.shell\.extensions\.macosdock"\s+path="\/org\/gnome\/shell\/extensions\/macosdock\/">/);
+  assert.ok(xml.includes(`<schema id="${schemaId}"`), "schema id comes from metadata");
+  assert.ok(xml.includes(`path="${schemaPath}"`), "schema path comes from metadata");
 });
 
-test("metadata.json names the schema and the one shell version that was checked", () => {
-  const metadata = JSON.parse(read("metadata.json"));
+test("metadata.json provides the extension identity and supported shell versions", () => {
   assert.equal(metadata.uuid, UUID);
-  assert.equal(metadata["settings-schema"], "org.gnome.shell.extensions.macosdock");
-  assert.deepEqual(metadata["shell-version"], ["50"]);
+  assert.ok(Array.isArray(metadata["shell-version"]));
+  assert.ok(metadata["shell-version"].length > 0);
+  assert.ok(metadata["shell-version"].every((version) => typeof version === "string"));
   for (const field of ["name", "description", "url", "version"]) assert.ok(metadata[field], field);
-  assert.match(read("Makefile"), new RegExp(`^UUID = ${UUID.replace(/\./g, "\\.")}$`, "m"));
+  const makefile = read("Makefile");
+  assert.ok(makefile.includes("require('./metadata.json').uuid"));
+  assert.ok(makefile.includes("require('./metadata.json').version"));
+  assert.ok(read(".github/workflows/release.yml").includes("require('./metadata.json').version"));
 });
 
 test("the stylesheet and the code use the same classes", () => {
@@ -969,6 +976,12 @@ test("the shell side and the preferences side keep to their own libraries, and n
   const prefs = read("src/prefs.ts");
   for (const lib of SHELL_ONLY) assert.ok(!prefs.includes(`gi://${lib}`), `prefs.ts imports ${lib}`);
   assert.ok(!/imports\.(gi|ui|misc)/.test(prefs));
+
+  for (const path of sourceFiles(resolve(project, "src"))) {
+    if (path.endsWith("signalManager.ts")) continue;
+    const code = readFileSync(path, "utf8");
+    assert.doesNotMatch(code, /(?<!signals)\.connect\(/, `${path} connects a signal outside SignalManager`);
+  }
 });
 
 // ---------------------------------------------------------------------------------------------

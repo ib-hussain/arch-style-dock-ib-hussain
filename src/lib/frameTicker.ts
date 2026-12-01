@@ -2,7 +2,7 @@
  * Calls a function once per frame, but only while it has something to do.
  *
  * The dock's hover animation is not a fixed Clutter transition: it is a model that is evaluated at the time of each
- * frame (see model/dockModel.ts), so something has to hand it that time. A Clutter.Timeline is driven by the frame
+ * frame (see src/lib/model.ts), so something has to hand it that time. A Clutter.Timeline is driven by the frame
  * clock of the stage view the actor is on, so frames arrive exactly when the compositor wants them and never when
  * nothing is moving: the ticker is started by an input event or a change of state and stops itself on the first frame
  * whose callback returns false. There is no polling timeout anywhere.
@@ -10,6 +10,7 @@
 
 import Clutter from "gi://Clutter";
 import GLib from "gi://GLib";
+import { SignalManager } from "./signalManager.js";
 
 /** The longest duration a Clutter.Timeline can hold (guint milliseconds, kept within int32 for GJS). */
 const FOREVER_MS = 0x7fffffff;
@@ -17,6 +18,7 @@ const FOREVER_MS = 0x7fffffff;
 export class FrameTicker {
   private timeline: Clutter.Timeline | null = null;
   private handlerId = 0;
+  private readonly signals = new SignalManager();
   /** Monotonic time (ms) at which the running timeline was started. */
   private origin = 0;
   /** Latest time handed out, so that time never runs backwards across restarts. */
@@ -39,7 +41,7 @@ export class FrameTicker {
     if (this.timeline) return;
     const timeline = Clutter.Timeline.new_for_actor(this.actor, FOREVER_MS);
     this.origin = GLib.get_monotonic_time() / 1000;
-    this.handlerId = timeline.connect("new-frame", (_timeline: Clutter.Timeline, msecs: number) => {
+    this.handlerId = this.signals.connect(timeline, "new-frame", (_timeline: Clutter.Timeline, msecs: number) => {
       const now = Math.max(this.latest, this.origin + msecs);
       this.latest = now;
       if (!this.onFrame(now)) this.stop();
@@ -52,7 +54,7 @@ export class FrameTicker {
     const timeline = this.timeline;
     if (!timeline) return;
     this.timeline = null;
-    timeline.disconnect(this.handlerId);
+    this.signals.disconnect(timeline, this.handlerId);
     this.handlerId = 0;
     timeline.stop();
   }

@@ -31,6 +31,13 @@ export class SignalManager {
     source.disconnect(id);
   }
 
+  /** Disconnect and release every connection owned on one source. */
+  disconnectSource(source: Emitter): void {
+    const owned = this.connections.filter((connection) => connection.source === source);
+    this.connections = this.connections.filter((connection) => connection.source !== source);
+    for (const { id } of owned) source.disconnect(id);
+  }
+
   disconnectAll(): void {
     const connections = this.connections;
     this.connections = [];

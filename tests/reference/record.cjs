@@ -1,7 +1,7 @@
 'use strict';
-// Records macos-dock.html in headless Chromium: the numbers the extension is tested against.
+// Records production-mockup.html in headless Chromium: the numbers the extension is tested against.
 //
-//   node tests/reference/record.cjs --html <macos-dock.html> --out <directory> [--only <name>[,<name>...]]
+//   node tests/reference/record.cjs --html <production-mockup.html> --out <directory> [--only <name>[,<name>...]]
 //
 // Writes dyn-<name>.json for each pointer path below and settled.json (the page at rest and with the pointer parked on
 // each icon, with a 1px hit map of every state). Check a new recording against the model with
@@ -25,7 +25,7 @@ const opt = (name) => {
 const html = opt('--html');
 const out = opt('--out');
 if (!html || !out) {
-  console.error('usage: node tests/reference/record.cjs --html <macos-dock.html> --out <directory> [--only <name>[,<name>...]]');
+  console.error('usage: node tests/reference/record.cjs --html <production-mockup.html> --out <directory> [--only <name>[,<name>...]]');
   process.exit(2);
 }
 if (!fs.existsSync(html)) {

@@ -11,6 +11,7 @@ import * as BoxPointer from "resource:///org/gnome/shell/ui/boxpointer.js";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
 import * as PopupMenu from "resource:///org/gnome/shell/ui/popupMenu.js";
 import type { DockEntry } from "./appSource.js";
+import { SignalManager } from "./signalManager.js";
 
 interface MenuAction {
   label: string;
@@ -21,7 +22,7 @@ export class DockMenu {
   private readonly manager: PopupMenu.PopupMenuManager;
   /** The menu that was opened last. A closed menu is kept until the next one replaces it or the dock is destroyed. */
   private menu: PopupMenu.PopupMenu | null = null;
-  private stateId = 0;
+  private menuSignals: SignalManager | null = null;
 
   /**
    * @param owner the actor the menu manager grabs on behalf of
@@ -47,7 +48,10 @@ export class DockMenu {
     Main.uiGroup.add_child(menu.actor);
     this.manager.addMenu(menu);
     this.menu = menu;
-    this.stateId = menu.connect(
+    const signals = new SignalManager();
+    this.menuSignals = signals;
+    signals.connect(
+      menu,
       "open-state-changed",
       (_menu: PopupMenu.PopupMenu, open: boolean) => {
         if (!open) this.onClosed();
@@ -58,7 +62,7 @@ export class DockMenu {
       if (index > 0) menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
       for (const action of group) {
         const item = new PopupMenu.PopupMenuItem(action.label);
-        item.connect("activate", () => action.run());
+        signals.connect(item, "activate", () => action.run());
         menu.addMenuItem(item);
       }
     });
@@ -77,9 +81,9 @@ export class DockMenu {
     const menu = this.menu;
     if (!menu) return;
     this.menu = null;
+    this.menuSignals?.disconnectAll();
+    this.menuSignals = null;
     // Replacing or destroying a menu is not the user closing it: nobody is told.
-    menu.disconnect(this.stateId);
-    this.stateId = 0;
     if (menu.isOpen) menu.close(BoxPointer.PopupAnimation.NONE);
     this.manager.removeMenu(menu);
     menu.destroy();

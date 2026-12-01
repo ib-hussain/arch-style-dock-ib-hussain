@@ -13,7 +13,8 @@
 
 import { readFileSync } from "node:fs";
 
-const SCHEMA = new URL("../../schemas/org.gnome.shell.extensions.macosdock.gschema.xml", import.meta.url);
+const metadata = JSON.parse(readFileSync(new URL("../../metadata.json", import.meta.url), "utf8"));
+const SCHEMA = new URL(`../../schemas/${metadata["settings-schema"]}.gschema.xml`, import.meta.url);
 
 export const world = {
   /** Milliseconds. Advanced by `pump`; GLib.get_monotonic_time() reads it. */
