@@ -75,7 +75,6 @@ export class Dock {
     // Wayland only: the stage has no input region to maintain, so the chrome only has to be tracked for its place in the
     // actor tree. Fullscreen is handled here (updateVisibility) rather than by `trackFullscreen`, together with the overview.
     Main.layoutManager.addChrome(this.view.root, {
-      affectsInputRegion: false,
       affectsStruts: false,
       trackFullscreen: false,
     });
@@ -239,7 +238,6 @@ export class Dock {
     if (!this.strut) {
       this.strut = new St.Widget({ name: "macos-dock-strut", reactive: false });
       Main.layoutManager.addChrome(this.strut, {
-        affectsInputRegion: false,
         affectsStruts: true,
         trackFullscreen: false,
       });

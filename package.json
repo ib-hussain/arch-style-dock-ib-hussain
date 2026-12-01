@@ -4,9 +4,9 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "build": "tsc",
+    "build": "node ./node_modules/typescript/bin/tsc",
     "test": "node tests/run.mjs",
-    "watch": "tsc --watch",
+    "watch": "node ./node_modules/typescript/bin/tsc --watch",
     "clean": "rm -rf dist",
     "lint": "biome check src/",
     "lint:fix": "biome check --write src/",
