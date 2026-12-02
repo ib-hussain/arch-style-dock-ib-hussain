@@ -21,3 +21,9 @@
 ## Resume
 
 Check `git status --short`, `git diff --check`, `make test`, `make lint`, and this log. Check the branch and remote status before continuing. Inspect the rounded blur corners and hover shading on the user's GNOME desktop before considering the visual match final; the container blur cannot be certified from stand-ins. If a native regression appears, turn the extension off with `gnome-extensions disable arch-style-dock@ib-hussain`.
+
+## Remote update checked (2026-12-02)
+
+- Fetched `origin/main` at `50bb8b3` and merged it into the local `codex/html-dock-parity` branch. The new upstream commit added compiled JavaScript at the repository root, plus the same schema, stylesheet and initial work log. SHA-256 of its `lib/dock.js`, `lib/model.js` and `prefs.js` matches the local `dist/` build exactly.
+- `origin/main` still lacks the matching TypeScript source and `Makefile` changes. Do not advise `git pull` followed by `make install` from `main`: that command recompiles the older TypeScript. Install the validated ZIP directly, or use this reconciled branch after it is published.
+- A prior attempt to push `codex/html-dock-parity` was rejected by automatic approval review because the remote update would publish repository contents without explicit authorization. The local branch is committed; no push has succeeded.
