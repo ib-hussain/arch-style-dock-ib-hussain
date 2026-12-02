@@ -3,7 +3,6 @@ dist/
 dist-legacy/
 *.js.map
 schemas/*.compiled
-arch-style-dock@*.zip
 
 # Internal docs
 ROADMAP.md
@@ -16,5 +15,9 @@ FEATURE_PLAN.md
 .gemini
 .cursor
 .orion
-*.zip
 
+*.zip
+*.webm
+commands.md 
+.github/.git-credentials
+screenshots-of-implementation/
