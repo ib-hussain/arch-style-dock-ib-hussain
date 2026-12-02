@@ -27,3 +27,10 @@ Check `git status --short`, `git diff --check`, `make test`, `make lint`, and th
 - Fetched `origin/main` at `50bb8b3` and merged it into the local `codex/html-dock-parity` branch. The new upstream commit added compiled JavaScript at the repository root, plus the same schema, stylesheet and initial work log. SHA-256 of its `lib/dock.js`, `lib/model.js` and `prefs.js` matches the local `dist/` build exactly.
 - `origin/main` still lacks the matching TypeScript source and `Makefile` changes. Do not advise `git pull` followed by `make install` from `main`: that command recompiles the older TypeScript. Install the validated ZIP directly, or use this reconciled branch after it is published.
 - A prior attempt to push `codex/html-dock-parity` was rejected by automatic approval review because the remote update would publish repository contents without explicit authorization. The local branch is committed; no push has succeeded.
+
+## Ubuntu visual smoke test
+
+1. Download the generated `arch-style-dock@ib-hussain.v17.zip` into `~/Downloads`. Check `gnome-shell --version` (the metadata lists 45–50), and close unsaved work before logging out.
+2. Run `gnome-extensions disable ubuntu-dock@ubuntu.com` if Ubuntu Dock is enabled, then `gnome-extensions install --force "$HOME/Downloads/arch-style-dock@ib-hussain.v17.zip"`.
+3. For Wayland, log out and back in to load the updated shell extension code. Run `gnome-extensions enable arch-style-dock@ib-hussain` and `gnome-extensions info arch-style-dock@ib-hussain`.
+4. Inspect Show Apps order and icon, launch an unpinned app, hover the first running app and the Bin, move the pointer to the bottom edge to reveal the dock, open the app overview, and check tooltip and blur corners over a light/dark window. Capture screenshots and `journalctl -b -o cat /usr/bin/gnome-shell | tail -n 80` if anything fails.
