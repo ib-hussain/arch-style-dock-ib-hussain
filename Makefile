@@ -4,7 +4,7 @@ VERSION = $(shell node -p "require('./metadata.json').version")
 # Ubuntu ships its own dock as a system extension. Two docks at the bottom of the screen is never what you want.
 UBUNTU_DOCK = ubuntu-dock@ubuntu.com
 
-.PHONY: build install uninstall enable disable-ubuntu-dock enable-ubuntu-dock clean lint test zip
+.PHONY: build install uninstall enable disable status prefs disable-ubuntu-dock enable-ubuntu-dock clean lint test zip
 
 node_modules: package.json package-lock.json
 	npm ci --ignore-scripts
@@ -38,6 +38,15 @@ uninstall:
 
 enable:
 	gnome-extensions enable $(UUID)
+
+disable:
+	gnome-extensions disable $(UUID)
+
+status:
+	gnome-extensions info $(UUID)
+
+prefs:
+	gnome-extensions prefs $(UUID)
 
 # Turn Ubuntu's own dock off (and back on) for the current user. This does not touch the system package.
 disable-ubuntu-dock:

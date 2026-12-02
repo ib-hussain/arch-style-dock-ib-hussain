@@ -222,7 +222,7 @@ export class DockView {
   /** The output's device scale: needed for the blur, whose radius is in device pixels. */
   setScale(scale: number): void {
     this.scale = scale;
-    for (const actor of [...this.blurRegions, this.arrow]) {
+    for (const actor of this.blurRegions) {
       const effect = actor.get_effect(BLUR_EFFECT);
       if (effect instanceof Shell.BlurEffect) effect.set_radius(this.blurRadius());
     }
@@ -232,7 +232,7 @@ export class DockView {
   setBlur(enabled: boolean): void {
     if (enabled === this.blurEnabled) return;
     this.blurEnabled = enabled;
-    for (const actor of [...this.blurRegions, this.arrow]) {
+    for (const actor of this.blurRegions) {
       if (enabled) {
         actor.add_effect_with_name(
           BLUR_EFFECT,
@@ -469,10 +469,15 @@ export function createIcon(
 ): Clutter.Actor {
   switch (entry.kind) {
     case "app":
-      if (entry.app) return entry.app.create_icon_texture(ICON_TEXTURE_SIZE);
+      if (entry.app) {
+        const icon = entry.app.create_icon_texture(ICON_TEXTURE_SIZE);
+        if (icon instanceof St.Icon) icon.style_class = "macos-dock-icon";
+        return icon;
+      }
       return new St.Icon({
         icon_name: "application-x-executable",
         icon_size: ICON_TEXTURE_SIZE,
+        style_class: "macos-dock-icon",
       });
 
     case "show-apps":
@@ -486,6 +491,7 @@ export function createIcon(
       return new St.Icon({
         gicon: binGicon(binIsFull),
         icon_size: ICON_TEXTURE_SIZE,
+        style_class: "macos-dock-icon",
       });
   }
 }

@@ -33,3 +33,10 @@
 
 - Implemented in the current working branch: Show Apps first and running apps after it; packaged `media/logo.png`; custom image path setting; the same actor tree in the applications overview with the built-in dash hidden; running dot on the first app; edge reveal with the dock below the display; no space reservation while auto-hide is on. Existing browser-calibrated magnification and timings remain intact.
 - Still needs a GNOME desktop visual check: square blur at rounded corners, momentary grey squares behind some themed app icons, and the tooltip appearance over VS Code. Stand-in tests cannot detect GPU and theme rendering artifacts. Check GNOME 45–50 separately before claiming full cross-version support.
+
+## Follow-up on `codex/general-dock-backend`
+
+- The Show Apps logo remains leftmost, with favourites and then unpinned running apps to its right. The first running app retains its indicator, and the same dock actor, including the Bin, moves into the applications overview.
+- Autohide reads Ubuntu Dock's pressure and timing settings when present, and the 20 px gap still counts as hover. Timeline and blur actors are detached cleanly on overview changes and disable.
+- Application icons have an explicit transparent paint style during hover. The tooltip arrow no longer applies a rectangular backdrop blur to a triangular drawing. These are targeted changes for the brief grey tile and tooltip artifacts; the final result still needs observation on GNOME 50 over contrasting backgrounds.
+- The native backend branch has its own ID and installation guide. Follow `INSTALLATION.md` in this branch to install the general extension; a Git switch alone does not change the active Shell extension.

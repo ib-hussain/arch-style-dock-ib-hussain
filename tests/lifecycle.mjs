@@ -302,6 +302,8 @@ test("hover: the actors show what the model computes, frame by frame, and the fr
   const iconTop = (i) => a.root.y + a.entries[i].y + a.entries[i].ty;
 
   settleChecked(a, state);
+  assert.equal(a.entries[1].style_class, "macos-dock-icon", "running app icon has no inherited hover tile");
+  assert.equal(a.bin.style_class, "macos-dock-icon", "the Bin uses the same transparent icon paint");
   const restTop = iconTop(3);
   assert.equal(a.tooltip.visible, false);
   const [cx, cy] = centreOf(a.entries[3]);
@@ -602,7 +604,7 @@ test("another monitor size or scale moves the dock and rebuilds the model", () =
   assert.deepEqual([a.strut.x, a.strut.y, a.strut.w, a.strut.h], [0, 1440 - 80, 2560, 80]);
   for (const region of a.blurRegions)
     assert.equal(region.get_effect(BLUR).radius, Math.round(2 * 13 * 2), "the blur is in device pixels");
-  assert.equal(a.arrow.get_effect(BLUR).radius, Math.round(2 * 13 * 2));
+  assert.equal(a.arrow.get_effect(BLUR), null, "the triangular tooltip arrow must not sample a square background");
 
   const state = mirror(ENTRIES, { scale: 2, centreX: 1280, bottomY: 1440 });
   a = actors(apps);
@@ -630,7 +632,8 @@ test("every setting acts as soon as it changes", () => {
   settle();
 
   // blur
-  for (const actor of [...a.blurRegions, a.arrow]) assert.equal(actor.get_effect(BLUR).radius, 26);
+  for (const actor of a.blurRegions) assert.equal(actor.get_effect(BLUR).radius, 26);
+  assert.equal(a.arrow.get_effect(BLUR), null);
   assert.equal(a.container.get_effect(BLUR), null, "the rounded glass has no square blur effect");
   assert.equal(a.blurRegions.length, 3);
   assert.deepEqual(a.blurRegions.map(actor => [actor.x, actor.y, actor.w, actor.h]), [
@@ -639,9 +642,10 @@ test("every setting acts as soon as it changes", () => {
     [a.container.x + 16, a.container.y + a.container.h - 16, a.container.w - 32, 16],
   ], "blur stays within the rounded edge without a rectangular corner");
   settings.set_boolean("blur", false);
-  for (const actor of [...a.blurRegions, a.arrow]) assert.equal(actor.get_effect(BLUR), null);
+  for (const actor of a.blurRegions) assert.equal(actor.get_effect(BLUR), null);
   settings.set_boolean("blur", true);
-  for (const actor of [...a.blurRegions, a.arrow]) assert.equal(actor.get_effect(BLUR).radius, 26);
+  for (const actor of a.blurRegions) assert.equal(actor.get_effect(BLUR).radius, 26);
+  assert.equal(a.arrow.get_effect(BLUR), null);
 
   // the strip kept clear of windows
   const strut = a.strut;
