@@ -17,6 +17,12 @@
   border-radius: 16px;
 }
 
+/* Backdrop sampling uses three nonoverlapping rectangles within the 16px corner radius.
+ * A nearly transparent fill makes the sampling surface paint on every Shell theme. */
+.macos-dock-blur-region {
+  background-color: rgba(0, 0, 0, 0.01);
+}
+
 /* The shared tooltip box. Visibility and position are managed by DockView. */
 .macos-dock-tooltip {
   background-color: rgba(0, 0, 0, 0.5);

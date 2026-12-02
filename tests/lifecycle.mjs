@@ -19,6 +19,7 @@ const shell = await import("./mock-shell/shell.mjs");
 const {
   world,
   settings,
+  ubuntuSettings,
   stage,
   display,
   overview,
@@ -100,6 +101,7 @@ function actors(apps) {
     strut,
     entries,
     container: ofClass("macos-dock-container")[0],
+    blurRegions: ofClass("macos-dock-blur-region"),
     tooltip: ofClass("macos-dock-tooltip")[0],
     arrow: ofClass("macos-dock-tooltip-arrow")[0],
     divider: ofClass("macos-dock-divider")[0] ?? null,
@@ -476,7 +478,7 @@ test("an overview already open receives the dock on enable", () => {
   assert.deepEqual(leaks(), []);
 });
 
-test("edge reveal uses the logo first, hides below screen, and releases its timer", () => {
+test("Ubuntu pressure reveal holds at the edge and re-arms after the hide animation", () => {
   const apps = setup();
   settings.set_boolean("auto-hide", true);
   settings.set_boolean("reserve-space", false);
@@ -486,7 +488,11 @@ test("edge reveal uses the logo first, hides below screen, and releases its time
   assert.ok(edge);
   assert.equal(a.strut, null);
   assert.equal(a.root.translation_y, 160, "the hidden dock is entirely below the output");
-  assert.equal(edge.visible, true);
+  assert.equal(edge.visible, false, "the pressure barrier owns the edge on Wayland");
+  assert.equal(world.pressures.at(-1).threshold, 100);
+  assert.equal(world.pressures.at(-1).timeout, 250);
+  assert.equal(world.barriers.at(-1).directions, gi.Meta.BarrierDirection.NEGATIVE_Y);
+  assert.equal(world.barriers.at(-1).y1, 1080);
   assert.ok(a.showApps.gicon.file.uri.endsWith("/media/logo.png"));
   settings.set_string("show-apps-icon-path", "/mock/custom-icon.png");
   assert.equal(a.showApps.gicon.file.uri, "/mock/custom-icon.png", "custom image replaces the logo immediately");
@@ -496,24 +502,48 @@ test("edge reveal uses the logo first, hides below screen, and releases its time
   assert.ok(a.dotOf(a.entries[1]), "the leftmost running app keeps its indicator");
 
   world.pointer = [960, 1079];
-  edge.emit("enter-event", new Event(Clutter.EventType.ENTER, ...world.pointer));
+  world.pressures.at(-1).emit("trigger");
   assert.equal(a.root.translation_y, 0);
   assert.equal(edge.visible, false);
   settle();
-  assert.equal(world.timeouts.size, 1, "the pointer at the edge is outside the visible dock");
+  assert.equal(world.timeouts.size, 0, "the 20px gap to the edge does not conceal the dock");
 
   world.pointer = centreOf(a.entries[1]);
   a.entries[1].emit("enter-event", new Event(Clutter.EventType.ENTER, ...world.pointer));
   settle();
-  assert.equal(world.timeouts.size, 0, "entering the dock cancels concealment");
+  assert.equal(world.timeouts.size, 0);
 
   world.pointer = [100, 100];
   stage.emit("captured-event", motion(100, 100));
-  settle();
+  pump();
   assert.equal(world.timeouts.size, 1);
-  pump(360);
+  pump(210);
   assert.equal(a.root.translation_y, 160);
+  assert.equal(world.barriers.at(-1).destroyed, true, "no barrier while the dock slides away");
+  pump(210);
+  assert.equal(world.barriers.at(-1).destroyed, false, "the barrier is back after the slide");
+  assert.equal(edge.visible, false);
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("Ubuntu Dock timing updates and dwell fallback use the same edge area", () => {
+  const apps = setup();
+  settings.set_boolean("auto-hide", true);
+  const extension = enable();
+  ubuntuSettings.set_double("pressure-threshold", 140);
+  ubuntuSettings.set_double("show-delay", 0.3);
+  assert.equal(world.pressures.at(-1).threshold, 140);
+  assert.equal(world.pressures.at(-1).timeout, 300);
+  ubuntuSettings.set_boolean("require-pressure-to-show", false);
+  assert.equal(world.pressures.at(-1).destroyed, true);
+  const edge = [...layoutManager.chrome.keys()].find((actor) => actor.name === "macos-dock-edge");
   assert.equal(edge.visible, true);
+  assert.equal(edge.w, 1918, "the sensor spans the work area");
+  world.pointer = [960, 1079];
+  edge.emit("enter-event", new Event(Clutter.EventType.ENTER, ...world.pointer));
+  pump(301);
+  assert.equal(actors(apps).root.translation_y, 0);
   extension.disable();
   assert.deepEqual(leaks(), []);
 });
@@ -570,7 +600,8 @@ test("another monitor size or scale moves the dock and rebuilds the model", () =
   layoutManager.emit("monitors-changed");
   assert.deepEqual([a.root.x, a.root.y, a.root.w, a.root.h], [0, 1440 - 160, 2560, 160]);
   assert.deepEqual([a.strut.x, a.strut.y, a.strut.w, a.strut.h], [0, 1440 - 80, 2560, 80]);
-  assert.equal(a.container.get_effect(BLUR).radius, Math.round(2 * 13 * 2), "the blur is in device pixels");
+  for (const region of a.blurRegions)
+    assert.equal(region.get_effect(BLUR).radius, Math.round(2 * 13 * 2), "the blur is in device pixels");
   assert.equal(a.arrow.get_effect(BLUR).radius, Math.round(2 * 13 * 2));
 
   const state = mirror(ENTRIES, { scale: 2, centreX: 1280, bottomY: 1440 });
@@ -599,11 +630,18 @@ test("every setting acts as soon as it changes", () => {
   settle();
 
   // blur
-  for (const actor of [a.container, a.arrow]) assert.equal(actor.get_effect(BLUR).radius, 26);
+  for (const actor of [...a.blurRegions, a.arrow]) assert.equal(actor.get_effect(BLUR).radius, 26);
+  assert.equal(a.container.get_effect(BLUR), null, "the rounded glass has no square blur effect");
+  assert.equal(a.blurRegions.length, 3);
+  assert.deepEqual(a.blurRegions.map(actor => [actor.x, actor.y, actor.w, actor.h]), [
+    [a.container.x + 16, a.container.y, a.container.w - 32, 16],
+    [a.container.x, a.container.y + 16, a.container.w, a.container.h - 32],
+    [a.container.x + 16, a.container.y + a.container.h - 16, a.container.w - 32, 16],
+  ], "blur stays within the rounded edge without a rectangular corner");
   settings.set_boolean("blur", false);
-  for (const actor of [a.container, a.arrow]) assert.equal(actor.get_effect(BLUR), null);
+  for (const actor of [...a.blurRegions, a.arrow]) assert.equal(actor.get_effect(BLUR), null);
   settings.set_boolean("blur", true);
-  for (const actor of [a.container, a.arrow]) assert.equal(actor.get_effect(BLUR).radius, 26);
+  for (const actor of [...a.blurRegions, a.arrow]) assert.equal(actor.get_effect(BLUR).radius, 26);
 
   // the strip kept clear of windows
   const strut = a.strut;
@@ -999,7 +1037,10 @@ test("the schema, the preferences and the code agree on the keys", () => {
   prefsKeys.push(...[...read("src/prefs.ts").matchAll(/settings\.bind\("([^"]+)"/g)].map((m) => m[1]));
   prefsKeys.sort();
   const code = shellSide().map((path) => readFileSync(path, "utf8")).join("\n");
-  const readKeys = [...new Set([...code.matchAll(/get_(?:boolean|string)\("([^"]+)"\)/g)].map((m) => m[1]))].sort();
+  const readKeys = [...new Set([...code.matchAll(/get_(?:boolean|string)\("([^"]+)"\)/g)]
+    .map((m) => m[1]).filter((key) => key !== "require-pressure-to-show"))].sort();
+  assert.ok(code.includes('ubuntuSettings?.get_boolean("require-pressure-to-show")'),
+    "the external setting belongs to Ubuntu Dock's schema");
   const watchedKeys = [...new Set([...code.matchAll(/"changed::([^"]+)"/g)].map((m) => m[1]))].sort();
 
   assert.deepEqual(prefsKeys, schemaKeys, "preferences vs schema");

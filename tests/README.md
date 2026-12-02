@@ -42,6 +42,8 @@ import that has no stand-in is an error. It checks that
 - Show Apps uses the packaged logo as the first icon, responds to a custom image path, and running icons retain their dots;
 - the same root is transferred to the overview while the built-in dash is hidden, then returned to desktop chrome;
 - edge reveal starts with the dock below the output, cancels an obsolete concealment timer and removes it on disable;
+- Ubuntu Dock's pressure threshold and timing drive the bottom work-area barrier; the 20px gap does not repeatedly hide and reveal the dock; the barrier is released and re-armed with the slide; the fallback sensor dwells when pressure is disabled;
+- the blur effect occupies three bounded regions inside the glass radius, with no square background blur at the corners;
 - nothing polls: with nothing to animate, no frame is asked for and nothing is scheduled;
 - under hover, the actors show what a second, independent model computes from the same pointer and the same times, frame
   by frame, and the frames stop when the dock has settled; hiding the dock stops them at once;

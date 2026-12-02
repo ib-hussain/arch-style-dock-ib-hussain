@@ -24,6 +24,8 @@ export const world = {
   /** Every actor made since the last reset, to find the ones that were never destroyed. */
   actors: [],
   timelines: [],
+  barriers: [],
+  pressures: [],
   idle: new Map(),
   timeouts: new Map(),
   nextSource: 1,
@@ -250,9 +252,17 @@ export class Actor extends Emitter {
   remove_all_transitions() { this._alive(); }
   ease({ translation_y, duration, mode }) {
     this._alive();
-    if (duration !== 200 || mode !== Clutter.AnimationMode.EASE_IN_OUT_QUAD)
+    if (duration < 0 || mode !== Clutter.AnimationMode.EASE_OUT_QUAD)
       throw new Error("unexpected dock reveal animation");
     this.translation_y = translation_y;
+  }
+
+  get_stage() {
+    this._alive();
+    let ancestor = this;
+    while (ancestor && ancestor !== uiGroup && ancestor !== layoutManager.overviewGroup)
+      ancestor = ancestor.parent;
+    return ancestor ? stage : null;
   }
 
   set_pivot_point(x, y) {
@@ -399,7 +409,7 @@ export class Event {
 }
 
 const Clutter = {
-  AnimationMode: { EASE_IN_OUT_QUAD: 1 },
+  AnimationMode: { EASE_IN_OUT_QUAD: 1, EASE_OUT_QUAD: 2 },
   Actor,
   Timeline,
   EVENT_PROPAGATE: false,
@@ -494,7 +504,33 @@ const Shell = {
   BlurMode: { ACTOR: 0, BACKGROUND: 1 },
   AppState: { STOPPED: 0, STARTING: 1, RUNNING: 2 },
   AppSystem: { get_default: () => appSystem },
+  ActionMode: { NORMAL: 1, OVERVIEW: 2 },
 };
+
+class Barrier {
+  constructor(props) {
+    Object.assign(this, props);
+    this.destroyed = false;
+    world.barriers.push(this);
+  }
+  destroy() { this.destroyed = true; }
+}
+const Meta = {
+  BackendCapabilities: { BARRIERS: 1 },
+  BarrierDirection: { NEGATIVE_Y: 1 },
+  Barrier,
+};
+class PressureBarrier extends Emitter {
+  constructor(threshold, timeout, modes) {
+    super();
+    Object.assign(this, { threshold, timeout, modes, barriers: new Set(), destroyed: false });
+    world.pressures.push(this);
+  }
+  addBarrier(barrier) { this.barriers.add(barrier); }
+  removeBarrier(barrier) { this.barriers.delete(barrier); }
+  destroy() { this.destroyed = true; }
+}
+const Layout = { PressureBarrier };
 
 // ---------------------------------------------------------------------------------------------
 // GLib / Gio
@@ -587,6 +623,10 @@ class File {
 }
 
 const Gio = {
+  Settings: { new: (schema) => {
+    if (schema !== "org.gnome.shell.extensions.dash-to-dock") throw new Error(`unknown schema ${schema}`);
+    return ubuntuSettings;
+  } },
   SettingsBindFlags: { DEFAULT: 0 },
   FileMonitorFlags: { NONE: 0 },
   FileQueryInfoFlags: { NONE: 0 },
@@ -658,6 +698,21 @@ class Settings extends Emitter {
   }
 }
 
+class UbuntuSettings extends Emitter {
+  reset() {
+    super.reset();
+    this.values = new Map([
+      ["animation-time", 0.2], ["show-delay", 0.25],
+      ["hide-delay", 0.2], ["pressure-threshold", 100],
+      ["require-pressure-to-show", true],
+    ]);
+  }
+  get_double(key) { return this.values.get(key); }
+  get_boolean(key) { return this.values.get(key); }
+  set_double(key, value) { this.values.set(key, value); this.emit(`changed::${key}`); }
+  set_boolean(key, value) { this.values.set(key, value); this.emit(`changed::${key}`); }
+}
+
 // ---------------------------------------------------------------------------------------------
 // Libraries of the shell's own (resource:///org/gnome/shell/...)
 
@@ -721,6 +776,10 @@ class LayoutManager extends Emitter {
   removeChrome(actor) {
     if (!this.chrome.delete(actor)) throw new Error(`${actor._label()} is not chrome`);
     uiGroup.remove_child(actor);
+  }
+  getWorkAreaForMonitor(index) {
+    if (index !== 0) throw new Error(`there is no work area for ${index}`);
+    return { ...this.primaryMonitor };
   }
   reset() {
     super.reset();
@@ -863,6 +922,7 @@ class EntryRow extends SwitchRow {}
 // The one shell there is
 
 export const settings = new Settings();
+export const ubuntuSettings = new UbuntuSettings();
 export const stage = new Stage();
 export const themeContext = new ThemeContext();
 export const display = new Display();
@@ -874,6 +934,7 @@ export const appSystem = new AppSystem();
 /** Everything that holds signal handlers and outlives the extension. */
 export const singletons = {
   settings,
+  ubuntuSettings,
   stage,
   themeContext,
   display,
@@ -899,10 +960,11 @@ const St = {
   },
 };
 
-export const gi = { Clutter, St, Shell, Gio, GLib, Adw: { PreferencesPage, PreferencesGroup, SwitchRow, EntryRow } };
+export const gi = { Clutter, St, Shell, Meta, Gio, GLib, Adw: { PreferencesPage, PreferencesGroup, SwitchRow, EntryRow } };
 
 export const resources = {
   "resource:///org/gnome/shell/ui/main.js": { layoutManager, overview, uiGroup },
+  "resource:///org/gnome/shell/ui/layout.js": Layout,
   "resource:///org/gnome/shell/ui/appFavorites.js": { getAppFavorites: () => favourites },
   "resource:///org/gnome/shell/ui/popupMenu.js": {
     PopupMenuManager,
@@ -917,6 +979,7 @@ export const resources = {
 
 // The shell's global object.
 globalThis.global = {
+  backend: { capabilities: Meta.BackendCapabilities.BARRIERS },
   display,
   stage,
   get_pointer: () => [world.pointer[0], world.pointer[1], 0],
@@ -932,6 +995,8 @@ export function resetWorld() {
   world.clock = 0;
   world.pointer = [100, 100];
   world.timelines = [];
+  world.barriers = [];
+  world.pressures = [];
   world.idle.clear();
   world.timeouts.clear();
   world.nextSource = 1;
@@ -1013,6 +1078,13 @@ export function leaks() {
   for (const timeline of world.timelines) {
     if (timeline.running) found.push("a frame timeline is still running");
     if (timeline.liveHandlers().length > 0) found.push("a frame timeline still has a handler");
+  }
+  for (const barrier of world.barriers) {
+    if (!barrier.destroyed) found.push("a Meta barrier was left active");
+  }
+  for (const pressure of world.pressures) {
+    if (!pressure.destroyed || pressure.liveHandlers().length || pressure.barriers.size)
+      found.push("a pressure detector was left active");
   }
   for (const monitor of world.fileMonitors) {
     if (!monitor.cancelled) found.push("a file monitor was not cancelled");
