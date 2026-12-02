@@ -15,5 +15,9 @@ FEATURE_PLAN.md
 .gemini
 .cursor
 .orion
-*.zip
 
+*.zip
+*.webm
+commands.md 
+.github/.git-credentials
+screenshots-of-implementation/
