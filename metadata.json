@@ -13,5 +13,10 @@
 "original-author": "micxgx@gmail.com",
 "url": "https://micheleg.github.io/dash-to-dock/",
 "gettext-domain": "dashtodock",
+"session-modes": [
+    "ubuntu",
+    "user",
+    "unlock-dialog"
+],
 "version": 105
 }
