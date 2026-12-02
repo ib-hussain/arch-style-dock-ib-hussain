@@ -1,0 +1,15 @@
+[org.gnome.shell.extensions.arch-native-dock]
+dock-position='BOTTOM'
+dock-fixed=false
+intellihide=false
+autohide=true
+extend-height=false
+icon-size-fixed=true
+custom-theme-shrink=false
+dash-max-icon-size=50
+show-apps-at-top=true
+show-show-apps-button=true
+show-trash=true
+show-running=true
+show-mounts=false
+running-indicator-style='DOTS'

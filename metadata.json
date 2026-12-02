@@ -7,16 +7,12 @@
     "49",
     "50"
 ],
-"uuid": "ubuntu-dock@ubuntu.com",
-"name": "Ubuntu Dock",
-"description": "A dock for the Gnome Shell, default Ubuntu experience. This extension is a modified version of Dash To Dock with different defaults. Dash To Dock can be installed to replace it and give more (but unsupported) configuration options.",
+"uuid": "arch-native-dock@ib-hussain",
+"name": "Arch Style Dock (Ubuntu backend)",
+"description": "A Mac-style glass dock built on Ubuntu Dock's native application and autohide machinery.",
 "original-author": "micxgx@gmail.com",
-"url": "https://micheleg.github.io/dash-to-dock/",
+"url": "https://github.com/ib-hussain/arch-style-dock-ib-hussain",
 "gettext-domain": "dashtodock",
-"session-modes": [
-    "ubuntu",
-    "user",
-    "unlock-dialog"
-],
-"version": 105
+"settings-schema": "org.gnome.shell.extensions.arch-native-dock",
+"version": 106
 }

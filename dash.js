@@ -360,6 +360,11 @@ export const DockDash = GObject.registerClass({
             ? Clutter.OffscreenRedirect.AUTOMATIC_FOR_OPACITY
             : Clutter.OffscreenRedirect.ALWAYS);
         this._archMagnification.setEnabled(enabled && Docking.DockManager.settings.archMagnify);
+        this._showAppsIcon.updateArchIcon();
+        if (enabled)
+            this._showAppsIcon.label?.add_style_class_name('arch-glass');
+        else
+            this._showAppsIcon.label?.remove_style_class_name('arch-glass');
         for (const region of this._archBlurRegions) {
             if (enabled) {
                 region.add_effect_with_name('arch-glass-blur', new Shell.BlurEffect({
@@ -1183,13 +1188,11 @@ export const DockDash = GObject.registerClass({
         if (this._showAppsIcon.get_parent() !== showAppsContainer) {
             this._showAppsIcon.get_parent()?.remove_child(this._showAppsIcon);
 
-            if (Docking.DockManager.settings.showAppsAtTop ||
-                (settings.archStyle && this._position === St.Side.BOTTOM))
+            if (settings.showAppsAtTop)
                 showAppsContainer.insert_child_below(this._showAppsIcon, null);
             else
                 showAppsContainer.insert_child_above(this._showAppsIcon, null);
-        } else if (settings.showAppsAtTop ||
-                   (settings.archStyle && this._position === St.Side.BOTTOM)) {
+        } else if (settings.showAppsAtTop) {
             showAppsContainer.set_child_below_sibling(this._showAppsIcon, null);
         } else {
             showAppsContainer.set_child_above_sibling(this._showAppsIcon, null);

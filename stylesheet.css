@@ -1750,24 +1750,43 @@
   margin-bottom: 20px;
 }
 #dashtodockContainer.bottom.arch-glass #dash #dashtodockDashContainer {
-  padding: 3px 5px;
+  padding: 8px 3px;
 }
 #dashtodockContainer.bottom.arch-glass #dash .dash-item-container .app-well-app,
 #dashtodockContainer.bottom.arch-glass #dash .dash-item-container .overview-tile,
 #dashtodockContainer.bottom.arch-glass #dash .show-apps {
-  padding: 5px 2px;
+  padding: 0;
+  margin: 0;
+}
+#dashtodockContainer.bottom.arch-glass #dash .dash-item-container .app-well-app,
+#dashtodockContainer.bottom.arch-glass #dash .dash-item-container .app-well-app:hover,
+#dashtodockContainer.bottom.arch-glass #dash .dash-item-container .app-well-app:focus,
+#dashtodockContainer.bottom.arch-glass #dash .dash-item-container .app-well-app:active,
+#dashtodockContainer.bottom.arch-glass #dash .dash-item-container .overview-tile,
+#dashtodockContainer.bottom.arch-glass #dash .dash-item-container .overview-tile:hover,
+#dashtodockContainer.bottom.arch-glass #dash .show-apps,
+#dashtodockContainer.bottom.arch-glass #dash .show-apps:hover,
+#dashtodockContainer.bottom.arch-glass #dash .show-apps:focus,
+#dashtodockContainer.bottom.arch-glass #dash .show-apps:active {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  border: none;
 }
 #dashtodockContainer.bottom.arch-glass #dash .dash-item-container .overview-icon,
 #dashtodockContainer.bottom.arch-glass #dash .dash-item-container .app-well-app:hover .overview-icon,
+#dashtodockContainer.bottom.arch-glass #dash .dash-item-container .app-well-app:focus .overview-icon,
+#dashtodockContainer.bottom.arch-glass #dash .show-apps .overview-icon,
 #dashtodockContainer.bottom.arch-glass #dash .show-apps:hover .overview-icon {
   background-color: transparent;
+  background-image: none;
   box-shadow: none;
 }
 #dashtodockContainer.bottom.arch-glass #dash .dash-separator {
   background-color: rgba(255, 255, 255, 0.4);
   margin: 0 10px 0 20px;
   width: 1px;
-  height: 40px;
+  height: 50px;
 }
 
 #dashtodockContainer.bottom.arch-glass.straight-corner #dash .dash-background {
@@ -1782,6 +1801,9 @@
   background-color: rgba(0, 0, 0, 0.5);
   border-radius: 5px;
   color: rgba(255, 255, 255, 0.9);
+  font-size: 16px;
+  font-weight: normal;
+  padding: 10px 15px;
 }
 
 #dashtodockContainer.dashtodock .progress-bar,

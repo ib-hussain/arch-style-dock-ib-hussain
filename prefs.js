@@ -182,7 +182,7 @@ const DockSettings = GObject.registerClass({
 
         this._extensionPreferences = extensionPreferences;
         this._settings = extensionPreferences.getSettings(
-            'org.gnome.shell.extensions.dash-to-dock');
+            'org.gnome.shell.extensions.arch-native-dock');
         this._appSwitcherSettings = new Gio.Settings({schema_id: 'org.gnome.shell.app-switcher'});
         this._rtl = Gtk.Widget.get_default_direction() === Gtk.TextDirection.RTL;
 
@@ -208,6 +208,54 @@ const DockSettings = GObject.registerClass({
 
         this._monitorsConfig = new MonitorsConfig();
         this._bindSettings();
+        this._addArchControls();
+    }
+
+    _addArchControls() {
+        const page = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            spacing: 16,
+            margin_start: 18,
+            margin_end: 18,
+            margin_top: 18,
+        });
+        const heading = new Gtk.Label({
+            label: 'Mac-style glass dock',
+            xalign: 0,
+        });
+        heading.add_css_class('title-2');
+        page.append(heading);
+
+        for (const [key, title] of [
+            ['arch-style', 'Rounded glass appearance'],
+            ['arch-magnify', 'Magnify icons on hover'],
+            ['show-apps-at-top', 'Show Apps at the left'],
+        ]) {
+            const row = new Gtk.Box({orientation: Gtk.Orientation.HORIZONTAL, spacing: 12});
+            const label = new Gtk.Label({label: title, xalign: 0, hexpand: true});
+            const toggle = new Gtk.Switch({valign: Gtk.Align.CENTER});
+            label.set_mnemonic_widget(toggle);
+            this._settings.bind(key, toggle, 'active', Gio.SettingsBindFlags.DEFAULT);
+            row.append(label);
+            row.append(toggle);
+            page.append(row);
+        }
+
+        const iconLabel = new Gtk.Label({
+            label: 'Show Apps image path (leave empty for the bundled Arch logo)',
+            xalign: 0,
+            wrap: true,
+        });
+        const iconPath = new Gtk.Entry({
+            hexpand: true,
+            placeholder_text: '/absolute/path/to/icon.png',
+        });
+        iconLabel.set_mnemonic_widget(iconPath);
+        this._settings.bind('arch-show-apps-icon-path', iconPath,
+            'text', Gio.SettingsBindFlags.DEFAULT);
+        page.append(iconLabel);
+        page.append(iconPath);
+        this.widget.append_page(page, new Gtk.Label({label: 'Arch Style'}));
     }
 
     _onWindowsClosed() {

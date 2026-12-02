@@ -1,10 +1,12 @@
 # Basic Makefile
 
-UUID = ubuntu-dock@ubuntu.com
+UUID = arch-native-dock@ib-hussain
 BASE_MODULES = extension.js \
                metadata.json \
                COPYING \
                README.md \
+               INSTALLATION.md \
+               TODO.md \
                $(NULL)
 
 EXTRA_MODULES = \
@@ -32,6 +34,7 @@ EXTRA_MODULES = \
                 $(NULL)
 
 EXTRA_MEDIA = logo.svg \
+              logo.png \
               arch-logo.png \
               glossy.svg \
               highlight_stacked_bg.svg \
@@ -47,7 +50,7 @@ else
 	SHARE_PREFIX = $(DESTDIR)/usr/share
 	INSTALLBASE = $(SHARE_PREFIX)/gnome-shell/extensions
 endif
-INSTALLNAME = ubuntu-dock@ubuntu.com
+INSTALLNAME = $(UUID)
 
 # The command line passed variable VERSION is used to set the version string
 # in the metadata and in the generated zip-file. If no VERSION is passed, the
@@ -69,7 +72,7 @@ clean:
 
 extension: ./schemas/gschemas.compiled ./stylesheet.css $(MSGSRC:.po=.mo)
 
-./schemas/gschemas.compiled: ./schemas/org.gnome.shell.extensions.dash-to-dock.gschema.xml
+./schemas/gschemas.compiled: ./schemas/org.gnome.shell.extensions.arch-native-dock.gschema.xml ./schemas/10_arch-native-dock.gschema.override
 	glib-compile-schemas ./schemas/
 
 potfile: ./po/dashtodock.pot
@@ -110,7 +113,7 @@ ifeq ($(INSTALLTYPE),system)
 	cp -r ./_build/locale/* $(SHARE_PREFIX)/locale
 endif
 	-rm -fR _build
-	echo done
+	@echo "Installed $(UUID) in $(INSTALLBASE)/$(INSTALLNAME). Log out and back in, then enable this UUID and check its path with gnome-extensions info."
 
 zip-file: _build check
 	cd _build ; \
@@ -126,8 +129,10 @@ _build: all
 	cp stylesheet.css _build
 	mkdir -p _build/media
 	cd media ; cp $(EXTRA_MEDIA) ../_build/media/
+	mkdir -p _build/examples
+	cp examples/production-mockup.html _build/examples/
 	mkdir -p _build/schemas
-	cp schemas/*.gschema.xml _build/schemas/
+	cp schemas/*.gschema.xml schemas/*.gschema.override schemas/gschemas.compiled _build/schemas/
 	mkdir -p _build/locale
 	for l in $(MSGSRC:.po=.mo) ; do \
 		lf=_build/locale/`basename $$l .mo`; \

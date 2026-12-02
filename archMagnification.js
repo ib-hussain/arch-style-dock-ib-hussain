@@ -27,7 +27,11 @@ export class ArchMagnification {
         const apps = this.dash._box.get_children().filter(item =>
             item.child?.icon && !item.animatingOut && item.visible);
         const showApps = this.dash._showAppsIcon;
-        return showApps.visible ? [showApps, ...apps] : apps;
+        const items = showApps.visible ? [...apps, showApps] : apps;
+        // Show Apps can be moved to either end in preferences. The focus
+        // neighbours must follow their actual visual order.
+        return items.sort((a, b) =>
+            a.get_transformed_position()[0] - b.get_transformed_position()[0]);
     }
 
     setEnabled(enabled) {
@@ -100,7 +104,7 @@ export class ArchMagnification {
                 this.baseWidths.set(item, item.width || item.get_preferred_width(-1)[1]);
             const near = Math.abs(i - focus);
             const {scale, lift} = focus >= 0 && near <= 2
-                ? FOCUS[near === 0 ? 2 : near === 1 ? 1 : 0]
+                ? FOCUS[2 - near]
                 : {scale: 1, lift: 0};
             const base = this.baseWidths.get(item);
             item.ease({

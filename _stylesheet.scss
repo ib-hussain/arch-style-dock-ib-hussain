@@ -378,24 +378,45 @@ $dock_style_modes: [null, shrink, extended, extended-shrink];
         margin-bottom: 20px;
     }
     #dashtodockDashContainer {
-        padding: 3px 5px;
+        // 50px icons + 8px at either end + 1px glass border = the 68px mockup.
+        padding: 8px 3px;
     }
     .dash-item-container .app-well-app,
     .dash-item-container .overview-tile,
     .show-apps {
-        padding: 5px 2px;
+        padding: 0;
+        margin: 0;
+    }
+    // GNOME's default hover tiles otherwise flash grey behind the magnified icons.
+    .dash-item-container .app-well-app,
+    .dash-item-container .app-well-app:hover,
+    .dash-item-container .app-well-app:focus,
+    .dash-item-container .app-well-app:active,
+    .dash-item-container .overview-tile,
+    .dash-item-container .overview-tile:hover,
+    .show-apps,
+    .show-apps:hover,
+    .show-apps:focus,
+    .show-apps:active {
+        background-color: transparent;
+        background-image: none;
+        box-shadow: none;
+        border: none;
     }
     .dash-item-container .overview-icon,
     .dash-item-container .app-well-app:hover .overview-icon,
+    .dash-item-container .app-well-app:focus .overview-icon,
+    .show-apps .overview-icon,
     .show-apps:hover .overview-icon {
         background-color: transparent;
+        background-image: none;
         box-shadow: none;
     }
     .dash-separator {
         background-color: rgba(255, 255, 255, 0.4);
         margin: 0 10px 0 20px;
         width: 1px;
-        height: 40px;
+        height: 50px;
     }
 }
 
@@ -411,6 +432,9 @@ $dock_style_modes: [null, shrink, extended, extended-shrink];
     background-color: rgba(0, 0, 0, 0.5);
     border-radius: 5px;
     color: rgba(255, 255, 255, 0.9);
+    font-size: 16px;
+    font-weight: normal;
+    padding: 10px 15px;
 }
 
 #dashtodockContainer.dashtodock .progress-bar,

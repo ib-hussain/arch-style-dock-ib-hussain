@@ -1445,14 +1445,25 @@ export const DockShowAppsIcon = GObject.registerClass({
         this._iconActor = super._createIcon(size);
         this._iconActor.fallbackIconName = this._iconActor.iconName;
         this._iconActor.fallbackGicon = this._iconActor.gicon;
+        this.updateArchIcon();
+        return this._iconActor;
+    }
+
+    updateArchIcon() {
+        if (!this._iconActor)
+            return;
         if (Docking.DockManager.settings.archStyle && Utils.getPosition() === St.Side.BOTTOM) {
-            const image = Gio.File.new_for_path(`${Docking.DockManager.extension.path}/media/arch-logo.png`);
+            const custom = Docking.DockManager.settings.archShowAppsIconPath.trim();
+            const candidate = custom.startsWith('/') ? Gio.File.new_for_path(custom) : null;
+            const image = candidate?.query_exists(null)
+                ? candidate
+                : Gio.File.new_for_path(`${Docking.DockManager.extension.path}/media/arch-logo.png`);
             this._iconActor.iconName = null;
             this._iconActor.gicon = new Gio.FileIcon({file: image});
         } else {
+            this._iconActor.gicon = this._iconActor.fallbackGicon;
             this._iconActor.iconName = `view-app-grid-${Main.sessionMode.currentMode}-symbolic`;
         }
-        return this._iconActor;
     }
 
     vfunc_leave_event(...args) {
@@ -1501,7 +1512,7 @@ export const DockShowAppsIcon = GObject.registerClass({
     }
 
     _hasPopupMenu() {
-        return Docking.DockManager.extension.uuid !== 'ubuntu-dock@ubuntu.com';
+        return Docking.DockManager.extension.uuid !== 'arch-native-dock@ib-hussain';
     }
 
     _maybeEnablePopupGestures() {
