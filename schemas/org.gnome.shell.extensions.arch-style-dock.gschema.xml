@@ -5,7 +5,12 @@
     <key name="show-apps-button" type="b">
       <default>true</default>
       <summary>Show the Show Apps button</summary>
-      <description>Show a button that opens the app grid, after the apps</description>
+      <description>Show the distribution logo at the left edge of the dock to open the app grid</description>
+    </key>
+    <key name="show-apps-icon-path" type="s">
+      <default>''</default>
+      <summary>Custom Show Apps image path</summary>
+      <description>Absolute path to an image; leave blank for the packaged media/logo.png</description>
     </key>
     <key name="show-running-apps" type="b">
       <default>true</default>
@@ -18,9 +23,14 @@
       <description>Show the Bin at the end of the dock, after a divider</description>
     </key>
     <key name="reserve-space" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Keep windows clear of the dock</summary>
       <description>Reserve the strip the dock stands in, so that maximised windows stop above it instead of going behind it</description>
+    </key>
+    <key name="auto-hide" type="b">
+      <default>true</default>
+      <summary>Reveal the dock at the bottom edge</summary>
+      <description>Hide the dock below the screen and reveal it when the pointer reaches its bottom edge</description>
     </key>
     <key name="blur" type="b">
       <default>true</default>
