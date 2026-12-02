@@ -12,3 +12,27 @@ debian/*debhelper*
 debian/files
 debian/*.substvars
 debian/gnome-shell-extension-ubuntu-dock/
+
+node_modules/
+dist/
+dist-legacy/
+*.js.map
+schemas/*.compiled
+
+# Internal docs
+ROADMAP.md
+FEATURES.md
+FEATURE_PLAN.md
+
+# AI
+.mimocode
+.claude
+.gemini
+.cursor
+.orion
+
+*.zip
+*.webm
+commands.md 
+.github/.git-credentials
+screenshots-of-implementation/
