@@ -1429,6 +1429,8 @@ export const DockShowAppsIcon = GObject.registerClass({
             this._removeMenuTimeout(...args);
 
         this.label?.add_style_class_name(Theming.PositionStyleClass[position]);
+        if (position === St.Side.BOTTOM && Docking.DockManager.settings.archStyle)
+            this.label?.add_style_class_name('arch-glass');
         if (Docking.DockManager.settings.customThemeShrink)
             this.label?.add_style_class_name('shrink');
 
@@ -1443,7 +1445,13 @@ export const DockShowAppsIcon = GObject.registerClass({
         this._iconActor = super._createIcon(size);
         this._iconActor.fallbackIconName = this._iconActor.iconName;
         this._iconActor.fallbackGicon = this._iconActor.gicon;
-        this._iconActor.iconName = `view-app-grid-${Main.sessionMode.currentMode}-symbolic`;
+        if (Docking.DockManager.settings.archStyle && Utils.getPosition() === St.Side.BOTTOM) {
+            const image = Gio.File.new_for_path(`${Docking.DockManager.extension.path}/media/arch-logo.png`);
+            this._iconActor.iconName = null;
+            this._iconActor.gicon = new Gio.FileIcon({file: image});
+        } else {
+            this._iconActor.iconName = `view-app-grid-${Main.sessionMode.currentMode}-symbolic`;
+        }
         return this._iconActor;
     }
 

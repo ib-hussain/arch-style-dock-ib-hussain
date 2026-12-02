@@ -256,6 +256,11 @@ export class ThemeManager {
         this._dash._background.set_style(null);
         this._transparency.disable();
 
+        // The glass variant is drawn by the native dash, with clipped blur
+        // behind its background. Inline theme colours would cover that blur.
+        if (settings.archStyle && Utils.getPosition(settings) === St.Side.BOTTOM)
+            return;
+
         // If built-in theme is enabled do nothing else
         if (settings.applyCustomTheme)
             return;

@@ -367,6 +367,52 @@ $dock_style_modes: [null, shrink, extended, extended-shrink];
     background: $dash_background_color;
 }
 
+// The native Ubuntu Dock owns reveal timing, pressure and app/overview actors.
+// This style changes only their paint and spacing. Blur lives on three sibling
+// actors entirely inside the 16px radius, so no square blur corners can show.
+#dashtodockContainer.bottom.arch-glass #dash {
+    .dash-background {
+        background-color: rgba(83, 83, 83, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 16px;
+        margin-bottom: 20px;
+    }
+    #dashtodockDashContainer {
+        padding: 3px 5px;
+    }
+    .dash-item-container .app-well-app,
+    .dash-item-container .overview-tile,
+    .show-apps {
+        padding: 5px 2px;
+    }
+    .dash-item-container .overview-icon,
+    .dash-item-container .app-well-app:hover .overview-icon,
+    .show-apps:hover .overview-icon {
+        background-color: transparent;
+        box-shadow: none;
+    }
+    .dash-separator {
+        background-color: rgba(255, 255, 255, 0.4);
+        margin: 0 10px 0 20px;
+        width: 1px;
+        height: 40px;
+    }
+}
+
+#dashtodockContainer.bottom.arch-glass.straight-corner #dash .dash-background {
+    border-radius: 16px;
+}
+
+#dash .arch-blur-region {
+    background-color: rgba(0, 0, 0, 0.01);
+}
+
+.dash-label.bottom.arch-glass {
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 5px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
 #dashtodockContainer.dashtodock .progress-bar,
 .overview-tile .progress-bar,
 .icon-grid .progress-bar {

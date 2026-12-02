@@ -10,6 +10,7 @@ BASE_MODULES = extension.js \
 EXTRA_MODULES = \
                 appSpread.js \
                 dash.js \
+                archMagnification.js \
                 docking.js \
                 appIcons.js \
 				appIconsDecorator.js \
@@ -31,6 +32,7 @@ EXTRA_MODULES = \
                 $(NULL)
 
 EXTRA_MEDIA = logo.svg \
+              arch-logo.png \
               glossy.svg \
               highlight_stacked_bg.svg \
               highlight_stacked_bg_h.svg \

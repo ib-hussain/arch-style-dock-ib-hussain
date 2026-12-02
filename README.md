@@ -1,6 +1,31 @@
 # Dash to Dock
 ![screenshot](https://github.com/micheleg/dash-to-dock/raw/master/media/screenshot.jpg)
 
+## Arch glass variant for Ubuntu Dock
+
+The `codex/ubuntu-dock-native` branch starts from Ubuntu's `ubuntu-dock-resolute`
+source (commit `a17dcd923b224d16fcf8b0375cc169ca7111e492`, version 105).
+It styles the existing Ubuntu Dock dash and adds in-place icon magnification.
+Ubuntu Dock still owns the pressure barrier, autohide timers, slide, overview,
+launchers, menus, drag and drop, and application state. The logo is shown on
+the bottom dock's Show Apps button. New settings `arch-style` and
+`arch-magnify` default to true; disabling either setting leaves the stock dash
+logic intact.
+
+On Ubuntu, install from this branch with `make install` (the build uses `sassc`
+and `gettext`). This installs a local extension with Ubuntu Dock's existing
+UUID, `ubuntu-dock@ubuntu.com`. Disable the separate custom extension with
+`gnome-extensions disable arch-style-dock@ib-hussain` before testing. Log out
+and back in on Wayland, then enable Ubuntu Dock with
+`gnome-extensions enable ubuntu-dock@ubuntu.com` if it is disabled. The
+compiled `stylesheet.css` is committed, so applying only the branch's changed
+files to a full Ubuntu Dock checkout also carries the glass style.
+
+For rollback, remove the local copy at
+`~/.local/share/gnome-shell/extensions/ubuntu-dock@ubuntu.com`, log out and
+back in, and enable the system Ubuntu Dock again. Do not delete the system
+extension in `/usr/share/gnome-shell/extensions`.
+
 ## A dock for the GNOME Shell
 This extension enhances the dash moving it out of the overview and transforming it in a dock for an easier launching of applications and a faster switching between windows and desktops without having to leave the desktop view.
 

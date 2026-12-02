@@ -27,6 +27,7 @@ import {
     Theming,
     Utils,
 } from './imports.js';
+import {ArchMagnification} from './archMagnification.js';
 
 // module "Dash" did not export DASH_ANIMATION_TIME in old versions
 // so we just define it like it is defined in Dash;
@@ -51,6 +52,8 @@ class DockDashItemContainer extends Dash.DashItemContainer {
         super._init();
 
         this.label?.add_style_class_name(Theming.PositionStyleClass[position]);
+        if (position === St.Side.BOTTOM && Docking.DockManager.settings.archStyle)
+            this.label?.add_style_class_name('arch-glass');
         if (Docking.DockManager.settings.customThemeShrink)
             this.label?.add_style_class_name('shrink');
     }
@@ -245,6 +248,18 @@ export const DockDash = GObject.registerClass({
 
         this.add_child(this._background);
         this.add_child(this._dashContainer);
+        this._archGlass = false;
+        this._archBlurRegions = Array.from({length: 3}, () => new St.Widget({
+            style_class: 'arch-blur-region',
+            reactive: false,
+            visible: false,
+            x_align: Clutter.ActorAlign.START,
+            y_align: Clutter.ActorAlign.START,
+        }));
+        for (const region of this._archBlurRegions)
+            this.insert_child_below(region, this._background);
+        this._background.connect('notify::allocation', () => this._syncArchBlur());
+        this._archMagnification = new ArchMagnification(this);
 
         this._workId = Main.initializeDeferredWork(this._box, this._redisplay.bind(this));
 
@@ -321,6 +336,7 @@ export const DockDash = GObject.registerClass({
     }
 
     _onDestroy() {
+        this._archMagnification.destroy();
         this.iconAnimator.destroy();
 
         if (this._requiresVisibilityTimeout) {
@@ -332,6 +348,60 @@ export const DockDash = GObject.registerClass({
             GLib.source_remove(this._ensureActorVisibilityTimeoutId);
             delete this._ensureActorVisibilityTimeoutId;
         }
+    }
+
+    setArchStyle(enabled) {
+        if (this._archGlass === enabled)
+            return;
+        this._archGlass = enabled;
+        // The stock dash caches its entire contents offscreen. A backdrop
+        // effect must sample the actual desktop behind it, not that cache.
+        this.set_offscreen_redirect(enabled
+            ? Clutter.OffscreenRedirect.AUTOMATIC_FOR_OPACITY
+            : Clutter.OffscreenRedirect.ALWAYS);
+        this._archMagnification.setEnabled(enabled && Docking.DockManager.settings.archMagnify);
+        for (const region of this._archBlurRegions) {
+            if (enabled) {
+                region.add_effect_with_name('arch-glass-blur', new Shell.BlurEffect({
+                    mode: Shell.BlurMode.BACKGROUND,
+                    radius: 26 * St.ThemeContext.get_for_stage(global.stage).scale_factor,
+                    brightness: 1,
+                }));
+            } else {
+                region.remove_effect_by_name('arch-glass-blur');
+                region.hide();
+            }
+        }
+        this._syncArchBlur();
+    }
+
+    setArchMagnify(enabled) {
+        this._archMagnification.setEnabled(this._archGlass && enabled);
+    }
+
+    _syncArchBlur() {
+        if (!this._archGlass)
+            return;
+        const box = this._background.get_allocation_box();
+        const width = box.x2 - box.x1;
+        const height = box.y2 - box.y1;
+        if (width <= 32 || height <= 32)
+            return;
+        const radius = 16;
+        const bounds = [
+            [box.x1 + radius, box.y1, width - radius * 2, radius],
+            [box.x1, box.y1 + radius, width, height - radius * 2],
+            [box.x1 + radius, box.y2 - radius, width - radius * 2, radius],
+        ];
+        this._archBlurRegions.forEach((region, i) => {
+            const [x, y, w, h] = bounds[i];
+            if (region.width !== w || region.height !== h)
+                region.set_size(w, h);
+            if (region.translation_x !== x || region.translation_y !== y)
+                region.set_translation(x, y, 0);
+            if (!region.visible)
+                region.show();
+        });
     }
 
 
@@ -753,6 +823,7 @@ export const DockDash = GObject.registerClass({
     }
 
     _redisplay() {
+        this._archMagnification?.reset();
         const favorites = AppFavorites.getAppFavorites().getFavoriteMap();
 
         let running = this._appSystem.get_running();
@@ -935,7 +1006,9 @@ export const DockDash = GObject.registerClass({
         // Update separator
         const nFavorites = Object.keys(favorites).length;
         const nIcons = children.length + addedItems.length - removedActors.length;
-        if (nFavorites > 0 && nFavorites < nIcons) {
+        const archBin = settings.archStyle && this._position === St.Side.BOTTOM && dockManager.trash;
+        const separatorIndex = archBin ? nIcons - 1 : nFavorites;
+        if (separatorIndex > 0 && separatorIndex < nIcons) {
             if (!this._separator) {
                 this._separator = new St.Widget({
                     style_class: 'dash-separator',
@@ -950,7 +1023,7 @@ export const DockDash = GObject.registerClass({
                 });
                 this._separator.connect('notify::hover', a => this._ensureItemVisibility(a));
             }
-            let pos = nFavorites + this._animatingPlaceholdersCount;
+            let pos = separatorIndex + this._animatingPlaceholdersCount;
             if (this._dragPlaceholder)
                 pos++;
             const removedFavorites = removedActors.filter(a =>
@@ -1110,11 +1183,13 @@ export const DockDash = GObject.registerClass({
         if (this._showAppsIcon.get_parent() !== showAppsContainer) {
             this._showAppsIcon.get_parent()?.remove_child(this._showAppsIcon);
 
-            if (Docking.DockManager.settings.showAppsAtTop)
+            if (Docking.DockManager.settings.showAppsAtTop ||
+                (settings.archStyle && this._position === St.Side.BOTTOM))
                 showAppsContainer.insert_child_below(this._showAppsIcon, null);
             else
                 showAppsContainer.insert_child_above(this._showAppsIcon, null);
-        } else if (settings.showAppsAtTop) {
+        } else if (settings.showAppsAtTop ||
+                   (settings.archStyle && this._position === St.Side.BOTTOM)) {
             showAppsContainer.set_child_below_sibling(this._showAppsIcon, null);
         } else {
             showAppsContainer.set_child_above_sibling(this._showAppsIcon, null);

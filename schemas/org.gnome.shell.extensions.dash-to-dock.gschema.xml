@@ -51,6 +51,16 @@
     <value value='9' nick='DOT'/>
   </enum>
   <schema path="/org/gnome/shell/extensions/dash-to-dock/" id="org.gnome.shell.extensions.dash-to-dock">
+    <key type="b" name="arch-style">
+      <default>true</default>
+      <summary>Use the rounded glass style on the bottom dock</summary>
+      <description>Keep Ubuntu Dock's visibility and application logic while styling its existing dash</description>
+    </key>
+    <key type="b" name="arch-magnify">
+      <default>true</default>
+      <summary>Magnify dock icons on pointer hover</summary>
+      <description>Expand the existing dash and its icons in place</description>
+    </key>
     <key name="dock-position" enum="org.gnome.shell.extensions.dash-to-dock.position">
       <default>'BOTTOM'</default>
       <summary>Dock position</summary>

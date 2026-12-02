@@ -277,6 +277,7 @@ const DockedDash = GObject.registerClass({
 
         // Create a new dash object
         this.dash = new DockDash.DockDash(this.monitorIndex);
+        this._updateArchStyle();
 
         if (Main.overview.isDummy || !settings.showShowAppsButton)
             this.dash.hideShowAppsButton();
@@ -425,6 +426,17 @@ const DockedDash = GObject.registerClass({
         }
 
         this.connect('destroy', this._onDestroy.bind(this));
+    }
+
+    _updateArchStyle() {
+        const enabled = this._position === St.Side.BOTTOM && DockManager.settings.archStyle;
+        if (enabled)
+            this.add_style_class_name('arch-glass');
+        else
+            this.remove_style_class_name('arch-glass');
+        this.dash.setArchStyle(enabled);
+        this.dash.updateShowAppsButton();
+        this._themeManager?.updateCustomTheme();
     }
 
     get position() {
@@ -607,6 +619,14 @@ const DockedDash = GObject.registerClass({
             () => {
                 this.dash.updateShowAppsButton();
             },
+        ], [
+            settings,
+            'changed::arch-style',
+            () => this._updateArchStyle(),
+        ], [
+            settings,
+            'changed::arch-magnify',
+            () => this.dash.setArchMagnify(settings.archMagnify),
         ], [
             settings,
             'changed::show-show-apps-button',
