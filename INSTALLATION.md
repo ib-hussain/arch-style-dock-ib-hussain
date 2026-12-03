@@ -16,7 +16,7 @@ This branch builds the custom GNOME Shell extension **`arch-style-dock@ib-hussai
 2. Run the local checks: `make test && make lint`. The first run fetches the project's pinned npm dependencies and builds its TypeScript.
 3. Install this extension: `make install`. Do **not** use `sudo`. It copies the built code, schema, stylesheet and logo to `~/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/`.
 4. Check the installed files: `test -f "$HOME/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/extension.js" && test -f "$HOME/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/schemas/gschemas.compiled" && test -f "$HOME/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/media/logo.png" && echo 'Installed files are present'`.
-5. **Log out of GNOME and back in.** On Wayland, this is needed to load the newly installed JavaScript. Save open work before logging out.
+5. **Log out of GNOME and back in.** On Wayland, this is needed to load the newly installed JavaScript. Save open work before logging out. `gnome-session-quit --logout`
 6. Enable the extension: `make enable`, or `gnome-extensions enable arch-style-dock@ib-hussain`.
 7. Confirm the active code: `make status`, or `gnome-extensions info arch-style-dock@ib-hussain`. The path must be under your home directory in `.local/share/gnome-shell/extensions/`, and its state should be **ACTIVE**. Check `gnome-extensions info ubuntu-dock@ubuntu.com` if you want to confirm the system dock is disabled.
 

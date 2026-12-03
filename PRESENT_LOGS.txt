@@ -1,0 +1,104 @@
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: gnome-shell --version
+GNOME Shell 50.1
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: node --version
+v24.19.0
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: npm --version
+11.17.0
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: sudo apt install -y git make libglib2.0-bin
+Waiting for cache lock: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 59995 (unattended-upgr)      
+^Citing for cache lock: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 59995 (unattended-upgr)... 1s
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: git fetch origin && git switch codex/general-dock-backend && git pull --ff-only origin codex/general-dock-backend
+M       INSTALLATION.md
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-01-51.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-01-58.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-02-02.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-02-09.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-02-36.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-02-43.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-03-57.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-04-08.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-04-13.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-04-17.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-04-44.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-09-40.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-09-50.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-09-55.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-10-03.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-10-12.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-10-28.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-10-43.png
+D       screenshots-of-implementation/Screenshot From 2026-12-01 22-20-28.png
+Already on 'codex/general-dock-backend'
+Your branch is up to date with 'origin/codex/general-dock-backend'.
+From https://github.com/ib-hussain/arch-style-dock-ib-hussain
+ * branch            codex/general-dock-backend -> FETCH_HEAD
+Already up to date.
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: gnome-extensions disable ubuntu-dock@ubuntu.com 
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: gnome-extensions disable arch-native-dock@ib-hussain
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: make test && make lint
+npm ci --ignore-scripts
+
+added 56 packages, and audited 57 packages in 25s
+
+1 package is looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm run clean
+
+> macos-dock@1.2.11-b clean
+> rm -rf dist
+
+npm run build
+
+> macos-dock@1.2.11-b build
+> node ./node_modules/typescript/bin/tsc
+
+glib-compile-schemas --strict schemas/
+node tests/run.mjs
+ok    model against the page, pointer moving: 11 of 11 recordings
+ok    model against the page, settled states and hit maps: 16 of 16 states
+ok    extension against the shell stand-ins: 28 tests
+
+all checks passed
+npx biome check src/
+sh: 1: biome: Permission denied
+make: *** [Makefile:19: lint] Error 127
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: make install
+npm run clean
+
+> macos-dock@1.2.11-b clean
+> rm -rf dist
+
+npm run build
+
+> macos-dock@1.2.11-b build
+> node ./node_modules/typescript/bin/tsc
+
+glib-compile-schemas --strict schemas/
+rm -rf /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain
+mkdir -p /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain
+cp -r dist/* /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/
+cp metadata.json /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/
+cp stylesheet.css /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/
+mkdir -p /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/media
+cp media/logo.png /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/media/
+cp -r schemas /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/
+Installed. Log out and back in (Wayland cannot restart the shell), then run: make enable
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: test -f "$HOME/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/extension.js" && test -f "$HOME/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/schemas/gschemas.compiled" && test -f "$HOME/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/media/logo.png" && echo 'Installed files are present'
+Installed files are present
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: 
+
+AFTER LOG OUT AND LOG IN:
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: make enable
+gnome-extensions enable arch-style-dock@ib-hussain
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: gnome-extensions enable arch-style-dock@ib-hussain && gnome-extensions info arch-style-dock@ib-hussain
+arch-style-dock@ib-hussain
+  Name: MacOS Dock
+  Description: A copy of the macOS dock for GNOME Shell: the same look, the same magnification, the same timing.
+  Path: /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain
+  URL: https://github.com/ib-hussain/arch-style-dock-ib-hussain
+  Version: 17
+  Enabled: Yes
+  State: ACTIVE
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/general-dock-backend}: 
