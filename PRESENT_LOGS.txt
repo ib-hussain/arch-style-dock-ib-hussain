@@ -1,0 +1,92 @@
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/ubuntu-dock-native}: gnome-extensions disable arch-style-dock@ib-hussain
+Extension “arch-style-dock@ib-hussain” does not exist
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/ubuntu-dock-native}: gnome-extensions disable ubuntu-dock@ubuntu.com
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/ubuntu-dock-native}: make install
+glib-compile-schemas ./schemas/
+msgfmt -c po/ar.po -o po/ar.mo
+msgfmt -c po/be.po -o po/be.mo
+msgfmt -c po/bg.po -o po/bg.mo
+msgfmt -c po/cs.po -o po/cs.mo
+msgfmt -c po/de.po -o po/de.mo
+msgfmt -c po/el.po -o po/el.mo
+msgfmt -c po/es.po -o po/es.mo
+msgfmt -c po/eu.po -o po/eu.mo
+msgfmt -c po/fr.po -o po/fr.mo
+msgfmt -c po/gl.po -o po/gl.mo
+msgfmt -c po/hu.po -o po/hu.mo
+msgfmt -c po/id.po -o po/id.mo
+msgfmt -c po/it.po -o po/it.mo
+msgfmt -c po/ja.po -o po/ja.mo
+msgfmt -c po/ka.po -o po/ka.mo
+msgfmt -c po/kk.po -o po/kk.mo
+msgfmt -c po/ko.po -o po/ko.mo
+msgfmt -c po/lv.po -o po/lv.mo
+msgfmt -c po/nb.po -o po/nb.mo
+msgfmt -c po/nl.po -o po/nl.mo
+msgfmt -c po/pl.po -o po/pl.mo
+msgfmt -c po/pt_BR.po -o po/pt_BR.mo
+msgfmt -c po/pt.po -o po/pt.mo
+msgfmt -c po/ro.po -o po/ro.mo
+msgfmt -c po/ru.po -o po/ru.mo
+msgfmt -c po/sk.po -o po/sk.mo
+msgfmt -c po/sl.po -o po/sl.mo
+msgfmt -c po/sr@latin.po -o po/sr@latin.mo
+msgfmt -c po/sr.po -o po/sr.mo
+msgfmt -c po/sv.po -o po/sv.mo
+msgfmt -c po/tr.po -o po/tr.mo
+msgfmt -c po/uk_UA.po -o po/uk_UA.mo
+msgfmt -c po/zh_CN.po -o po/zh_CN.mo
+msgfmt -c po/zh_TW.po -o po/zh_TW.mo
+rm -fR ./_build
+mkdir -p _build
+cp extension.js metadata.json COPYING README.md INSTALLATION.md TODO.md  appSpread.js dash.js archMagnification.js docking.js appIcons.js appIconsDecorator.js appIconIndicators.js fileManager1API.js imports.js launcherAPI.js locations.js locationsWorker.js notificationsMonitor.js windowPreview.js intellihide.js prefs.js theming.js utils.js dbusmenuUtils.js desktopIconsIntegration.js Settings.ui  _build
+cp -a dependencies _build
+cp stylesheet.css _build
+mkdir -p _build/media
+cd media ; cp logo.svg logo.png arch-logo.png glossy.svg highlight_stacked_bg.svg highlight_stacked_bg_h.svg  ../_build/media/
+mkdir -p _build/examples
+cp examples/production-mockup.html _build/examples/
+mkdir -p _build/schemas
+cp schemas/*.gschema.xml schemas/*.gschema.override schemas/gschemas.compiled _build/schemas/
+mkdir -p _build/locale
+for l in po/ar.mo po/be.mo po/bg.mo po/cs.mo po/de.mo po/el.mo po/es.mo po/eu.mo po/fr.mo po/gl.mo po/hu.mo po/id.mo po/it.mo po/ja.mo po/ka.mo po/kk.mo po/ko.mo po/lv.mo po/nb.mo po/nl.mo po/pl.mo po/pt_BR.mo po/pt.mo po/ro.mo po/ru.mo po/sk.mo po/sl.mo po/sr@latin.mo po/sr.mo po/sv.mo po/tr.mo po/uk_UA.mo po/zh_CN.mo po/zh_TW.mo ; do \
+        lf=_build/locale/`basename $l .mo`; \
+        mkdir -p $lf; \
+        mkdir -p $lf/LC_MESSAGES; \
+        cp $l $lf/LC_MESSAGES/dashtodock.mo; \
+done;
+sed -i 's/"version": -1/"version": "0129173cdde834ea0f1e1f6395e72e6ee2127cd8"/'  _build/metadata.json;
+rm -rf /home/ibrahim/.local/share/gnome-shell/extensions/arch-native-dock@ib-hussain
+mkdir -p /home/ibrahim/.local/share/gnome-shell/extensions/arch-native-dock@ib-hussain
+cp -r ./_build/* /home/ibrahim/.local/share/gnome-shell/extensions/arch-native-dock@ib-hussain/
+rm -fR _build
+Installed arch-native-dock@ib-hussain in /home/ibrahim/.local/share/gnome-shell/extensions/arch-native-dock@ib-hussain. Log out and back in, then enable this UUID and check its path with gnome-extensions info.
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/ubuntu-dock-native}: test -f "$HOME/.local/share/gnome-shell/extensions/arch-native-dock@ib-hussain/schemas/gschemas.compiled" && test -f "$HOME/.local/share/gnome-shell/extensions/arch-native-dock@ib-hussain/stylesheet.css" && test -f "$HOME/.local/share/gnome-shell/extensions/arch-native-dock@ib-hussain/media/arch-logo.png" && echo 'Installed files are present'
+Installed files are present
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/ubuntu-dock-native}: gnome-extensions enable arch-native-dock@ib-hussain
+Extension “arch-native-dock@ib-hussain” does not exist
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/ubuntu-dock-native}: 
+
+LOGGED OUT AND NOW GONNA LOG IN 
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/ubuntu-dock-native}: gnome-extensions enable arch-native-dock@ib-hussain
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/ubuntu-dock-native}: gnome-extensions info arch-native-dock@ib-hussain
+arch-native-dock@ib-hussain
+  Name: Arch Style Dock (Ubuntu backend)
+  Description: A Mac-style glass dock built on Ubuntu Dock's native application and autohide machinery.
+  Path: /home/ibrahim/.local/share/gnome-shell/extensions/arch-native-dock@ib-hussain
+  URL: https://github.com/ib-hussain/arch-style-dock-ib-hussain
+  Original author: micxgx@gmail.com
+  Version: 106
+  Enabled: Yes
+  State: ACTIVE
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/ubuntu-dock-native}: gnome-extensions info ubuntu-dock@ubuntu.com
+ubuntu-dock@ubuntu.com
+  Name: Ubuntu Dock
+  Description: A dock for the Gnome Shell, default Ubuntu experience. This extension is a modified version of Dash To Dock with different defaults. Dash To Dock can be installed to replace it and give more (but unsupported) configuration options.
+  Path: /usr/share/gnome-shell/extensions/ubuntu-dock@ubuntu.com
+  URL: https://micheleg.github.io/dash-to-dock/
+  Original author: micxgx@gmail.com
+  Version: 105
+  Enabled: No
+  State: INITIALIZED
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/ubuntu-dock-native}: 

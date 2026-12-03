@@ -14,7 +14,7 @@ This branch is the Ubuntu Dock code with the Arch glass appearance. Its extensio
 1. Keep only one dock active. Run `gnome-extensions disable arch-style-dock@ib-hussain 2>/dev/null || true` and `gnome-extensions disable ubuntu-dock@ubuntu.com 2>/dev/null || true`.
 2. Build and install your own copy: `make install`. No `sudo` is needed. This installs to `~/.local/share/gnome-shell/extensions/arch-native-dock@ib-hussain/` and does not overwrite `/usr/share/gnome-shell/extensions/ubuntu-dock@ubuntu.com/`.
 3. Confirm the package is complete: `test -f "$HOME/.local/share/gnome-shell/extensions/arch-native-dock@ib-hussain/schemas/gschemas.compiled" && test -f "$HOME/.local/share/gnome-shell/extensions/arch-native-dock@ib-hussain/stylesheet.css" && test -f "$HOME/.local/share/gnome-shell/extensions/arch-native-dock@ib-hussain/media/arch-logo.png" && echo 'Installed files are present'`.
-4. **Log out of GNOME and log back in.** On Wayland, copying JavaScript into the extension directory does not reload the running Shell. Save your work before logging out.
+4. **Log out of GNOME and log back in.** On Wayland, copying JavaScript into the extension directory does not reload the running Shell. Save your work before logging out. `gnome-session-quit --logout`
 5. Enable the branch: `gnome-extensions enable arch-native-dock@ib-hussain`.
 6. Check what GNOME loaded: `gnome-extensions info arch-native-dock@ib-hussain`. Its name should be **Arch Style Dock (Ubuntu backend)**, the path should start with your home directory under `.local/share/gnome-shell/extensions/`, and its state should be **ACTIVE**. Running `gnome-extensions info ubuntu-dock@ubuntu.com` checks Ubuntu's *different*, unmodified system dock.
 
