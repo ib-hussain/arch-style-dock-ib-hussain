@@ -38,7 +38,7 @@ Auto-hide uses a bottom-edge actor and, when GNOME provides it, Ubuntu Dock's pr
 | `tests/lifecycle.mjs`, `tests/mock-shell/{loader,shell}.mjs` | Run built extension code against Shell stand-ins, including teardown and visibility. |
 | `tests/mutate.mjs` | Introduces known breaks to check whether lifecycle assertions detect them. |
 | `tests/reference/{harness,record}.cjs` | Optional Playwright capture of new reference recordings. |
-| `tests/fixtures/*.json.gz` | Recorded ground truth. Treat as data; regenerate with the reference recorder when the HTML changes. |
+| `tests/fixtures/*.json` and `*.json.gz` | Plain and compressed recordings of the reference. Treat as data; regenerate with the reference recorder when the HTML changes. |
 | `examples/production-mockup.html` | Visual and motion reference. |
 | `examples/navbar.html`, `archive/older-mockup.html` | Earlier design experiments, not installed. |
 
@@ -47,4 +47,5 @@ Auto-hide uses a bottom-edge actor and, when GNOME provides it, Ubuntu Dock's pr
 - `media/` includes installed `logo.png` and additional SVG, PNG and JPEG design assets. `assets/` holds the reference page's font. Consult the HTML references before removing an asset; the Makefile currently packages only `media/logo.png`.
 - Root-level `extension.js`, `prefs.js` and `lib/*.js` are tracked historical JavaScript snapshots. The authoritative build is `dist/`, which is ignored by Git and recreated by `make build`. Do not hand-edit both versions.
 - `README.md` is the entry point; `INSTALLATION.md` contains end-user commands; `docs/DEVELOPMENT.md` is the contributor workflow; `tests/README.md` explains the fixtures; `TODO.md` and `WORKLOG.md` record requirements and history; `PRESENT_LOGS.txt` is a diagnostic capture, not executable code; `LICENSE` gives the terms.
+- `.agents/AGENTS.md` holds the repository's contributor and agent engineering rules; `.github/pull_request_template.md` gives PR authors the required description format.
 - `.gitignore` excludes dependencies, builds, private local files and transient logs. `.gitattributes` treats images and archives as binary and normalises source text.

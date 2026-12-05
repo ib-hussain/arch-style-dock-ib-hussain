@@ -10,8 +10,8 @@
  *             dock actor, a motion while something is hovered, a transition still running, a change of what is listed.
  *             There is no timeout and no polling.
  *   clicks    A press and a release on the same item (the page has no clicks; this is what a desktop dock adds).
- *   chrome    The dock is shell chrome above the windows. It is hidden in the overview and over a fullscreen window, and
- *             it reserves the strip it stands in, so that maximised windows stop above it.
+ *   chrome    The dock is shell chrome above windows. In the overview the same actor moves into the overview group;
+ *             fullscreen hides it. A strut reserves its strip only when requested and auto-hide is off.
  *   content   What is listed (appSource.ts) and whether the Bin is full (trash.ts).
  *
  * The class is built by `enable()` and torn down by `destroy()` in `disable()`; nothing is left behind by either.
