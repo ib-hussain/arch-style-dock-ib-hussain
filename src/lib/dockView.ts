@@ -17,15 +17,15 @@
  */
 
 import Clutter from "gi://Clutter";
+import Gio from "gi://Gio";
 import Shell from "gi://Shell";
 import St from "gi://St";
-import Gio from "gi://Gio";
 import type { DockEntry } from "./appSource.js";
-import { FOCUS_TABLE, CSS, type Geometry, paintGeometry, type Rect } from "./model.js";
+import { CSS, FOCUS_TABLE, type Geometry, paintGeometry, type Rect } from "./model.js";
 import { SignalManager } from "./signalManager.js";
 
 /** Height of the strip the dock is drawn in. The highest thing painted is the tooltip, 69px above the container. */
-const STRIP_HEIGHT = 160;
+export const STRIP_HEIGHT = 160;
 
 /** `backdrop-filter: blur(13px)`: a Gaussian blur with a standard deviation of 13 CSS pixels. */
 const BLUR_SIGMA = 13;
@@ -38,8 +38,6 @@ const BLUR_EFFECT = "macos-dock-blur";
 export const ICON_TEXTURE_SIZE = Math.ceil(
   CSS.itemSize * Math.max(...FOCUS_TABLE.map(([, scale]) => scale)),
 );
-
-const SHOW_APPS_GLYPH_SIZE = 44;
 
 export interface ViewItem {
   id: string;
@@ -132,6 +130,9 @@ export class DockView {
   private readonly signals = new SignalManager();
   readonly root: St.Widget;
   private readonly container: St.Widget;
+  /** Blur is painted only inside the rounded container. The three regions do not overlap. */
+  private readonly blurRegions: St.Widget[];
+  private readonly blurPlacements = [new RectPlacement(), new RectPlacement(), new RectPlacement()];
   private readonly tooltip: St.Bin;
   private readonly tooltipLabel: St.Label;
   private readonly arrow: St.DrawingArea;
@@ -153,11 +154,22 @@ export class DockView {
 
     // Hidden until the dock has something to show and is allowed to be seen (see Dock.updateVisibility).
     this.root = new St.Widget({ name: "macos-dock", reactive: false, visible: false });
+    // The hidden dock is wholly below the monitor; its independent edge sensor lives in Dock.
+    this.root.translation_y = STRIP_HEIGHT;
     this.container = new St.Widget({
       style_class: "macos-dock-container",
       reactive: true,
       visible: false,
     });
+    this.blurRegions = Array.from(
+      { length: 3 },
+      () =>
+        new St.Widget({
+          style_class: "macos-dock-blur-region",
+          reactive: false,
+          visible: false,
+        }),
+    );
     this.tooltipLabel = new St.Label({
       style_class: "macos-dock-tooltip-label",
       x_align: Clutter.ActorAlign.CENTER,
@@ -176,6 +188,7 @@ export class DockView {
     });
     this.signals.connect(this.arrow, "repaint", () => drawArrow(this.arrow));
 
+    for (const actor of this.blurRegions) this.root.add_child(actor);
     this.root.add_child(this.container);
     this.root.add_child(this.tooltip);
     this.root.add_child(this.arrow);
@@ -192,20 +205,34 @@ export class DockView {
     this.root.set_size(monitor.width, STRIP_HEIGHT);
   }
 
+  /** Edge reveal is outside the page; when visible the root sits at the page's exact coordinates. */
+  setRevealed(revealed: boolean, animate = true, duration: number = CSS.liTransitionMs): void {
+    this.root.remove_all_transitions();
+    const translation_y = revealed ? 0 : STRIP_HEIGHT;
+    if (animate)
+      // GJS accepts the GObject property spelling; @girs currently types the ease() key as translationY.
+      this.root.ease({
+        translation_y,
+        duration,
+        mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+      } as Parameters<typeof this.root.ease>[0]);
+    else this.root.translation_y = translation_y;
+  }
+
   /** The output's device scale: needed for the blur, whose radius is in device pixels. */
   setScale(scale: number): void {
     this.scale = scale;
-    for (const actor of [this.container, this.arrow]) {
+    for (const actor of this.blurRegions) {
       const effect = actor.get_effect(BLUR_EFFECT);
       if (effect instanceof Shell.BlurEffect) effect.set_radius(this.blurRadius());
     }
   }
 
-  /** The backdrop blur of `.dock-container` and of the tooltip's arrow, the only two boxes with a backdrop-filter. */
+  /** Keep the same 13px backdrop blur but do not paint its square corners beyond the glass. */
   setBlur(enabled: boolean): void {
     if (enabled === this.blurEnabled) return;
     this.blurEnabled = enabled;
-    for (const actor of [this.container, this.arrow]) {
+    for (const actor of this.blurRegions) {
       if (enabled) {
         actor.add_effect_with_name(
           BLUR_EFFECT,
@@ -218,6 +245,10 @@ export class DockView {
       } else {
         actor.remove_effect_by_name(BLUR_EFFECT);
       }
+    }
+    for (const actor of this.blurRegions) {
+      if (enabled && this.container.visible) actor.show();
+      else if (!enabled) actor.hide();
     }
   }
 
@@ -268,6 +299,19 @@ export class DockView {
 
     if (!this.container.visible) this.container.show();
     this.containerPlacement.apply(this.container, paint.container, ox, oy);
+    const c = paint.container;
+    const radius = Math.min(16, Math.floor(c.w / 2), Math.floor(c.h / 2));
+    const regions: Rect[] = [
+      { x: c.x + radius, y: c.y, w: c.w - 2 * radius, h: radius },
+      { x: c.x, y: c.y + radius, w: c.w, h: c.h - 2 * radius },
+      { x: c.x + radius, y: c.y + c.h - radius, w: c.w - 2 * radius, h: radius },
+    ];
+    for (let i = 0; i < this.blurRegions.length; i++) {
+      const actor = this.blurRegions[i];
+      this.blurPlacements[i].apply(actor, regions[i], ox, oy);
+      if (this.blurEnabled && !actor.visible) actor.show();
+      if (!this.blurEnabled && actor.visible) actor.hide();
+    }
 
     const count = Math.min(this.items.length, paint.items.length);
     for (let i = 0; i < count; i++) {
@@ -367,7 +411,7 @@ export class DockView {
 
   /** Paint order: container, dividers, then each item's icon and dot in turn, then the tooltip. */
   private restack(): void {
-    const order: Clutter.Actor[] = [this.container];
+    const order: Clutter.Actor[] = [...this.blurRegions, this.container];
     for (const item of this.items) {
       if (item.divider) order.push(item.divider);
     }
@@ -391,11 +435,17 @@ export class DockView {
     this.signals.connect(actor, "enter-event", pointer);
     this.signals.connect(actor, "motion-event", pointer);
     this.signals.connect(actor, "leave-event", pointer);
-    this.signals.connect(actor, "button-press-event", (_actor: Clutter.Actor, event: Clutter.Event) =>
-      this.input.onPress(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE,
+    this.signals.connect(
+      actor,
+      "button-press-event",
+      (_actor: Clutter.Actor, event: Clutter.Event) =>
+        this.input.onPress(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE,
     );
-    this.signals.connect(actor, "button-release-event", (_actor: Clutter.Actor, event: Clutter.Event) =>
-      this.input.onRelease(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE,
+    this.signals.connect(
+      actor,
+      "button-release-event",
+      (_actor: Clutter.Actor, event: Clutter.Event) =>
+        this.input.onRelease(event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE,
     );
   }
 }
@@ -412,35 +462,36 @@ export function binGicon(full: boolean): Gio.Icon {
 }
 
 /** Create the actor for an application, Show Apps tile, or Bin entry. */
-export function createIcon(entry: DockEntry, binIsFull: boolean): Clutter.Actor {
+export function createIcon(
+  entry: DockEntry,
+  binIsFull: boolean,
+  showAppsIcon: Gio.Icon,
+): Clutter.Actor {
   switch (entry.kind) {
     case "app":
-      if (entry.app) return entry.app.create_icon_texture(ICON_TEXTURE_SIZE);
+      if (entry.app) {
+        const icon = entry.app.create_icon_texture(ICON_TEXTURE_SIZE);
+        if (icon instanceof St.Icon) icon.style_class = "macos-dock-icon";
+        return icon;
+      }
       return new St.Icon({
         icon_name: "application-x-executable",
         icon_size: ICON_TEXTURE_SIZE,
+        style_class: "macos-dock-icon",
       });
 
-    case "show-apps": {
-      const glyph = new St.Icon({
-        icon_name: "view-app-grid-symbolic",
-        icon_size: SHOW_APPS_GLYPH_SIZE,
-        style_class: "macos-dock-showapps-glyph",
-        x_align: Clutter.ActorAlign.CENTER,
-        y_align: Clutter.ActorAlign.CENTER,
-      });
-      const tile = new St.Bin({
+    case "show-apps":
+      return new St.Icon({
+        gicon: showAppsIcon,
+        icon_size: ICON_TEXTURE_SIZE,
         style_class: "macos-dock-showapps",
-        child: glyph,
       });
-      tile.set_size(ICON_TEXTURE_SIZE, ICON_TEXTURE_SIZE);
-      return tile;
-    }
 
     case "bin":
       return new St.Icon({
         gicon: binGicon(binIsFull),
         icon_size: ICON_TEXTURE_SIZE,
+        style_class: "macos-dock-icon",
       });
   }
 }

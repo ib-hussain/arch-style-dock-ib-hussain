@@ -19,6 +19,7 @@ const shell = await import("./mock-shell/shell.mjs");
 const {
   world,
   settings,
+  ubuntuSettings,
   stage,
   display,
   overview,
@@ -63,6 +64,9 @@ const near = (actual, expected, what, eps = 1e-9) =>
 
 /** Four apps: Files, Terminal and Firefox pinned; Files, Firefox and Calculator running. */
 function setup({ pinned = ["files", "terminal", "firefox"], running = ["files", "firefox", "calculator"] } = {}) {
+  // The baseline geometry tests exercise the always-visible variant; edge reveal has its own scenarios.
+  settings.set_boolean("auto-hide", false);
+  settings.set_boolean("reserve-space", true);
   const apps = {
     files: new FakeApp("org.gnome.Nautilus.desktop", "Files", { running: true }),
     terminal: new FakeApp("org.gnome.Terminal.desktop", "Terminal", { actions: ["new-window"] }),
@@ -84,23 +88,24 @@ function enable() {
 /** The actors of the dock as they are now (call again after the list has been rebuilt). */
 function actors(apps) {
   const chrome = [...layoutManager.chrome.keys()];
-  const root = chrome.find((actor) => actor.name === "macos-dock");
+  const root = chrome.find((actor) => actor.name === "macos-dock") ?? layoutManager.overviewGroup.children.find((actor) => actor.name === "macos-dock");
   const strut = chrome.find((actor) => actor.name === "macos-dock-strut") ?? null;
   const ofClass = (cls) => root.children.filter((child) => child.style_class === cls);
   const entries = [
-    ...["files", "terminal", "firefox", "calculator"].map((key) => apps[key]?.iconActor ?? null),
     ofClass("macos-dock-showapps")[0] ?? null,
-    root.children.find((child) => child.gicon?.names.includes("user-trash")) ?? null,
+    ...["files", "terminal", "firefox", "calculator"].map((key) => apps[key]?.iconActor ?? null),
+    root.children.find((child) => child.gicon?.names?.includes("user-trash")) ?? null,
   ];
   return {
     root,
     strut,
     entries,
     container: ofClass("macos-dock-container")[0],
+    blurRegions: ofClass("macos-dock-blur-region"),
     tooltip: ofClass("macos-dock-tooltip")[0],
     arrow: ofClass("macos-dock-tooltip-arrow")[0],
     divider: ofClass("macos-dock-divider")[0] ?? null,
-    showApps: entries[4],
+    showApps: entries[0],
     bin: entries[5],
     dotOf: (icon) => {
       const next = root.children[root.children.indexOf(icon) + 1];
@@ -110,11 +115,11 @@ function actors(apps) {
 }
 
 const ENTRIES = [
+  { label: "Show Apps", kind: "icon", running: false },
   { label: "Files", kind: "icon", running: true },
   { label: "Terminal", kind: "icon", running: false },
   { label: "Firefox", kind: "icon", running: true },
   { label: "Calculator", kind: "icon", running: true },
-  { label: "Show Apps", kind: "icon", running: false },
   { label: "Bin", kind: "bin", running: false },
 ];
 
@@ -232,14 +237,12 @@ test("enable puts the dock on the screen; disable takes all of it away", () => {
   const extension = enable();
   const a = actors(apps);
 
-  assert.equal(layoutManager.chrome.size, 2, "the dock and the strip it reserves");
+  assert.equal(layoutManager.chrome.size, 3, "the dock, edge sensor and reserved strip");
   assert.deepEqual(layoutManager.chrome.get(a.root), {
-    affectsInputRegion: false,
     affectsStruts: false,
     trackFullscreen: false,
   });
   assert.deepEqual(layoutManager.chrome.get(a.strut), {
-    affectsInputRegion: false,
     affectsStruts: true,
     trackFullscreen: false,
   });
@@ -299,15 +302,17 @@ test("hover: the actors show what the model computes, frame by frame, and the fr
   const iconTop = (i) => a.root.y + a.entries[i].y + a.entries[i].ty;
 
   settleChecked(a, state);
-  const restTop = iconTop(2);
+  assert.equal(a.entries[1].style_class, "macos-dock-icon", "running app icon has no inherited hover tile");
+  assert.equal(a.bin.style_class, "macos-dock-icon", "the Bin uses the same transparent icon paint");
+  const restTop = iconTop(3);
   assert.equal(a.tooltip.visible, false);
-  const [cx, cy] = centreOf(a.entries[2]);
+  const [cx, cy] = centreOf(a.entries[3]);
   near(cy, 1034, "the pointer row of the page's recordings", 0.5);
 
   // The pointer arrives on Firefox.
   world.pointer = [cx, cy];
   const hoverStart = world.clock;
-  a.entries[2].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
+  a.entries[3].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
   assert.ok(running(), "an event on the dock asks for frames");
   const frames = settleChecked(a, state);
   const settledAfter = world.clock - hoverStart;
@@ -317,10 +322,10 @@ test("hover: the actors show what the model computes, frame by frame, and the fr
   assert.equal(a.tooltip.visible, true);
   assert.equal(a.tooltip.child.text, "Firefox");
   // The page's focus table: hovered 1.5, its neighbours 1.2, the next ones 1.1, the rest 1 (the Bin's picture is 47px).
-  const wanted = [1.1, 1.2, 1.5, 1.2, 1.1];
-  wanted.forEach((scale, i) => near(a.entries[i].sx, (50 * scale) / ICON_TEXTURE_SIZE, `scale of icon ${i}`, 1e-6));
-  near(a.entries[5].sx, 47 / ICON_TEXTURE_SIZE, "the Bin is not magnified", 1e-6);
-  assert.ok(restTop - iconTop(2) > 20, "the hovered icon rises");
+  const wanted = [1, 1.1, 1.2, 1.5, 1.2, 1.1];
+  wanted.forEach((scale, i) => near(a.entries[i].sx, ((i === 5 ? 47 : 50) * scale) / ICON_TEXTURE_SIZE, `scale of icon ${i}`, 1e-6));
+  near(a.entries[5].sx, (47 * 1.1) / ICON_TEXTURE_SIZE, "the Bin is a second neighbour", 1e-6);
+  assert.ok(restTop - iconTop(3) > 20, "the hovered icon rises");
   assert.deepEqual(stage.liveHandlers(), ["captured-event"], "while hovered, the stage's motion is listened to");
   assert.equal(running(), false, "a parked pointer needs no frames");
 
@@ -381,7 +386,7 @@ test("hover: sweeping across the dock, the bin and back stay in step with the mo
 // ---------------------------------------------------------------------------------------------
 // Where and when the dock is on screen
 
-test("the dock hides in the overview and over a fullscreen window, and comes back", () => {
+test("the same dock is in the overview; fullscreen hides it", () => {
   const apps = setup();
   const extension = enable();
   const a = actors(apps);
@@ -390,22 +395,25 @@ test("the dock hides in the overview and over a fullscreen window, and comes bac
 
   overview.visible = true;
   overview.emit("showing");
-  assert.equal(a.root.visible, false);
-  assert.equal(running(), false);
+  assert.equal(a.root.visible, true);
+  assert.equal(layoutManager.overviewGroup.children.includes(a.root), true);
+  assert.equal(overview.dash.visible, false, "the built-in dash does not duplicate the dock");
   overview.visible = false;
   overview.emit("hidden");
   assert.equal(a.root.visible, true);
-  assert.ok(running(), "it asks for a frame when it is back");
+  assert.equal(layoutManager.chrome.has(a.root), true);
   settle();
 
+  const [fx, fy] = centreOf(a.entries[3]);
+  world.pointer = [fx, fy];
+  a.entries[3].emit("enter-event", new Event(Clutter.EventType.ENTER, fx, fy));
+  assert.equal(running(), true);
   display.fullscreen = true;
   display.emit("in-fullscreen-changed");
   assert.equal(a.root.visible, false);
-  overview.emit("showing");
+  assert.equal(running(), false, "fullscreen stops the current animation");
   display.fullscreen = false;
   display.emit("in-fullscreen-changed");
-  assert.equal(a.root.visible, false, "still in the overview");
-  overview.emit("hidden");
   assert.equal(a.root.visible, true);
   settle();
 
@@ -413,16 +421,16 @@ test("the dock hides in the overview and over a fullscreen window, and comes bac
   assert.deepEqual(leaks(), []);
 });
 
-test("hiding the dock while the pointer is on it stops its frames and lets go of the stage", () => {
+test("entering the overview preserves the hovered dock and its pointer tracking", () => {
   const apps = setup();
   const extension = enable();
   const a = actors(apps);
   settle();
 
   // The pointer arrives on Firefox, and the magnification is under way when the overview opens.
-  const [cx, cy] = centreOf(a.entries[2]);
+  const [cx, cy] = centreOf(a.entries[3]);
   world.pointer = [cx, cy];
-  a.entries[2].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
+  a.entries[3].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
   pump();
   pump();
   assert.ok(running(), "the magnification is under way");
@@ -430,21 +438,21 @@ test("hiding the dock while the pointer is on it stops its frames and lets go of
 
   overview.visible = true;
   overview.emit("showing");
-  assert.equal(a.root.visible, false);
-  assert.equal(running(), false, "a hidden dock asks for no frames");
-  assert.deepEqual(stage.liveHandlers(), [], "and listens to nothing on the stage");
-  for (let i = 0; i < 30; i++) assert.equal(pump(), 0, "no frame comes while it is hidden");
+  assert.equal(a.root.visible, true);
+  assert.equal(layoutManager.overviewGroup.children.includes(a.root), true);
+  settle();
+  assert.deepEqual(stage.liveHandlers(), ["captured-event"]);
   stage.emit("captured-event", motion(cx + 1, cy));
-  assert.equal(running(), false, "pointer motion means nothing to a hidden dock");
-  assert.deepEqual(stage.liveHandlers(), []);
+  assert.equal(running(), true);
+  settle();
 
   // The overview closes with the pointer still on Firefox: the hover starts again.
   overview.visible = false;
   overview.emit("hidden");
   assert.equal(a.root.visible, true);
-  assert.ok(running(), "it asks for a frame when it is back");
+  assert.equal(layoutManager.chrome.has(a.root), true);
   settle();
-  near(a.entries[2].sx, (50 * 1.5) / ICON_TEXTURE_SIZE, "Firefox is magnified again", 1e-6);
+  near(a.entries[3].sx, (50 * 1.5) / ICON_TEXTURE_SIZE, "Firefox is magnified again", 1e-6);
   assert.equal(a.tooltip.visible, true);
   assert.deepEqual(stage.liveHandlers(), ["captured-event"]);
 
@@ -457,17 +465,108 @@ test("hiding the dock while the pointer is on it stops its frames and lets go of
   assert.deepEqual(leaks(), []);
 });
 
-test("an overview that is already open when the extension starts keeps the dock hidden", () => {
+test("an overview already open receives the dock on enable", () => {
   const apps = setup();
   overview.visible = true;
   const extension = enable();
   const a = actors(apps);
-  assert.equal(a.root.visible, false);
-  assert.equal(running(), false);
+  assert.equal(a.root.visible, true);
+  assert.equal(layoutManager.overviewGroup.children.includes(a.root), true);
   overview.visible = false;
   overview.emit("hidden");
   assert.equal(a.root.visible, true);
   settle();
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("Ubuntu pressure reveal holds at the edge and re-arms after the hide animation", () => {
+  const apps = setup();
+  settings.set_boolean("auto-hide", true);
+  settings.set_boolean("reserve-space", false);
+  const extension = enable();
+  const a = actors(apps);
+  const edge = [...layoutManager.chrome.keys()].find((actor) => actor.name === "macos-dock-edge");
+  assert.ok(edge);
+  assert.equal(a.strut, null);
+  assert.equal(a.root.translation_y, 160, "the hidden dock is entirely below the output");
+  assert.equal(edge.visible, false, "the pressure barrier owns the edge on Wayland");
+  assert.equal(world.pressures.at(-1).threshold, 100);
+  assert.equal(world.pressures.at(-1).timeout, 250);
+  assert.equal(world.barriers.at(-1).directions, gi.Meta.BarrierDirection.NEGATIVE_Y);
+  assert.equal(world.barriers.at(-1).y1, 1080);
+  assert.ok(a.showApps.gicon.file.uri.endsWith("/media/logo.png"));
+  settings.set_string("show-apps-icon-path", "/mock/custom-icon.png");
+  assert.equal(a.showApps.gicon.file.uri, "/mock/custom-icon.png", "custom image replaces the logo immediately");
+  settings.set_string("show-apps-icon-path", "/mock/missing.png");
+  assert.ok(a.showApps.gicon.file.uri.endsWith("/media/logo.png"), "invalid image falls back to logo");
+  assert.equal(a.root.children.indexOf(a.showApps) < a.root.children.indexOf(a.entries[1]), true);
+  assert.ok(a.dotOf(a.entries[1]), "the leftmost running app keeps its indicator");
+
+  world.pointer = [960, 1079];
+  world.pressures.at(-1).emit("trigger");
+  assert.equal(a.root.translation_y, 0);
+  assert.equal(edge.visible, false);
+  settle();
+  assert.equal(world.timeouts.size, 0, "the 20px gap to the edge does not conceal the dock");
+
+  world.pointer = centreOf(a.entries[1]);
+  a.entries[1].emit("enter-event", new Event(Clutter.EventType.ENTER, ...world.pointer));
+  settle();
+  assert.equal(world.timeouts.size, 0);
+
+  world.pointer = [100, 100];
+  stage.emit("captured-event", motion(100, 100));
+  pump();
+  assert.equal(world.timeouts.size, 1);
+  pump(210);
+  assert.equal(a.root.translation_y, 160);
+  assert.equal(world.barriers.at(-1).destroyed, true, "no barrier while the dock slides away");
+  pump(210);
+  assert.equal(world.barriers.at(-1).destroyed, false, "the barrier is back after the slide");
+  assert.equal(edge.visible, false);
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("Ubuntu Dock timing updates and dwell fallback use the same edge area", () => {
+  const apps = setup();
+  settings.set_boolean("auto-hide", true);
+  const extension = enable();
+  ubuntuSettings.set_double("pressure-threshold", 140);
+  ubuntuSettings.set_double("show-delay", 0.3);
+  assert.equal(world.pressures.at(-1).threshold, 140);
+  assert.equal(world.pressures.at(-1).timeout, 300);
+  ubuntuSettings.set_boolean("require-pressure-to-show", false);
+  assert.equal(world.pressures.at(-1).destroyed, true);
+  const edge = [...layoutManager.chrome.keys()].find((actor) => actor.name === "macos-dock-edge");
+  assert.equal(edge.visible, true);
+  assert.equal(edge.w, 1918, "the sensor spans the work area");
+  world.pointer = [960, 1079];
+  edge.emit("enter-event", new Event(Clutter.EventType.ENTER, ...world.pointer));
+  pump(301);
+  assert.equal(actors(apps).root.translation_y, 0);
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("the overview reveals the same auto-hidden dock and restores its edge behaviour", () => {
+  const apps = setup();
+  settings.set_boolean("auto-hide", true);
+  settings.set_boolean("reserve-space", false);
+  const extension = enable();
+  const a = actors(apps);
+  assert.equal(a.root.translation_y, 160);
+  overview.visible = true;
+  overview.emit("showing");
+  assert.equal(a.root.translation_y, 0);
+  assert.equal(layoutManager.overviewGroup.children.includes(a.root), true);
+  assert.ok(a.bin, "the same Bin actor appears in the applications overview");
+  overview.visible = false;
+  overview.emit("hidden");
+  settle();
+  pump(360);
+  assert.equal(a.root.translation_y, 160);
   extension.disable();
   assert.deepEqual(leaks(), []);
 });
@@ -503,15 +602,16 @@ test("another monitor size or scale moves the dock and rebuilds the model", () =
   layoutManager.emit("monitors-changed");
   assert.deepEqual([a.root.x, a.root.y, a.root.w, a.root.h], [0, 1440 - 160, 2560, 160]);
   assert.deepEqual([a.strut.x, a.strut.y, a.strut.w, a.strut.h], [0, 1440 - 80, 2560, 80]);
-  assert.equal(a.container.get_effect(BLUR).radius, Math.round(2 * 13 * 2), "the blur is in device pixels");
-  assert.equal(a.arrow.get_effect(BLUR).radius, Math.round(2 * 13 * 2));
+  for (const region of a.blurRegions)
+    assert.equal(region.get_effect(BLUR).radius, Math.round(2 * 13 * 2), "the blur is in device pixels");
+  assert.equal(a.arrow.get_effect(BLUR), null, "the triangular tooltip arrow must not sample a square background");
 
   const state = mirror(ENTRIES, { scale: 2, centreX: 1280, bottomY: 1440 });
   a = actors(apps);
   settleChecked(a, state);
-  const [cx, cy] = centreOf(a.entries[1]);
+  const [cx, cy] = centreOf(a.entries[2]);
   world.pointer = [cx, cy];
-  a.entries[1].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
+  a.entries[2].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
   settleChecked(a, state);
   assert.equal(a.tooltip.child.text, "Terminal");
   world.pointer = [100, 100];
@@ -532,20 +632,29 @@ test("every setting acts as soon as it changes", () => {
   settle();
 
   // blur
-  for (const actor of [a.container, a.arrow]) assert.equal(actor.get_effect(BLUR).radius, 26);
+  for (const actor of a.blurRegions) assert.equal(actor.get_effect(BLUR).radius, 26);
+  assert.equal(a.arrow.get_effect(BLUR), null);
+  assert.equal(a.container.get_effect(BLUR), null, "the rounded glass has no square blur effect");
+  assert.equal(a.blurRegions.length, 3);
+  assert.deepEqual(a.blurRegions.map(actor => [actor.x, actor.y, actor.w, actor.h]), [
+    [a.container.x + 16, a.container.y, a.container.w - 32, 16],
+    [a.container.x, a.container.y + 16, a.container.w, a.container.h - 32],
+    [a.container.x + 16, a.container.y + a.container.h - 16, a.container.w - 32, 16],
+  ], "blur stays within the rounded edge without a rectangular corner");
   settings.set_boolean("blur", false);
-  for (const actor of [a.container, a.arrow]) assert.equal(actor.get_effect(BLUR), null);
+  for (const actor of a.blurRegions) assert.equal(actor.get_effect(BLUR), null);
   settings.set_boolean("blur", true);
-  for (const actor of [a.container, a.arrow]) assert.equal(actor.get_effect(BLUR).radius, 26);
+  for (const actor of a.blurRegions) assert.equal(actor.get_effect(BLUR).radius, 26);
+  assert.equal(a.arrow.get_effect(BLUR), null);
 
   // the strip kept clear of windows
   const strut = a.strut;
   settings.set_boolean("reserve-space", false);
-  assert.equal(layoutManager.chrome.size, 1);
+  assert.equal(layoutManager.chrome.size, 2);
   assert.equal(strut._destroyed, true);
   settings.set_boolean("reserve-space", true);
-  assert.equal(layoutManager.chrome.size, 2);
-  assert.deepEqual([...layoutManager.chrome.values()].map((p) => p.affectsStruts), [false, true]);
+  assert.equal(layoutManager.chrome.size, 3);
+  assert.deepEqual([...layoutManager.chrome.values()].map((p) => p.affectsStruts), [false, false, true]);
 
   // the Bin, and the file monitor behind its icon
   assert.equal(world.fileMonitors.length, 1);
@@ -624,20 +733,20 @@ test("apps coming and going rebuild the list once, and the icons that stay stay"
   runIdle();
   assert.equal(before.calculator._destroyed, true);
   const a = actors(apps);
-  assert.equal(a.dotOf(a.entries[0]), null, "Files has lost its dot");
-  assert.ok(a.dotOf(a.entries[2]), "Firefox has its dot");
+  assert.equal(a.dotOf(a.entries[1]), null, "Files has lost its dot");
+  assert.ok(a.dotOf(a.entries[3]), "Firefox has its dot");
 
   // The model follows: what is drawn is still what the model says for the new list.
   const entries = [
+    { label: "Show Apps", kind: "icon", running: false },
     { label: "Files", kind: "icon", running: false },
     { label: "Terminal", kind: "icon", running: false },
     { label: "Firefox", kind: "icon", running: true },
     { label: "Text Editor", kind: "icon", running: true },
-    { label: "Show Apps", kind: "icon", running: false },
     { label: "Bin", kind: "bin", running: false },
   ];
   const state = mirror(entries);
-  a.entries[3] = editor.iconActor;
+  a.entries[4] = editor.iconActor;
   settleChecked(a, state);
 
   extension.disable();
@@ -680,32 +789,32 @@ test("a click is a press and a release on the same item with the same button", (
   settle();
   const at = a.entries.map(centreOf);
 
-  assert.equal(press(a.entries[0], at[0]), true, "a press on the dock never reaches the windows behind it");
-  assert.equal(release(a.entries[0], at[0]), true);
+  assert.equal(press(a.entries[1], at[1]), true, "a press on the dock never reaches the windows behind it");
+  assert.equal(release(a.entries[1], at[1]), true);
   assert.deepEqual(apps.files.calls, [["activate"]], "a click launches or raises the app");
 
-  click(a.entries[2], at[2]);
+  click(a.entries[3], at[3]);
   assert.deepEqual(apps.firefox.calls, [["activate"]]);
 
-  press(a.entries[1], at[1]);
-  release(a.entries[3], at[3]);
+  press(a.entries[2], at[2]);
+  release(a.entries[4], at[4]);
   assert.deepEqual(apps.terminal.calls, [], "pressed on one item, released on another");
   assert.deepEqual(apps.calculator.calls, []);
 
-  press(a.entries[1], at[1], Clutter.BUTTON_PRIMARY);
-  release(a.entries[1], at[1], Clutter.BUTTON_SECONDARY);
+  press(a.entries[2], at[2], Clutter.BUTTON_PRIMARY);
+  release(a.entries[2], at[2], Clutter.BUTTON_SECONDARY);
   assert.deepEqual(apps.terminal.calls, [], "pressed with one button, released with another");
 
-  release(a.entries[1], at[1]);
+  release(a.entries[2], at[2]);
   assert.deepEqual(apps.terminal.calls, [], "a release with no press");
 
-  click(a.entries[4], at[4]);
+  click(a.entries[0], at[0]);
   assert.equal(overview.showAppsCalls, 1, "Show Apps opens the app grid");
 
-  click(a.entries[1], at[1], Clutter.BUTTON_MIDDLE);
+  click(a.entries[2], at[2], Clutter.BUTTON_MIDDLE);
   assert.deepEqual(apps.terminal.calls, [["open_new_window", -1]], "a middle click opens a new window");
   apps.terminal.canOpenNewWindow = false;
-  click(a.entries[1], at[1], Clutter.BUTTON_MIDDLE);
+  click(a.entries[2], at[2], Clutter.BUTTON_MIDDLE);
   assert.equal(apps.terminal.calls.length, 1, "unless the app cannot");
 
   extension.disable();
@@ -719,20 +828,20 @@ test("a click on the hovered, magnified dock lands on the item that is drawn und
   const state = mirror();
   settleChecked(a, state);
 
-  const [cx, cy] = centreOf(a.entries[2]);
+  const [cx, cy] = centreOf(a.entries[3]);
   world.pointer = [cx, cy];
-  a.entries[2].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
+  a.entries[3].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
   settleChecked(a, state);
   // The icon next to it has grown towards the pointer; the pointer is still on Firefox.
-  click(a.entries[2], centreOf(a.entries[2]));
+  click(a.entries[3], centreOf(a.entries[3]));
   assert.deepEqual(apps.firefox.calls, [["activate"]]);
   assert.deepEqual(apps.calculator.calls, []);
   // A click on the magnified neighbour's own centre is a click on the neighbour.
-  const [nx, ny] = centreOf(a.entries[3]);
+  const [nx, ny] = centreOf(a.entries[4]);
   world.pointer = [nx, ny];
   stage.emit("captured-event", motion(nx, ny));
   settleChecked(a, state);
-  click(a.entries[3], centreOf(a.entries[3]));
+  click(a.entries[4], centreOf(a.entries[4]));
   assert.deepEqual(apps.calculator.calls, [["activate"]]);
 
   world.pointer = [100, 100];
@@ -747,15 +856,15 @@ test("a press whose release never came cannot complete a later click", () => {
   const extension = enable();
   const a = actors(apps);
   settle();
-  const at = centreOf(a.entries[0]);
+  const at = centreOf(a.entries[1]);
 
-  press(a.entries[0], at);
+  press(a.entries[1], at);
   // The pointer moves about the dock and ends off it; a frame finds nothing hovered.
   world.pointer = [100, 100];
   a.container.emit("motion-event", motion(100, 100));
   assert.ok(running());
   settle();
-  release(a.entries[0], at);
+  release(a.entries[1], at);
   assert.deepEqual(apps.files.calls, []);
 
   extension.disable();
@@ -797,11 +906,11 @@ test("right click: the menu opens above the icon, its actions work, and closing 
   const at = a.entries.map(centreOf);
   const manager = world.popupManagers[0];
 
-  click(a.entries[1], at[1], Clutter.BUTTON_SECONDARY);
+  click(a.entries[2], at[2], Clutter.BUTTON_SECONDARY);
   assert.equal(manager.menus.size, 1);
   const menu = [...manager.menus][0];
   assert.equal(menu.isOpen, true);
-  assert.equal(menu.source, a.entries[1], "the menu comes out of the icon it was asked on");
+  assert.equal(menu.source, a.entries[2], "the menu comes out of the icon it was asked on");
   assert.equal(menu.arrowSide, 2, "above the icon: the arrow is on the bottom side");
   assert.equal(uiGroup.children.includes(menu.actor), true);
   const labels = menu.items.map((item) => item.label ?? "---");
@@ -821,14 +930,14 @@ test("right click: the menu opens above the icon, its actions work, and closing 
   settle();
 
   // Unpinning rebuilds the list.
-  click(a.entries[1], at[1], Clutter.BUTTON_SECONDARY);
+  click(a.entries[2], at[2], Clutter.BUTTON_SECONDARY);
   const second = [...manager.menus].at(-1);
   assert.notEqual(second, menu, "a new menu");
   assert.equal(menu.destroyed, true, "the old one is gone");
   second.items.at(-1).emit("activate");
   assert.equal(favourites.isFavorite(apps.terminal.get_id()), false);
   runIdle();
-  assert.equal(a.entries[1]._destroyed, true, "Terminal is neither pinned nor running, so it has left the dock");
+  assert.equal(a.entries[2]._destroyed, true, "Terminal is neither pinned nor running, so it has left the dock");
   second.close();
   settle();
 
@@ -851,8 +960,8 @@ test("right click on a running app, a window-backed app, the Bin and Show Apps",
     return opened ? opened.items.map((item) => item.label ?? "---") : null;
   };
 
-  assert.deepEqual(rightClick(a.entries[0]), ["New Window", "---", "Unpin from Dock", "---", "Quit"]);
-  assert.deepEqual(rightClick(a.entries[3]), ["New Window", "---", "Quit"], "no desktop file: nothing to pin");
+  assert.deepEqual(rightClick(a.entries[1]), ["New Window", "---", "Unpin from Dock", "---", "Quit"]);
+  assert.deepEqual(rightClick(a.entries[4]), ["New Window", "---", "Quit"], "no desktop file: nothing to pin");
   assert.deepEqual(rightClick(a.showApps), null, "Show Apps has no menu");
   assert.deepEqual(rightClick(a.bin), ["Open Bin"]);
 
@@ -869,11 +978,11 @@ test("disable while a menu is open, a rebuild is queued and the Bin is being ask
   const extension = enable();
   const a = actors(apps);
   settle();
-  click(a.entries[0], centreOf(a.entries[0]), Clutter.BUTTON_SECONDARY);
+  click(a.entries[1], centreOf(a.entries[1]), Clutter.BUTTON_SECONDARY);
   favourites.emit("changed");
-  const [cx, cy] = centreOf(a.entries[2]);
+  const [cx, cy] = centreOf(a.entries[3]);
   world.pointer = [cx, cy];
-  a.entries[2].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
+  a.entries[3].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
   pump();
   assert.ok(world.idle.size > 0 && world.pendingQueries.length > 0 && running());
   const starts = timelineStarts();
@@ -891,7 +1000,7 @@ test("disable while a menu is open, a rebuild is queued and the Bin is being ask
 // ---------------------------------------------------------------------------------------------
 // Preferences
 
-test("preferences: one switch for each setting, each bound to its key", async () => {
+test("preferences: every setting has a bound control", async () => {
   const { default: Preferences } = await import(dist("prefs.js"));
   const preferences = new Preferences({ uuid: UUID });
   const window = new shell.Emitter();
@@ -900,9 +1009,9 @@ test("preferences: one switch for each setting, each bound to its key", async ()
 
   await preferences.fillPreferencesWindow(window);
   const bound = settings.bindings.map((binding) => binding.key).sort();
-  assert.deepEqual(bound, [...settings.schema.keys()].sort(), "each key of the schema has exactly one switch");
+  assert.deepEqual(bound, [...settings.schema.keys()].sort(), "each key of the schema has exactly one control");
   for (const binding of settings.bindings) {
-    assert.equal(binding.property, "active");
+    assert.equal(binding.property, binding.key === "show-apps-icon-path" ? "text" : "active");
     assert.ok(binding.object.props.title.length > 0);
   }
   assert.equal(window.pages.length, 1);
@@ -928,9 +1037,14 @@ test("the schema, the preferences and the code agree on the keys", () => {
   const schemaPath = `/${schemaId.split(".").join("/")}/`;
   const xml = read(`schemas/${schemaId}.gschema.xml`);
   const schemaKeys = [...xml.matchAll(/<key name="([^"]+)"/g)].map((m) => m[1]).sort();
-  const prefsKeys = [...read("src/prefs.ts").matchAll(/key: "([^"]+)"/g)].map((m) => m[1]).sort();
+  const prefsKeys = [...read("src/prefs.ts").matchAll(/key: "([^"]+)"/g)].map((m) => m[1]);
+  prefsKeys.push(...[...read("src/prefs.ts").matchAll(/settings\.bind\("([^"]+)"/g)].map((m) => m[1]));
+  prefsKeys.sort();
   const code = shellSide().map((path) => readFileSync(path, "utf8")).join("\n");
-  const readKeys = [...new Set([...code.matchAll(/get_boolean\("([^"]+)"\)/g)].map((m) => m[1]))].sort();
+  const readKeys = [...new Set([...code.matchAll(/get_(?:boolean|string)\("([^"]+)"\)/g)]
+    .map((m) => m[1]).filter((key) => key !== "require-pressure-to-show"))].sort();
+  assert.ok(code.includes('ubuntuSettings?.get_boolean("require-pressure-to-show")'),
+    "the external setting belongs to Ubuntu Dock's schema");
   const watchedKeys = [...new Set([...code.matchAll(/"changed::([^"]+)"/g)].map((m) => m[1]))].sort();
 
   assert.deepEqual(prefsKeys, schemaKeys, "preferences vs schema");
@@ -971,7 +1085,7 @@ test("the shell side and the preferences side keep to their own libraries, and n
     const code = readFileSync(path, "utf8");
     for (const lib of PREFS_ONLY) assert.ok(!code.includes(`gi://${lib}`), `${path} imports ${lib} into the shell`);
     assert.ok(!/imports\.(gi|ui|misc)/.test(code), `${path} uses the legacy importer`);
-    assert.ok(!/\b(Mainloop|setTimeout|setInterval|timeout_add)/.test(code), `${path} polls or uses a timeout`);
+    assert.ok(!/\b(Mainloop|setTimeout|setInterval)/.test(code), `${path} polls`);
   }
   const prefs = read("src/prefs.ts");
   for (const lib of SHELL_ONLY) assert.ok(!prefs.includes(`gi://${lib}`), `prefs.ts imports ${lib}`);

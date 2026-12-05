@@ -12,8 +12,8 @@ import Clutter from "gi://Clutter";
 import GLib from "gi://GLib";
 import { SignalManager } from "./signalManager.js";
 
-/** The longest duration a Clutter.Timeline can hold (guint milliseconds, kept within int32 for GJS). */
-const FOREVER_MS = 0x7fffffff;
+/** Keep the timeline short enough that it cannot survive a screen or stage change indefinitely. */
+const FRAME_WINDOW_MS = 1000;
 
 export class FrameTicker {
   private timeline: Clutter.Timeline | null = null;
@@ -39,13 +39,22 @@ export class FrameTicker {
 
   start(): void {
     if (this.timeline) return;
-    const timeline = Clutter.Timeline.new_for_actor(this.actor, FOREVER_MS);
+    const timeline = Clutter.Timeline.new_for_actor(this.actor, FRAME_WINDOW_MS);
     this.origin = GLib.get_monotonic_time() / 1000;
-    this.handlerId = this.signals.connect(timeline, "new-frame", (_timeline: Clutter.Timeline, msecs: number) => {
-      const now = Math.max(this.latest, this.origin + msecs);
-      this.latest = now;
-      if (!this.onFrame(now)) this.stop();
-    });
+    this.handlerId = this.signals.connect(
+      timeline,
+      "new-frame",
+      (_timeline: Clutter.Timeline, msecs: number) => {
+        const now = Math.max(this.latest, this.origin + msecs);
+        this.latest = now;
+        if (!this.onFrame(now)) this.stop();
+        else if (msecs >= FRAME_WINDOW_MS - 32) {
+          // A Timeline is not meant to be a 24-day clock. Re-arm it while the actor is on stage.
+          this.stop();
+          if (this.actor.get_stage()) this.start();
+        }
+      },
+    );
     this.timeline = timeline;
     timeline.start();
   }

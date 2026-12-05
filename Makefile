@@ -4,13 +4,14 @@ VERSION = $(shell node -p "require('./metadata.json').version")
 # Ubuntu ships its own dock as a system extension. Two docks at the bottom of the screen is never what you want.
 UBUNTU_DOCK = ubuntu-dock@ubuntu.com
 
-.PHONY: build install uninstall enable disable-ubuntu-dock enable-ubuntu-dock clean lint test zip
+.PHONY: build install uninstall enable disable status prefs disable-ubuntu-dock enable-ubuntu-dock clean lint test zip
 
 node_modules: package.json package-lock.json
 	npm ci --ignore-scripts
 	@touch node_modules
 
 build: node_modules
+	npm run clean
 	npm run build
 	glib-compile-schemas --strict schemas/
 
@@ -26,6 +27,8 @@ install: build
 	cp -r dist/* $(INSTALL_DIR)/
 	cp metadata.json $(INSTALL_DIR)/
 	cp stylesheet.css $(INSTALL_DIR)/
+	mkdir -p $(INSTALL_DIR)/media
+	cp media/logo.png $(INSTALL_DIR)/media/
 	cp -r schemas $(INSTALL_DIR)/
 	@echo "Installed. Log out and back in (Wayland cannot restart the shell), then run: make enable"
 
@@ -35,6 +38,15 @@ uninstall:
 
 enable:
 	gnome-extensions enable $(UUID)
+
+disable:
+	gnome-extensions disable $(UUID)
+
+status:
+	gnome-extensions info $(UUID)
+
+prefs:
+	gnome-extensions prefs $(UUID)
 
 # Turn Ubuntu's own dock off (and back on) for the current user. This does not touch the system package.
 disable-ubuntu-dock:
@@ -46,9 +58,12 @@ enable-ubuntu-dock:
 zip: build
 	@cp metadata.json dist/
 	@cp stylesheet.css dist/
+	@mkdir -p dist/media
+	@cp media/logo.png dist/media/
 	@mkdir -p dist/schemas
 	@cp schemas/*.gschema.xml dist/schemas/
 	@rm -f dist/schemas/gschemas.compiled
+	@rm -f $(UUID).v$(VERSION).zip
 	@cd dist && zip -r ../$(UUID).v$(VERSION).zip . -x '*.map' -x 'schemas/gschemas.compiled'
 	@echo "Created $(UUID).v$(VERSION).zip"
 

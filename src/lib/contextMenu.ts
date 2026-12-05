@@ -24,6 +24,10 @@ export class DockMenu {
   private menu: PopupMenu.PopupMenu | null = null;
   private menuSignals: SignalManager | null = null;
 
+  get isOpen(): boolean {
+    return this.menu?.isOpen ?? false;
+  }
+
   /**
    * @param owner the actor the menu manager grabs on behalf of
    * @param openBin opens the Bin in the file manager
@@ -50,13 +54,9 @@ export class DockMenu {
     this.menu = menu;
     const signals = new SignalManager();
     this.menuSignals = signals;
-    signals.connect(
-      menu,
-      "open-state-changed",
-      (_menu: PopupMenu.PopupMenu, open: boolean) => {
-        if (!open) this.onClosed();
-      },
-    );
+    signals.connect(menu, "open-state-changed", (_menu: PopupMenu.PopupMenu, open: boolean) => {
+      if (!open) this.onClosed();
+    });
 
     groups.forEach((group, index) => {
       if (index > 0) menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());

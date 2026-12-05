@@ -5,7 +5,7 @@ export default class MacosDockExtension extends Extension {
   private dock: Dock | null = null;
 
   enable(): void {
-    this.dock = new Dock(this.getSettings());
+    this.dock = new Dock(this.getSettings(), this.path);
   }
 
   disable(): void {

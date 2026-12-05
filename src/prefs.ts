@@ -34,6 +34,11 @@ const SCREEN_ROWS: SwitchRow[] = [
     subtitle: "Maximised windows stop above the dock instead of going behind it",
   },
   {
+    key: "auto-hide",
+    title: "Reveal at screen edge",
+    subtitle: "Hide below the screen; move the pointer to the bottom edge to reveal the dock",
+  },
+  {
     key: "blur",
     title: "Background blur",
     subtitle: "Blur what is behind the dock and its labels",
@@ -61,7 +66,11 @@ export default class MacosDockPreferences extends ExtensionPreferences {
     });
     window.add(page);
 
-    page.add(this.group(settings, "Contents", "What the dock shows", CONTENT_ROWS));
+    const contents = this.group(settings, "Contents", "What the dock shows", CONTENT_ROWS);
+    const iconPath = new Adw.EntryRow({ title: "Show Apps icon path (blank uses media/logo.png)" });
+    settings.bind("show-apps-icon-path", iconPath, "text", Gio.SettingsBindFlags.DEFAULT);
+    contents.add(iconPath);
+    page.add(contents);
     page.add(this.group(settings, "Screen", "How the dock sits on it", SCREEN_ROWS));
 
     // The look and the motion of the dock are not settings: they are those of the reference dock, whatever the setup.

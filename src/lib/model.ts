@@ -317,7 +317,6 @@ export class AnimatedProperty<T> {
  * `viewport` is the rectangle that plays the role of the browser viewport.
  */
 
-
 // ---------------------------------------------------------------------------------------------
 // Constants, straight from the HTML's CSS
 // ---------------------------------------------------------------------------------------------

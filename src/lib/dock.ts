@@ -20,11 +20,14 @@
 import Clutter from "gi://Clutter";
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
+import Meta from "gi://Meta";
+import Shell from "gi://Shell";
 import St from "gi://St";
+import * as Layout from "resource:///org/gnome/shell/ui/layout.js";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
-import { AppSource, BIN_ID, type DockEntry } from "./appSource.js";
+import { AppSource, BIN_ID, type DockEntry, SHOW_APPS_ID } from "./appSource.js";
 import { DockMenu } from "./contextMenu.js";
-import { DockView, binGicon, createIcon, type ViewItem } from "./dockView.js";
+import { binGicon, createIcon, DockView, type ViewItem } from "./dockView.js";
 import { FrameTicker } from "./frameTicker.js";
 import { CSS, DockModel, hitTest, type ItemSpec } from "./model.js";
 import { SignalManager } from "./signalManager.js";
@@ -34,6 +37,9 @@ import { TrashMonitor } from "./trash.js";
 const RESERVED_HEIGHT = CSS.dockBottom + CSS.dockHeight;
 
 const BIN_URI = "trash:///";
+// Ubuntu Dock's own GSettings values also work when that extension is disabled.
+const UBUNTU_SETTINGS = "org.gnome.shell.extensions.dash-to-dock";
+const DEFAULT_REVEAL = { animation: 200, show: 250, hide: 200, pressure: 100 };
 
 export class Dock {
   private readonly signals = new SignalManager();
@@ -42,6 +48,16 @@ export class Dock {
   private readonly menu: DockMenu;
   private readonly source: AppSource;
   private readonly trash: TrashMonitor;
+  private showAppsIcon: Gio.Icon;
+  private readonly extensionPath: string;
+  private readonly edge: St.Widget;
+  private readonly dashWasVisible: boolean;
+  private readonly ubuntuSettings: Gio.Settings | null;
+  private pressureBarrier: Layout.PressureBarrier | null = null;
+  private barrier: Meta.Barrier | null = null;
+  private armId = 0;
+  private edgeDwellId = 0;
+  private edgeArmed = true;
 
   /** Replaced when the output's scale changes: the scale decides how the 1.5px divider is snapped, and is fixed per model. */
   private model: DockModel;
@@ -55,14 +71,28 @@ export class Dock {
   private overviewActive: boolean;
   private rebuildId = 0;
   private motionId = 0;
+  private concealId = 0;
+  private revealed = false;
+  private inOverview = false;
   /** The item and button of a press that has not been released yet. */
   private pressed: { id: string; button: number } | null = null;
 
-  constructor(private readonly settings: Gio.Settings) {
+  constructor(
+    private readonly settings: Gio.Settings,
+    extensionPath: string,
+  ) {
+    this.extensionPath = extensionPath;
+    this.showAppsIcon = this.loadShowAppsIcon();
     const scale = this.outputScale(Main.layoutManager.primaryMonitor);
     this.modelScale = scale;
     this.model = new DockModel({ scale });
     this.overviewActive = Main.overview.visible;
+    try {
+      this.ubuntuSettings = Gio.Settings.new(UBUNTU_SETTINGS);
+    } catch {
+      // Allow installation on systems without Ubuntu Dock and use its stock defaults.
+      this.ubuntuSettings = null;
+    }
 
     this.view = new DockView(
       {
@@ -78,6 +108,23 @@ export class Dock {
       affectsStruts: false,
       trackFullscreen: false,
     });
+    this.edge = new St.Widget({ name: "macos-dock-edge", reactive: true, visible: false });
+    Main.layoutManager.addChrome(this.edge, { affectsStruts: false, trackFullscreen: false });
+    this.signals.connect(this.edge, "enter-event", () => {
+      this.dwellAtEdge();
+      return Clutter.EVENT_PROPAGATE;
+    });
+    this.signals.connect(this.edge, "motion-event", () => {
+      this.dwellAtEdge();
+      return Clutter.EVENT_PROPAGATE;
+    });
+    this.signals.connect(this.edge, "leave-event", () => {
+      this.cancelEdgeDwell();
+      this.edgeArmed = true;
+      return Clutter.EVENT_PROPAGATE;
+    });
+    this.dashWasVisible = Main.overview.dash.visible;
+    Main.overview.dash.hide();
 
     this.ticker = new FrameTicker(this.view.root, (now) => this.frame(now));
     this.menu = new DockMenu(
@@ -90,6 +137,7 @@ export class Dock {
 
     this.view.setBlur(settings.get_boolean("blur"));
     this.connectSignals();
+    if (this.overviewActive) this.moveToOverview(true);
     this.source.start();
     this.syncTrash();
     this.placeOnMonitor();
@@ -98,12 +146,18 @@ export class Dock {
 
   destroy(): void {
     this.ticker.stop();
+    this.cancelConceal();
+    this.cancelArm();
+    this.cancelEdgeDwell();
+    this.releasePressure();
+    this.view.root.remove_all_transitions();
     if (this.rebuildId !== 0) {
       GLib.source_remove(this.rebuildId);
       this.rebuildId = 0;
     }
     this.signals.disconnectAll();
     this.motionId = 0;
+    if (this.dashWasVisible) Main.overview.dash.show();
 
     this.menu.destroy();
     this.trash.stop();
@@ -114,7 +168,10 @@ export class Dock {
       this.strut.destroy();
       this.strut = null;
     }
-    Main.layoutManager.removeChrome(this.view.root);
+    Main.layoutManager.removeChrome(this.edge);
+    this.edge.destroy();
+    if (this.inOverview) Main.layoutManager.overviewGroup.remove_child(this.view.root);
+    else Main.layoutManager.removeChrome(this.view.root);
     this.view.destroy();
   }
 
@@ -126,23 +183,42 @@ export class Dock {
 
     signals.connect(settings, "changed::show-running-apps", () => this.queueRebuild());
     signals.connect(settings, "changed::show-apps-button", () => this.queueRebuild());
+    signals.connect(settings, "changed::show-apps-icon-path", () => {
+      this.showAppsIcon = this.loadShowAppsIcon();
+      const icon = this.view.iconOf(SHOW_APPS_ID);
+      if (icon instanceof St.Icon) icon.set_gicon(this.showAppsIcon);
+    });
     signals.connect(settings, "changed::show-bin", () => {
       this.syncTrash();
       this.queueRebuild();
     });
     signals.connect(settings, "changed::reserve-space", () => this.updateStrut());
+    signals.connect(settings, "changed::auto-hide", () => {
+      this.updateStrut();
+      this.updateVisibility();
+    });
     signals.connect(settings, "changed::blur", () =>
       this.view.setBlur(settings.get_boolean("blur")),
     );
+    if (this.ubuntuSettings) {
+      for (const key of ["pressure-threshold", "require-pressure-to-show", "show-delay"]) {
+        signals.connect(this.ubuntuSettings, `changed::${key}`, () => {
+          this.releasePressure();
+          this.syncRevealSource();
+        });
+      }
+    }
 
     signals.connect(Main.layoutManager, "monitors-changed", () => this.placeOnMonitor());
     signals.connect(global.display, "in-fullscreen-changed", () => this.updateVisibility());
     signals.connect(Main.overview, "showing", () => {
       this.overviewActive = true;
+      this.moveToOverview(true);
       this.updateVisibility();
     });
     signals.connect(Main.overview, "hidden", () => {
       this.overviewActive = false;
+      this.moveToOverview(false);
       this.updateVisibility();
     });
     // The tooltips' widths come from the theme's font: measure them again when it changes.
@@ -165,7 +241,22 @@ export class Dock {
     this.model.setPointer(x, y);
     const result = this.model.tick(now);
     this.view.apply(result.geometry, result.hoveredLi);
-    this.followPointer(result.hoveredLi >= 0);
+    this.followPointer(
+      result.hoveredLi >= 0 || (this.revealed && this.settings.get_boolean("auto-hide")),
+    );
+    if (this.revealed && this.settings.get_boolean("auto-hide") && !this.overviewActive) {
+      const c = result.geometry.container;
+      // The dock sits 20px above the edge: that gap must still count as a hover.
+      const monitor = Main.layoutManager.primaryMonitor;
+      const inside =
+        monitor !== null &&
+        x >= c.x &&
+        x <= c.x + c.w &&
+        y >= c.y - 80 &&
+        y < monitor.y + monitor.height;
+      if (inside || this.menu.isOpen) this.cancelConceal();
+      else this.scheduleConceal();
+    }
     // A press whose release the dock never saw (the pointer was let go elsewhere) must not complete a later click.
     if (result.hoveredLi < 0) this.pressed = null;
     return result.animating;
@@ -198,6 +289,7 @@ export class Dock {
 
   /** Put the dock on the primary monitor: the view's strip, the model's viewport and the reserved strip. */
   private placeOnMonitor(): void {
+    this.releasePressure();
     const monitor = Main.layoutManager.primaryMonitor;
     if (monitor) {
       const scale = this.outputScale(monitor);
@@ -209,9 +301,11 @@ export class Dock {
       }
       this.view.setMonitor(monitor);
       this.model.setViewport(monitor.x + monitor.width / 2, monitor.y + monitor.height);
+      this.placeEdge();
     }
     this.updateStrut();
     this.updateVisibility();
+    this.syncRevealSource();
     this.wake();
   }
 
@@ -227,7 +321,11 @@ export class Dock {
   /** The strip the dock stands in, as a strut: the work area of the monitor ends above it. */
   private updateStrut(): void {
     const monitor = Main.layoutManager.primaryMonitor;
-    if (!monitor || !this.settings.get_boolean("reserve-space")) {
+    if (
+      !monitor ||
+      !this.settings.get_boolean("reserve-space") ||
+      this.settings.get_boolean("auto-hide")
+    ) {
       if (this.strut) {
         Main.layoutManager.removeChrome(this.strut);
         this.strut.destroy();
@@ -251,21 +349,230 @@ export class Dock {
     const show =
       monitor !== null &&
       this.entries.length > 0 &&
-      !this.overviewActive &&
       !global.display.get_monitor_in_fullscreen(monitor.index);
-    if (show === this.shown) return;
-    this.shown = show;
-
-    if (show) {
-      this.view.root.show();
-      this.wake();
+    if (show !== this.shown) {
+      this.shown = show;
+      if (show) this.view.root.show();
+      else {
+        this.ticker.stop();
+        this.followPointer(false);
+        this.menu.close();
+        this.model.setPointer(null, null);
+        this.view.root.remove_all_transitions();
+        this.view.root.hide();
+      }
+    }
+    if (!show) {
+      this.cancelConceal();
+      this.cancelArm();
+      this.cancelEdgeDwell();
+      this.revealed = false;
+      this.view.setRevealed(false, false);
+      this.syncRevealSource();
       return;
     }
-    this.ticker.stop();
-    this.followPointer(false);
+    if (this.overviewActive || !this.settings.get_boolean("auto-hide")) this.reveal();
+    else if (!this.revealed) {
+      this.view.setRevealed(false, false);
+      this.syncRevealSource();
+    } else this.wake();
+  }
+
+  /** Keep one actor, with the same children, in both the desktop and the applications overview. */
+  private moveToOverview(overview: boolean): void {
+    if (overview === this.inOverview) return;
     this.menu.close();
-    this.model.setPointer(null, null);
-    this.view.root.hide();
+    // The frame clock belongs to the stage. Never leave its timeline running
+    // while the root is between desktop chrome and the overview group.
+    this.ticker.stop();
+    this.view.root.remove_all_transitions();
+    if (overview) {
+      Main.layoutManager.removeChrome(this.view.root);
+      Main.layoutManager.overviewGroup.add_child(this.view.root);
+    } else {
+      Main.layoutManager.overviewGroup.remove_child(this.view.root);
+      Main.layoutManager.addChrome(this.view.root, {
+        affectsStruts: false,
+        trackFullscreen: false,
+      });
+    }
+    this.inOverview = overview;
+    if (this.shown) this.wake();
+  }
+
+  private placeEdge(): void {
+    const monitor = Main.layoutManager.primaryMonitor;
+    if (!monitor) return;
+    // Ubuntu Dock listens along the bottom work area, not just the dock width.
+    const work = Main.layoutManager.getWorkAreaForMonitor(monitor.index);
+    this.edge.set_position(work.x + 1, monitor.y + monitor.height - 1);
+    this.edge.set_size(Math.max(1, work.width - 2), 1);
+  }
+
+  private loadShowAppsIcon(): Gio.Icon {
+    const custom = this.settings.get_string("show-apps-icon-path").trim();
+    const candidate = custom.startsWith("/") ? Gio.File.new_for_path(custom) : null;
+    const file = candidate?.query_exists(null)
+      ? candidate
+      : Gio.File.new_for_path(`${this.extensionPath}/media/logo.png`);
+    return new Gio.FileIcon({ file });
+  }
+
+  private reveal(): void {
+    if (!this.shown) return;
+    this.cancelConceal();
+    this.cancelArm();
+    this.cancelEdgeDwell();
+    if (this.revealed) return;
+    this.revealed = true;
+    this.syncRevealSource();
+    this.view.setRevealed(true, true, this.timing("animation-time", DEFAULT_REVEAL.animation));
+    this.wake();
+  }
+
+  private scheduleConceal(): void {
+    if (this.concealId !== 0) return;
+    this.concealId = GLib.timeout_add(
+      GLib.PRIORITY_DEFAULT,
+      this.timing("hide-delay", DEFAULT_REVEAL.hide),
+      () => {
+        this.concealId = 0;
+        if (!this.shown || this.overviewActive || !this.settings.get_boolean("auto-hide"))
+          return GLib.SOURCE_REMOVE;
+        this.revealed = false;
+        this.menu.close();
+        this.followPointer(false);
+        this.model.setPointer(null, null);
+        const duration = this.timing("animation-time", DEFAULT_REVEAL.animation);
+        this.view.setRevealed(false, true, duration);
+        this.cancelArm();
+        this.armId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, duration, () => {
+          this.armId = 0;
+          this.syncRevealSource();
+          return GLib.SOURCE_REMOVE;
+        });
+        return GLib.SOURCE_REMOVE;
+      },
+    );
+  }
+
+  private cancelConceal(): void {
+    if (this.concealId === 0) return;
+    GLib.source_remove(this.concealId);
+    this.concealId = 0;
+  }
+
+  /** Ubuntu Dock stores seconds in GSettings; the view and GLib use milliseconds. */
+  private timing(key: string, fallback: number): number {
+    const value = this.ubuntuSettings?.get_double(key);
+    return value === undefined || !Number.isFinite(value)
+      ? fallback
+      : Math.max(0, Math.round(value * 1000));
+  }
+
+  private cancelArm(): void {
+    if (!this.armId) return;
+    GLib.source_remove(this.armId);
+    this.armId = 0;
+  }
+
+  private cancelEdgeDwell(): void {
+    if (!this.edgeDwellId) return;
+    GLib.source_remove(this.edgeDwellId);
+    this.edgeDwellId = 0;
+  }
+
+  /** A one-pixel sensor is only used on backends without extended barriers. */
+  private dwellAtEdge(): void {
+    if (!this.shown || this.revealed || !this.edgeArmed || this.edgeDwellId) return;
+    this.edgeDwellId = GLib.timeout_add(
+      GLib.PRIORITY_DEFAULT,
+      this.timing("show-delay", DEFAULT_REVEAL.show),
+      () => {
+        this.edgeDwellId = 0;
+        const monitor = Main.layoutManager.primaryMonitor;
+        const [x, y] = global.get_pointer();
+        const work = monitor && Main.layoutManager.getWorkAreaForMonitor(monitor.index);
+        if (
+          monitor &&
+          work &&
+          y === monitor.y + monitor.height - 1 &&
+          x > work.x &&
+          x < work.x + work.width - 1
+        ) {
+          this.edgeArmed = false;
+          this.reveal();
+        }
+        return GLib.SOURCE_REMOVE;
+      },
+    );
+  }
+
+  private releasePressure(): void {
+    if (this.barrier) {
+      this.pressureBarrier?.removeBarrier(this.barrier);
+      this.barrier.destroy();
+      this.barrier = null;
+    }
+    if (this.pressureBarrier) {
+      this.signals.disconnectSource(this.pressureBarrier);
+      this.pressureBarrier.destroy();
+      this.pressureBarrier = null;
+    }
+  }
+
+  /** Use the same bottom-edge Meta barrier and Shell pressure detector as Ubuntu Dock. */
+  private syncRevealSource(): void {
+    const monitor = Main.layoutManager.primaryMonitor;
+    if (
+      !this.shown ||
+      this.revealed ||
+      this.overviewActive ||
+      !this.settings.get_boolean("auto-hide") ||
+      !monitor
+    ) {
+      this.edge.hide();
+      this.cancelEdgeDwell();
+      this.releasePressure();
+      return;
+    }
+    const display = global.display as typeof global.display & {
+      supports_extended_barriers?: () => boolean;
+    };
+    const supported =
+      display.supports_extended_barriers?.() ??
+      !!(global.backend.capabilities & Meta.BackendCapabilities.BARRIERS);
+    const required = this.ubuntuSettings?.get_boolean("require-pressure-to-show") ?? true;
+    if (!supported || !required) {
+      this.releasePressure();
+      this.edge.show();
+      return;
+    }
+    this.edge.hide();
+    this.cancelEdgeDwell();
+    if (this.barrier) return;
+    const threshold =
+      this.ubuntuSettings?.get_double("pressure-threshold") ?? DEFAULT_REVEAL.pressure;
+    const delay = this.timing("show-delay", DEFAULT_REVEAL.show);
+    const pressure = new Layout.PressureBarrier(
+      threshold,
+      delay,
+      Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
+    );
+    this.pressureBarrier = pressure;
+    this.signals.connect(pressure, "trigger", () => this.reveal());
+    const work = Main.layoutManager.getWorkAreaForMonitor(monitor.index);
+    const y = monitor.y + monitor.height;
+    const barrier = new Meta.Barrier({
+      backend: global.backend,
+      x1: work.x + 1,
+      x2: work.x + work.width - 1,
+      y1: y,
+      y2: y,
+      directions: Meta.BarrierDirection.NEGATIVE_Y,
+    });
+    this.barrier = barrier;
+    pressure.addBarrier(barrier);
   }
 
   // -------------------------------------------------------------------------------------------
@@ -298,6 +605,7 @@ export class Dock {
     this.view.setItems(this.entries.map((entry) => this.viewItem(entry)));
     this.specs = this.entries.map((entry) => this.itemSpec(entry));
     this.model.setItems(this.specs);
+    this.placeEdge();
     this.updateVisibility();
     this.wake();
   }
@@ -308,7 +616,7 @@ export class Dock {
       label: entry.label,
       hasDivider: entry.kind === "bin",
       hasDot: entry.running,
-      createIcon: () => createIcon(entry, this.trash.isFull),
+      createIcon: () => createIcon(entry, this.trash.isFull, this.showAppsIcon),
     };
   }
 
@@ -360,6 +668,7 @@ export class Dock {
         if (entry.app?.can_open_new_window()) entry.app.open_new_window(-1);
         break;
       case Clutter.BUTTON_SECONDARY:
+        this.cancelConceal();
         this.menu.open(entry, this.view.iconOf(entry.id) ?? this.view.root);
         break;
     }

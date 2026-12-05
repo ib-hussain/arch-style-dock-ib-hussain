@@ -4,11 +4,12 @@
 
 const SHELL = JSON.stringify(new URL("./shell.mjs", import.meta.url).href);
 
-const GI = new Set(["Adw", "Clutter", "Gio", "GLib", "Shell", "St"]);
+const GI = new Set(["Adw", "Clutter", "Gio", "GLib", "Meta", "Shell", "St"]);
 
 /** The named exports the extension takes from each shell module, and nothing else. */
 const RESOURCES = {
   "resource:///org/gnome/shell/ui/main.js": ["layoutManager", "overview", "uiGroup"],
+  "resource:///org/gnome/shell/ui/layout.js": ["PressureBarrier"],
   "resource:///org/gnome/shell/ui/appFavorites.js": ["getAppFavorites"],
   "resource:///org/gnome/shell/ui/popupMenu.js": [
     "PopupMenuManager",
