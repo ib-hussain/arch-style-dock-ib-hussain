@@ -20,4 +20,4 @@ FEATURE_PLAN.md
 *.webm
 commands.md 
 .github/.git-credentials
-screenshots-of-implementation/
+# screenshots-of-implementation/
