@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
+  <!-- This ID matches metadata.json; compile the schema before enabling the extension. -->
   <schema id="org.gnome.shell.extensions.arch-style-dock"
           path="/org/gnome/shell/extensions/arch-style-dock/">
     <key name="show-apps-button" type="b">

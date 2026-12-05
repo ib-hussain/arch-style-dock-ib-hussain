@@ -1,3 +1,4 @@
+# Build and type-check changes to main. A headless runner cannot verify GNOME rendering.
 name: CI
 
 on:

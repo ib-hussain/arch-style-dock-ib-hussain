@@ -1,3 +1,4 @@
+# The UUID comes from metadata.json so the build and local extension directory cannot diverge.
 UUID = $(shell node -p "require('./metadata.json').uuid")
 INSTALL_DIR = $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
 VERSION = $(shell node -p "require('./metadata.json').version")
@@ -6,10 +7,12 @@ UBUNTU_DOCK = ubuntu-dock@ubuntu.com
 
 .PHONY: build install uninstall enable disable status prefs disable-ubuntu-dock enable-ubuntu-dock clean lint test zip
 
+# Dependencies are locked; no package lifecycle scripts are needed to build the extension.
 node_modules: package.json package-lock.json
 	npm ci --ignore-scripts
 	@touch node_modules
 
+# Compile maintained TypeScript into dist/ and validate the user settings schema.
 build: node_modules
 	npm run clean
 	npm run build
@@ -18,9 +21,11 @@ build: node_modules
 lint: node_modules
 	npx biome check src/
 
+# The offline suite needs fresh dist/ output, including Shell stand-in lifecycle checks.
 test: build
 	node tests/run.mjs
 
+# Install only the fresh build and its runtime resources into the user's GNOME directory.
 install: build
 	rm -rf $(INSTALL_DIR)
 	mkdir -p $(INSTALL_DIR)
@@ -55,6 +60,7 @@ disable-ubuntu-dock:
 enable-ubuntu-dock:
 	gnome-extensions enable $(UBUNTU_DOCK)
 
+# Source schemas go into the distributable zip; an installer compiles them for the target machine.
 zip: build
 	@cp metadata.json dist/
 	@cp stylesheet.css dist/

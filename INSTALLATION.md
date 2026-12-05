@@ -1,6 +1,6 @@
-# Install and use Arch Style Dock (general branch)
+# Install and use Arch Style Dock (main branch)
 
-This branch builds the custom GNOME Shell extension **`arch-style-dock@ib-hussain`**. Ubuntu's system extension is **`ubuntu-dock@ubuntu.com`** and the other experimental branch installs **`arch-native-dock@ib-hussain`**. A Git branch switch changes your source files, not the extension currently running in GNOME. Run these commands in a normal Ubuntu desktop terminal as your own user; only installing system packages needs `sudo`.
+The `main` branch builds the custom GNOME Shell extension **`arch-style-dock@ib-hussain`**. Ubuntu's system extension is **`ubuntu-dock@ubuntu.com`** and the experimental native branch installs **`arch-native-dock@ib-hussain`**. A Git branch switch changes your source files, not the extension currently running in GNOME. Run these commands in a normal Ubuntu desktop terminal as your own user; only installing system packages needs `sudo`.
 
 ## 1. Prepare the checkout
 
@@ -8,7 +8,7 @@ This branch builds the custom GNOME Shell extension **`arch-style-dock@ib-hussai
 2. Check Node.js: `node --version`. Use Node.js 22 or later for the included build and tests. Check `npm --version` too.
 3. Install any missing build tools: `sudo apt update && sudo apt install -y git make libglib2.0-bin`. Install Node.js 22 or later if the version check in step 2 is too old.
 4. If you have not cloned the repository, run `git clone https://github.com/ib-hussain/arch-style-dock-ib-hussain.git` and `cd arch-style-dock-ib-hussain`. Otherwise, `cd` into the checkout you already have.
-5. Get this branch: `git fetch origin && git switch codex/general-dock-backend && git pull --ff-only origin codex/general-dock-backend`.
+5. Get the main implementation: `git fetch origin && git switch main && git pull --ff-only origin main`.
 
 ## 2. Build, install and enable
 
@@ -33,7 +33,7 @@ This branch builds the custom GNOME Shell extension **`arch-style-dock@ib-hussai
 
 - Disable without deleting anything: `make disable`.
 - Re-enable: `make enable` (leave Ubuntu Dock and the native branch disabled).
-- Update the installed copy after future commits: `git fetch origin && git switch codex/general-dock-backend && git pull --ff-only origin codex/general-dock-backend && make install`; log out and back in, then enable again.
+- Update the installed copy after future commits: `git fetch origin && git switch main && git pull --ff-only origin main && make install`; log out and back in, then enable again.
 - To try `codex/ubuntu-dock-native`, first run `make disable`, switch to that branch and follow its `INSTALLATION.md`. Both experimental branches can be installed at once, but only one should be enabled.
 - Remove just this local extension: `make uninstall`. Log out and back in. Restore Ubuntu Dock with `gnome-extensions enable ubuntu-dock@ubuntu.com` if desired.
 

@@ -1,3 +1,4 @@
+# Tag builds create the archive and upload it as a GitHub release asset.
 name: Release
 
 on:

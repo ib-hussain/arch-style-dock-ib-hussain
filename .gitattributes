@@ -1,3 +1,4 @@
+# Normalize source text while keeping screenshots and archives byte-for-byte.
 * text=auto
 *.png binary
 *.jpg binary

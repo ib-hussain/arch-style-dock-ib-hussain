@@ -1,0 +1,50 @@
+# Architecture and file map
+
+This is a GNOME Shell extension with a reference HTML dock. The TypeScript in `src/` is the maintained runtime source. `make build` compiles it into `dist/`; `make install` copies the compiled code and resources to the user's extension directory. Editing the tracked JavaScript snapshots at the repository root does **not** change what `make install` installs.
+
+## Runtime flow
+
+1. `src/extension.ts` creates a `Dock` with the extension's GSettings and path on enable; disable calls `destroy()`.
+2. `src/lib/dock.ts` owns the view, model, input, edge reveal, settings, signals, menus, app list and Bin monitor. It adds the actor to Shell chrome, temporarily hides the built-in dash and restores it during teardown.
+3. `src/lib/appSource.ts` collects GNOME favourites and running apps. `src/lib/trash.ts` monitors the Bin. Their changes cause one queued rebuild of item specifications.
+4. `src/lib/model.ts` accepts items, viewport, pointer and monotonic time. It computes hit targets, CSS-like transition states and dock geometry without GNOME imports.
+5. `src/lib/frameTicker.ts` requests compositor frames only while state changes. Each frame in `dock.ts` advances the model and hands geometry to `src/lib/dockView.ts`.
+6. `dockView.ts` positions the actors and paints blur, tooltips, dots and divider. `stylesheet.css` supplies colours, borders and fonts; geometry belongs to the model.
+7. `src/lib/contextMenu.ts` handles right-click actions. `src/lib/signalManager.ts` centralises signal disconnection on disable. `src/prefs.ts` binds Adwaita controls to the same schema.
+
+Auto-hide uses a bottom-edge actor and, when GNOME provides it, Ubuntu Dock's pressure setting and barrier. The 20 px gap above the edge is part of the hover area. Overview transitions move the same root actor between Shell groups. Check `src/lib/dock.ts` for the actual reveal, conceal, overview and fullscreen branches.
+
+## Maintained source and configuration
+
+| Path | Purpose |
+| --- | --- |
+| `src/extension.ts`, `src/prefs.ts` | Extension lifecycle and preferences window. |
+| `src/lib/model.ts` | Layout, easing, magnification, hit testing, device-pixel snapping and paint geometry. No Shell imports. |
+| `src/lib/dock.ts`, `src/lib/dockView.ts` | Shell orchestration and actor rendering, respectively. |
+| `src/lib/appSource.ts`, `src/lib/trash.ts`, `src/lib/contextMenu.ts` | App list, Bin state, and item menus. |
+| `src/lib/frameTicker.ts`, `src/lib/signalManager.ts` | Demand-driven frames and connection cleanup. |
+| `ambient.d.ts`, `tsconfig.json` | GNOME type imports and TypeScript build settings. |
+| `metadata.json`, `schemas/*.gschema.xml` | Extension identity, supported Shell major versions and user settings/defaults. |
+| `stylesheet.css`, `media/logo.png` | Installed glass paint and bundled Show Apps image. |
+| `Makefile`, `package.json`, `package-lock.json`, `biome.json` | Build, install, dependency lock and lint/format configuration. |
+| `.github/workflows/*.yml` | GitHub CI, PR validation and tag release packaging; these cannot replace a live Shell check. |
+
+## Tests and references
+
+| Path | Purpose |
+| --- | --- |
+| `tests/run.mjs` | Runs the three offline suites and checks their expected case counts. |
+| `tests/replay.mjs`, `tests/settled.mjs`, `tests/recording.mjs` | Read and compare Chromium recordings with the pure model. |
+| `tests/lifecycle.mjs`, `tests/mock-shell/{loader,shell}.mjs` | Run built extension code against Shell stand-ins, including teardown and visibility. |
+| `tests/mutate.mjs` | Introduces known breaks to check whether lifecycle assertions detect them. |
+| `tests/reference/{harness,record}.cjs` | Optional Playwright capture of new reference recordings. |
+| `tests/fixtures/*.json.gz` | Recorded ground truth. Treat as data; regenerate with the reference recorder when the HTML changes. |
+| `examples/production-mockup.html` | Visual and motion reference. |
+| `examples/navbar.html`, `archive/older-mockup.html` | Earlier design experiments, not installed. |
+
+## Other repository files
+
+- `media/` includes installed `logo.png` and additional SVG, PNG and JPEG design assets. `assets/` holds the reference page's font. Consult the HTML references before removing an asset; the Makefile currently packages only `media/logo.png`.
+- Root-level `extension.js`, `prefs.js` and `lib/*.js` are tracked historical JavaScript snapshots. The authoritative build is `dist/`, which is ignored by Git and recreated by `make build`. Do not hand-edit both versions.
+- `README.md` is the entry point; `INSTALLATION.md` contains end-user commands; `docs/DEVELOPMENT.md` is the contributor workflow; `tests/README.md` explains the fixtures; `TODO.md` and `WORKLOG.md` record requirements and history; `PRESENT_LOGS.txt` is a diagnostic capture, not executable code; `LICENSE` gives the terms.
+- `.gitignore` excludes dependencies, builds, private local files and transient logs. `.gitattributes` treats images and archives as binary and normalises source text.

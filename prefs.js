@@ -1,3 +1,4 @@
+// Historical compiled snapshot. Edit src/prefs.ts; make build produces the installed dist/prefs.js.
 import Adw from "gi://Adw";
 import Gio from "gi://Gio";
 import { ExtensionPreferences } from "resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js";

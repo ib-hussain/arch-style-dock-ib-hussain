@@ -1,3 +1,4 @@
+# PR gates: source checks, semantic title and description, and version consistency.
 name: PR Validation
 
 on:
