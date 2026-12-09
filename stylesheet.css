@@ -32,7 +32,7 @@
 /* Tooltip text matches the 16px regular macOS-style reference label. */
 .macos-dock-tooltip-label {
   color: rgba(255, 255, 255, 0.9);
-  font-family: "San Francisco", "SF Pro Display", "SF Pro Text", "Cantarell", sans-serif;
+  font-family: "San Francisco";
   font-size: 16px;
   font-weight: 400;
 }
@@ -40,6 +40,13 @@
 /* Bin divider: one 1.5px visual border, snapped to the monitor scale in model.ts. */
 .macos-dock-divider {
   background-color: rgba(255, 255, 255, 0.4);
+}
+
+/* A thin dark outline keeps running indicators legible over light windows. */
+.macos-dock-dot {
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  border-radius: 5px;
 }
 
 /* Show Apps is the actual RGBA media/logo.png image. No tile is painted behind it. */

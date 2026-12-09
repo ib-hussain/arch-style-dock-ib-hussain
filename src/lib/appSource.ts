@@ -61,14 +61,18 @@ export class AppSource {
     }
     const pinned = AppFavorites.getAppFavorites().getFavorites();
     const pinnedIds = new Set(pinned.map((app) => app.get_id()));
+    // The running list is window-backed. A pinned app can have a window before
+    // its high-level state has settled, so do not rely on get_state() alone.
+    const runningApps = Shell.AppSystem.get_default().get_running();
+    const runningIds = new Set(runningApps.map((app) => app.get_id()));
 
     for (const app of pinned) {
-      entries.push(this.appEntry(app));
+      entries.push(this.appEntry(app, runningIds.has(app.get_id())));
     }
 
     if (this.settings.get_boolean("show-running-apps")) {
       const running = new Map<string, Shell.App>();
-      for (const app of Shell.AppSystem.get_default().get_running()) {
+      for (const app of runningApps) {
         if (!pinnedIds.has(app.get_id())) running.set(app.get_id(), app);
       }
       this.runningOrder = this.runningOrder.filter((id) => running.has(id));
@@ -77,7 +81,7 @@ export class AppSource {
       }
       for (const id of this.runningOrder) {
         const app = running.get(id);
-        if (app) entries.push(this.appEntry(app));
+        if (app) entries.push(this.appEntry(app, true));
       }
     } else {
       this.runningOrder = [];
@@ -89,13 +93,13 @@ export class AppSource {
     return entries;
   }
 
-  private appEntry(app: Shell.App): DockEntry {
+  private appEntry(app: Shell.App, hasWindow: boolean): DockEntry {
     return {
       id: app.get_id(),
       kind: "app",
       label: app.get_name(),
       app,
-      running: app.get_state() === Shell.AppState.RUNNING,
+      running: hasWindow || app.get_state() === Shell.AppState.RUNNING,
     };
   }
 }

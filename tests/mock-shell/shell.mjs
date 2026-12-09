@@ -34,6 +34,7 @@ export const world = {
   launches: [],
   popupManagers: [],
   trashCount: 0,
+  ubuntuSchemaAvailable: true,
   /** Everything passed to console.error while a test runs. */
   errors: [],
   /** Called with the frame's time just before a timeline's frame is delivered. */
@@ -623,10 +624,15 @@ class File {
 }
 
 const Gio = {
-  Settings: { new: (schema) => {
-    if (schema !== "org.gnome.shell.extensions.dash-to-dock") throw new Error(`unknown schema ${schema}`);
-    return ubuntuSettings;
-  } },
+  SettingsSchemaSource: { get_default: () => ({ lookup: (id) =>
+    id === "org.gnome.shell.extensions.dash-to-dock" && world.ubuntuSchemaAvailable
+      ? { get_path: () => "/org/gnome/shell/extensions/dash-to-dock/", has_key: () => true }
+      : null,
+  }) },
+  Settings: {
+    new: () => { throw new Error("optional schema must never use Gio.Settings.new"); },
+    new_full: () => ubuntuSettings,
+  },
   SettingsBindFlags: { DEFAULT: 0 },
   FileMonitorFlags: { NONE: 0 },
   FileQueryInfoFlags: { NONE: 0 },
@@ -963,6 +969,7 @@ const St = {
 export const gi = { Clutter, St, Shell, Meta, Gio, GLib, Adw: { PreferencesPage, PreferencesGroup, SwitchRow, EntryRow } };
 
 export const resources = {
+  "resource:///org/gnome/shell/misc/config.js": { PACKAGE_VERSION: "48.5" },
   "resource:///org/gnome/shell/ui/main.js": { layoutManager, overview, uiGroup },
   "resource:///org/gnome/shell/ui/layout.js": Layout,
   "resource:///org/gnome/shell/ui/appFavorites.js": { getAppFavorites: () => favourites },
@@ -1005,6 +1012,7 @@ export function resetWorld() {
   world.launches = [];
   world.popupManagers = [];
   world.trashCount = 0;
+  world.ubuntuSchemaAvailable = true;
   world.errors = [];
   world.beforeFrame = null;
   for (const emitter of Object.values(singletons)) emitter.reset();

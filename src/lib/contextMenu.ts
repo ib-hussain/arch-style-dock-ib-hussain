@@ -6,6 +6,7 @@
 import type Clutter from "gi://Clutter";
 import Shell from "gi://Shell";
 import St from "gi://St";
+import * as Config from "resource:///org/gnome/shell/misc/config.js";
 import * as AppFavorites from "resource:///org/gnome/shell/ui/appFavorites.js";
 import * as BoxPointer from "resource:///org/gnome/shell/ui/boxpointer.js";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
@@ -16,6 +17,21 @@ import { SignalManager } from "./signalManager.js";
 interface MenuAction {
   label: string;
   run: () => void;
+}
+
+// GNOME 51 replaced the positional PopupAnimation argument with options.
+const shellMajor = Number.parseInt(Config.PACKAGE_VERSION.split(".")[0], 10);
+
+function openMenu(menu: PopupMenu.PopupMenu): void {
+  if (shellMajor >= 51)
+    menu.open({ animate: true } as unknown as Parameters<PopupMenu.PopupMenu["open"]>[0]);
+  else menu.open(BoxPointer.PopupAnimation.FULL);
+}
+
+function closeMenu(menu: PopupMenu.PopupMenu): void {
+  if (shellMajor >= 51)
+    menu.close({ animate: false } as unknown as Parameters<PopupMenu.PopupMenu["close"]>[0]);
+  else menu.close(BoxPointer.PopupAnimation.NONE);
 }
 
 export class DockMenu {
@@ -66,11 +82,11 @@ export class DockMenu {
         menu.addMenuItem(item);
       }
     });
-    menu.open(BoxPointer.PopupAnimation.FULL);
+    openMenu(menu);
   }
 
   close(): void {
-    if (this.menu?.isOpen) this.menu.close(BoxPointer.PopupAnimation.NONE);
+    if (this.menu?.isOpen) closeMenu(this.menu);
   }
 
   destroy(): void {
@@ -84,7 +100,7 @@ export class DockMenu {
     this.menuSignals?.disconnectAll();
     this.menuSignals = null;
     // Replacing or destroying a menu is not the user closing it: nobody is told.
-    if (menu.isOpen) menu.close(BoxPointer.PopupAnimation.NONE);
+    if (menu.isOpen) closeMenu(menu);
     this.manager.removeMenu(menu);
     menu.destroy();
   }

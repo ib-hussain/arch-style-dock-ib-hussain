@@ -45,6 +45,7 @@ const dist = (file) => pathToFileURL(resolve(project, "dist", file)).href;
 const { default: MacosDockExtension } = await import(dist("extension.js"));
 const { CSS, DockModel, paintGeometry } = await import(dist("lib/model.js"));
 const { ICON_TEXTURE_SIZE } = await import(dist("lib/dockView.js"));
+const { FrameTicker } = await import(dist("lib/frameTicker.js"));
 
 const UUID = metadata.uuid;
 const BLUR = "macos-dock-blur";
@@ -625,6 +626,75 @@ test("another monitor size or scale moves the dock and rebuilds the model", () =
 // ---------------------------------------------------------------------------------------------
 // Settings
 
+test("a pinned app with a window keeps its dot while its app state is stale", () => {
+  const apps = setup({ running: ["files", "terminal", "firefox", "calculator"] });
+  assert.equal(apps.terminal.get_state(), shell.gi.Shell.AppState.STOPPED);
+  const extension = enable();
+  const a = actors(apps);
+  settle();
+  assert.ok(a.dotOf(a.entries[2]), "Terminal is in the window-backed running list");
+  assert.equal(a.dotOf(a.entries[2]).style_class, "macos-dock-dot");
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("a pinned app's dot is placed again after it stops and starts", () => {
+  const apps = setup();
+  const extension = enable();
+  settle();
+  let a = actors(apps);
+  const oldDot = a.dotOf(a.entries[1]);
+  const box = [oldDot.x, oldDot.y, oldDot.w, oldDot.h];
+
+  apps.files.running = false;
+  appSystem.running = appSystem.running.filter((app) => app !== apps.files);
+  appSystem.emit("app-state-changed", apps.files);
+  runIdle();
+  settle();
+  assert.equal(oldDot._destroyed, true);
+  assert.equal(actors(apps).dotOf(apps.files.iconActor), null);
+
+  apps.files.running = true;
+  appSystem.running.push(apps.files);
+  appSystem.emit("app-state-changed", apps.files);
+  runIdle();
+  settle();
+  a = actors(apps);
+  const dot = a.dotOf(a.entries[1]);
+  assert.ok(dot && dot !== oldDot, "a new running indicator is present");
+  assert.deepEqual([dot.x, dot.y, dot.w, dot.h], box, "the new actor gets its full box");
+  assert.ok(dot.w > 0 && dot.h > 0);
+
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("a frame ticker waits for an actor to join the stage", () => {
+  const actor = new gi.St.Widget();
+  const ticker = new FrameTicker(actor, () => false);
+  const before = world.timelines.length;
+  ticker.start();
+  assert.equal(world.timelines.length, before, "detached actors start no timeline");
+  uiGroup.add_child(actor);
+  ticker.start();
+  assert.equal(world.timelines.length, before + 1);
+  pump();
+  assert.equal(ticker.running, false);
+  uiGroup.remove_child(actor);
+  actor.destroy();
+  assert.deepEqual(leaks(), []);
+});
+
+test("Arch can enable the dock without Ubuntu Dock's settings schema", () => {
+  const apps = setup();
+  world.ubuntuSchemaAvailable = false;
+  const extension = enable();
+  settle();
+  assert.ok(actors(apps).root.visible);
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
 test("every setting acts as soon as it changes", () => {
   const apps = setup();
   const extension = enable();
@@ -1071,8 +1141,8 @@ test("the stylesheet and the code use the same classes", () => {
   const code = shellSide().map((path) => readFileSync(path, "utf8")).join("\n");
   const used = new Set([...code.matchAll(/style_class: "([^"]+)"/g)].map((m) => m[1]));
   const styled = new Set([...css.matchAll(/^\.([a-z-]+)\s*\{/gm)].map((m) => m[1]));
-  // Drawn with Cairo, so there is nothing in the stylesheet to match (see stylesheet.css).
-  const drawn = new Set(["macos-dock-dot", "macos-dock-tooltip-arrow"]);
+  // The triangular arrow is drawn with Cairo; the dot uses a styled St.Widget.
+  const drawn = new Set(["macos-dock-tooltip-arrow"]);
 
   for (const cls of used) assert.ok(styled.has(cls) || drawn.has(cls), `${cls} is used but has no rule`);
   for (const cls of styled) assert.ok(used.has(cls), `${cls} has a rule but nothing uses it`);

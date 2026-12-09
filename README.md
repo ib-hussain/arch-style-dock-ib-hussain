@@ -42,7 +42,7 @@ make lint
 
 ## Find the code
 
-The authoritative source is `src/` (TypeScript), not the older root-level `extension.js`, `prefs.js`, and `lib/*.js` snapshots. The build writes fresh JavaScript to `dist/`; the Makefile installs **that** output. `src/lib/model.ts` is pure geometry and animation logic, `src/lib/dockView.ts` paints GNOME actors, and `src/lib/dock.ts` handles GNOME events and lifecycle.
+The authoritative source is `src/` (TypeScript). The build writes fresh JavaScript to `dist/`; the Makefile installs **that** output. After changing TypeScript, run `make sync-runtime` to update the checked-in root-level `extension.js`, `prefs.js`, and `lib/*.js` copies as well. The Arch installer carries another runtime snapshot in `archRicePack/configs/extensions/arch-style-dock@ib-hussain`, which must be updated from the same build. `src/lib/model.ts` is pure geometry and animation logic, `src/lib/dockView.ts` paints GNOME actors, and `src/lib/dock.ts` handles GNOME events and lifecycle.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the control flow and a file-by-file map, and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for editing, validation, and a desktop smoke test. The current requests and unresolved visual checks are in [TODO.md](TODO.md); [WORKLOG.md](WORKLOG.md) records earlier implementation work.
 

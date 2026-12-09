@@ -30,6 +30,7 @@ import { DockMenu } from "./contextMenu.js";
 import { binGicon, createIcon, DockView, type ViewItem } from "./dockView.js";
 import { FrameTicker } from "./frameTicker.js";
 import { CSS, DockModel, hitTest, type ItemSpec } from "./model.js";
+import { optionalSettings } from "./optionalSettings.js";
 import { SignalManager } from "./signalManager.js";
 import { TrashMonitor } from "./trash.js";
 
@@ -87,12 +88,13 @@ export class Dock {
     this.modelScale = scale;
     this.model = new DockModel({ scale });
     this.overviewActive = Main.overview.visible;
-    try {
-      this.ubuntuSettings = Gio.Settings.new(UBUNTU_SETTINGS);
-    } catch {
-      // Allow installation on systems without Ubuntu Dock and use its stock defaults.
-      this.ubuntuSettings = null;
-    }
+    this.ubuntuSettings = optionalSettings(Gio, UBUNTU_SETTINGS, [
+      "pressure-threshold",
+      "require-pressure-to-show",
+      "show-delay",
+      "hide-delay",
+      "animation-time",
+    ]);
 
     this.view = new DockView(
       {
@@ -102,8 +104,8 @@ export class Dock {
       },
       scale,
     );
-    // Wayland only: the stage has no input region to maintain, so the chrome only has to be tracked for its place in the
-    // actor tree. Fullscreen is handled here (updateVisibility) rather than by `trackFullscreen`, together with the overview.
+    // GNOME Shell maintains the input region for chrome on X11. Fullscreen is
+    // handled here together with overview, not through trackFullscreen.
     Main.layoutManager.addChrome(this.view.root, {
       affectsStruts: false,
       trackFullscreen: false,

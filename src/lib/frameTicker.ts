@@ -38,7 +38,9 @@ export class FrameTicker {
   }
 
   start(): void {
-    if (this.timeline) return;
+    // An overview reparent or Shell startup can wake us while the actor has
+    // no stage. Clutter refuses to drive a timeline for a detached actor.
+    if (this.timeline || !this.actor.get_stage()) return;
     const timeline = Clutter.Timeline.new_for_actor(this.actor, FRAME_WINDOW_MS);
     this.origin = GLib.get_monotonic_time() / 1000;
     this.handlerId = this.signals.connect(

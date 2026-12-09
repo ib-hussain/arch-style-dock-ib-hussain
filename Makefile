@@ -5,7 +5,7 @@ VERSION = $(shell node -p "require('./metadata.json').version")
 # Ubuntu ships its own dock as a system extension. Two docks at the bottom of the screen is never what you want.
 UBUNTU_DOCK = ubuntu-dock@ubuntu.com
 
-.PHONY: build install uninstall enable disable status prefs disable-ubuntu-dock enable-ubuntu-dock clean lint test zip
+.PHONY: build sync-runtime install uninstall enable disable status prefs disable-ubuntu-dock enable-ubuntu-dock clean lint test zip
 
 # Dependencies are locked; no package lifecycle scripts are needed to build the extension.
 node_modules: package.json package-lock.json
@@ -17,6 +17,12 @@ build: node_modules
 	npm run clean
 	npm run build
 	glib-compile-schemas --strict schemas/
+
+# Keep the checked-in extension runtime aligned with the TypeScript used by
+# make install. The Arch installer bundles a separate copy of these files.
+sync-runtime: build
+	cp dist/extension.js dist/prefs.js ./
+	cp dist/lib/*.js lib/
 
 lint: node_modules
 	npx biome check src/
