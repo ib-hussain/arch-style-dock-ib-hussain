@@ -37,14 +37,15 @@ const {
   finishLaunch,
   leaks,
   resetWorld,
+  setStageMapped,
 } = shell;
 const { Clutter } = gi;
-const { uiGroup } = singletons;
+const { uiGroup, windowGroup } = singletons;
 
 const dist = (file) => pathToFileURL(resolve(project, "dist", file)).href;
 const { default: MacosDockExtension } = await import(dist("extension.js"));
 const { CSS, DockModel, paintGeometry } = await import(dist("lib/model.js"));
-const { ICON_TEXTURE_SIZE } = await import(dist("lib/dockView.js"));
+const { ICON_TEXTURE_SIZE, blurBoxes } = await import(dist("lib/dockView.js"));
 const { FrameTicker } = await import(dist("lib/frameTicker.js"));
 
 const UUID = metadata.uuid;
@@ -161,6 +162,7 @@ function expectDrawn(a, state) {
   };
 
   box(a.container, paint.container, "container");
+  blurBoxes(paint.container).forEach((rect, i) => box(a.blurRegions[i], rect, `blur box ${i}`));
   entries.forEach((entry, i) => {
     const part = paint.items[i];
     const icon = a.entries[i];
@@ -669,6 +671,331 @@ test("a pinned app's dot is placed again after it stops and starts", () => {
   assert.deepEqual(leaks(), []);
 });
 
+// ---------------------------------------------------------------------------------------------
+// The blur behind the glass
+
+/** A window actor, in the window group, at a place on the stage. */
+function addWindow(x, y, w, h) {
+  const window = new gi.Meta.WindowActor();
+  Object.assign(window, { x, y, w, h });
+  windowGroup.add_child(window);
+  return window;
+}
+
+/** By how much each blur box has been repainted whole while `change` ran. */
+function redrawnBy(a, change) {
+  const before = a.blurRegions.map((actor) => actor.redraws);
+  change();
+  return a.blurRegions.map((actor, i) => actor.redraws - before[i]);
+}
+
+test("the blur is a block and two ends that cover the glass without its corners and never overlap", () => {
+  const overlap = (p, q) => p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h;
+  assert.deepEqual(blurBoxes({ x: 802, y: 1000, w: 317, h: 60 }), [
+    { x: 818, y: 1000, w: 285, h: 60 },
+    { x: 802, y: 1016, w: 16, h: 28 },
+    { x: 1103, y: 1016, w: 16, h: 28 },
+  ]);
+
+  const glasses = [
+    { x: 802, y: 1000, w: 317, h: 60 },
+    { x: 100.5, y: 20, w: 58, h: 60 }, // the narrowest dock, not on whole pixels
+    { x: 0, y: 0, w: 20, h: 20 }, // less than two corners wide
+    { x: 3, y: 4, w: 7, h: 9 },
+    { x: 0, y: 0, w: 0, h: 0 },
+  ];
+  for (const glass of glasses) {
+    const r = Math.min(CSS.containerRadius, Math.floor(glass.w / 2), Math.floor(glass.h / 2));
+    const corners = [
+      { x: glass.x, y: glass.y, w: r, h: r },
+      { x: glass.x + glass.w - r, y: glass.y, w: r, h: r },
+      { x: glass.x, y: glass.y + glass.h - r, w: r, h: r },
+      { x: glass.x + glass.w - r, y: glass.y + glass.h - r, w: r, h: r },
+    ];
+    const boxes = blurBoxes(glass);
+    let area = 0;
+    boxes.forEach((box, i) => {
+      const what = `box ${i} of ${JSON.stringify(glass)}`;
+      assert.ok(box.w >= 0 && box.h >= 0, `${what} has a size`);
+      assert.ok(
+        box.x >= glass.x &&
+          box.y >= glass.y &&
+          box.x + box.w <= glass.x + glass.w &&
+          box.y + box.h <= glass.y + glass.h,
+        `${what} stays inside the glass`,
+      );
+      for (const corner of corners) assert.equal(overlap(box, corner), false, `${what} leaves the corners alone`);
+      for (const other of boxes.slice(i + 1)) assert.equal(overlap(box, other), false, `${what} overlaps no other`);
+      area += box.w * box.h;
+    });
+    assert.equal(area, glass.w * glass.h - 4 * r * r, "together they are the glass without its four corners");
+  }
+});
+
+test("while the dock moves, every frame repaints the whole blur, and with the blur off nothing is repainted", () => {
+  const apps = setup();
+  const extension = enable();
+  const a = actors(apps);
+  settle();
+
+  // The blur is made from what is under it in the frame buffer: repainted in part, it would read the last frame's glass.
+  const [cx, cy] = centreOf(a.entries[2]);
+  world.pointer = [cx, cy];
+  let frames = 0;
+  let by = redrawnBy(a, () => {
+    a.entries[2].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
+    frames = settle();
+  });
+  assert.ok(frames > 5, "the hover is animated");
+  assert.deepEqual(by, [frames, frames, frames], "every blur box is repainted whole in every frame, once");
+
+  assert.deepEqual(
+    redrawnBy(a, () => assert.equal(pump(), 0)),
+    [0, 0, 0],
+    "a dock that stands still repaints nothing",
+  );
+
+  settings.set_boolean("blur", false);
+  by = redrawnBy(a, () => {
+    world.pointer = [100, 100];
+    stage.emit("captured-event", motion(100, 100));
+    assert.ok(settle() > 5, "the dock still moves");
+  });
+  assert.deepEqual(by, [0, 0, 0], "with the blur off there is nothing to repaint");
+
+  settings.set_boolean("blur", true);
+  by = redrawnBy(a, () => {
+    world.pointer = [cx, cy];
+    a.entries[2].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
+    frames = settle();
+  });
+  assert.deepEqual(by, [frames, frames, frames], "and it is repainted again once the blur is back");
+
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("a window changing behind the glass repaints the whole blur; one that cannot reach the glass does not", () => {
+  const apps = setup();
+  const behind = addWindow(0, 0, 1920, 1080); // maximised: it is under the dock
+  const away = addWindow(500, 0, 920, 400); // wide enough to be over the dock's columns, but at the top of the screen
+  const extension = enable();
+  const a = actors(apps);
+  settle();
+  const glass = [a.root.x + a.container.x, a.root.y + a.container.y, a.container.w, a.container.h];
+  assert.ok(glass[1] > 400 && glass[0] > 500 && glass[0] + glass[2] < 1420, "the test windows are placed around the glass");
+
+  assert.deepEqual(redrawnBy(a, () => behind.emit("damaged")), [1, 1, 1], "a window under the dock is redrawn");
+  assert.deepEqual(redrawnBy(a, () => away.emit("damaged")), [0, 0, 0], "a window far above it is redrawn");
+
+  // Moving a window damages what it leaves as well as what it covers.
+  away.y = 700;
+  assert.deepEqual(redrawnBy(a, () => away.emit("notify")), [1, 1, 1], "a window moves down over the dock");
+  away.y = 0;
+  assert.deepEqual(redrawnBy(a, () => away.emit("notify")), [1, 1, 1], "and up again: the place it leaves is damaged");
+  assert.deepEqual(redrawnBy(a, () => away.emit("notify")), [0, 0, 0], "then it changes where it cannot reach the glass");
+
+  // Windows come and go.
+  let late = null;
+  assert.deepEqual(
+    redrawnBy(a, () => {
+      late = addWindow(100, 100, 200, 200);
+    }),
+    [1, 1, 1],
+    "a window appears: nothing is known of what it covers",
+  );
+  assert.deepEqual(redrawnBy(a, () => late.emit("damaged")), [0, 0, 0], "a new window is watched too");
+  Object.assign(late, { x: 900, y: 900, w: 300, h: 300 });
+  assert.deepEqual(redrawnBy(a, () => late.emit("damaged")), [1, 1, 1], "it has been moved over the dock");
+  assert.deepEqual(
+    redrawnBy(a, () => windowGroup.remove_child(late)),
+    [1, 1, 1],
+    "a window goes: the place it leaves is damaged",
+  );
+  assert.deepEqual(late.liveHandlers(), [], "a window that left the group is no longer listened to");
+  late.destroy();
+
+  // In the overview the windows are drawn elsewhere than where their actors are.
+  overview.visible = true;
+  overview.emit("showing");
+  settle();
+  assert.deepEqual(redrawnBy(a, () => away.emit("damaged")), [1, 1, 1], "in the overview any change may matter");
+  overview.visible = false;
+  overview.emit("hidden");
+  settle();
+  assert.deepEqual(redrawnBy(a, () => away.emit("damaged")), [0, 0, 0], "and out of it, only what reaches the glass");
+
+  extension.disable();
+  behind.destroy();
+  away.destroy();
+  assert.deepEqual(leaks(), []);
+});
+
+test("a dock that is lifted off the screen is not repainted for what happens behind it", () => {
+  const apps = setup();
+  settings.set_boolean("auto-hide", true);
+  settings.set_boolean("reserve-space", false);
+  const behind = addWindow(0, 0, 1920, 1080);
+  const extension = enable();
+  const a = actors(apps);
+  settle(); // the glass is drawn, below the output
+  assert.equal(a.root.translation_y, 160);
+  assert.equal(a.blurRegions.every((region) => region.visible), true, "the blur is drawn, out of sight");
+  assert.deepEqual(redrawnBy(a, () => behind.emit("damaged")), [0, 0, 0], "it is below the output");
+  // A window that comes or goes damages somewhere that is not known: that has to be a repaint for a dock on the screen only.
+  let late = null;
+  assert.deepEqual(
+    redrawnBy(a, () => {
+      late = addWindow(100, 100, 200, 200);
+    }),
+    [0, 0, 0],
+    "nothing under the dock is known to change, and it is not on the screen",
+  );
+
+  world.pointer = [960, 1079];
+  world.pressures.at(-1).emit("trigger");
+  settle();
+  assert.equal(a.root.translation_y, 0);
+  assert.deepEqual(redrawnBy(a, () => behind.emit("damaged")), [1, 1, 1], "revealed, it is");
+  let later = null;
+  assert.deepEqual(
+    redrawnBy(a, () => {
+      later = addWindow(100, 100, 200, 200);
+    }),
+    [1, 1, 1],
+    "and so is a window that comes",
+  );
+
+  extension.disable();
+  later.destroy();
+  late.destroy();
+  behind.destroy();
+  assert.deepEqual(leaks(), []);
+});
+
+test("the windows are listened to only while the blur is on and the dock is on screen", () => {
+  const apps = setup();
+  const behind = addWindow(0, 0, 1920, 1080);
+  const listening = ["child-added", "child-removed"];
+  assert.deepEqual(windowGroup.liveHandlers(), []);
+  const extension = enable();
+  settle();
+  assert.deepEqual(windowGroup.liveHandlers().sort(), listening);
+  assert.deepEqual(behind.liveHandlers().sort(), ["damaged", "notify"]);
+
+  settings.set_boolean("blur", false);
+  assert.deepEqual(windowGroup.liveHandlers(), [], "no blur, nothing to repaint");
+  assert.deepEqual(behind.liveHandlers(), []);
+  settings.set_boolean("blur", true);
+  assert.deepEqual(windowGroup.liveHandlers().sort(), listening);
+  assert.deepEqual(behind.liveHandlers().sort(), ["damaged", "notify"]);
+
+  display.fullscreen = true;
+  display.emit("in-fullscreen-changed");
+  assert.deepEqual(windowGroup.liveHandlers(), [], "a dock that is not on screen listens to nothing");
+  assert.deepEqual(behind.liveHandlers(), []);
+  display.fullscreen = false;
+  display.emit("in-fullscreen-changed");
+  assert.deepEqual(windowGroup.liveHandlers().sort(), listening);
+
+  // A window that is destroyed in the group goes without a trace.
+  const late = addWindow(10, 10, 100, 100);
+  assert.deepEqual(late.liveHandlers().sort(), ["damaged", "notify"]);
+  late.destroy();
+
+  extension.disable();
+  assert.deepEqual(windowGroup.liveHandlers(), []);
+  assert.deepEqual(behind.liveHandlers(), []);
+  behind.destroy();
+  assert.deepEqual(leaks(), []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// The frame ticker and the stage
+
+test("a frame ticker runs only while its actor is mapped, and picks up again by itself while frames are wanted", () => {
+  const actor = new gi.St.Widget();
+  let delivered = 0;
+  const ticker = new FrameTicker(actor, () => ++delivered > 0);
+  const before = world.timelines.length;
+
+  ticker.start();
+  assert.equal(world.timelines.length, before, "an actor that is not on the stage gets no timeline");
+
+  uiGroup.add_child(actor);
+  assert.equal(ticker.running, true, "it starts by itself when the actor is mapped");
+  assert.equal(pump(), 1);
+  assert.equal(delivered, 1);
+
+  actor.hide();
+  assert.equal(ticker.running, false, "hiding the actor pauses it");
+  assert.equal(pump(), 0);
+  actor.show();
+  assert.equal(ticker.running, true, "showing the actor starts it again");
+
+  setStageMapped(false);
+  assert.equal(ticker.running, false, "so does a stage that is not shown");
+  setStageMapped(true);
+  assert.equal(ticker.running, true);
+
+  uiGroup.remove_child(actor);
+  assert.deepEqual(world.warnings, [], "no timeline was playing as the actor left the stage");
+  assert.equal(ticker.running, false);
+  uiGroup.add_child(actor);
+  assert.equal(ticker.running, true, "it plays again when the actor is back");
+
+  ticker.stop();
+  assert.equal(ticker.running, false);
+  actor.hide();
+  actor.show();
+  assert.equal(ticker.running, false, "nothing starts it once frames are no longer wanted");
+  assert.deepEqual(actor.liveHandlers(), []);
+
+  uiGroup.remove_child(actor);
+  actor.destroy();
+  assert.deepEqual(leaks(), []);
+});
+
+test("the shell's crossing events while the dock is taken off the stage leave no timeline playing", () => {
+  const apps = setup();
+  const extension = enable();
+  const a = actors(apps);
+  settle();
+  const [cx, cy] = centreOf(a.entries[2]);
+  world.pointer = [cx, cy];
+
+  // Clutter unmaps the children of an actor before the actor itself, and the pointer leaves them as that happens: the event
+  // reaches the dock while its root still says it is mapped, and asks for frames. The root is unmapped an instant later and
+  // detached after that; Mutter logs a warning for a timeline that is playing when its actor is detached.
+  let crossings = 0;
+  a.container.connect("notify::mapped", () => {
+    if (a.container.mapped) return;
+    crossings++;
+    a.container.emit("leave-event", new Event(Clutter.EventType.LEAVE, cx, cy));
+    assert.equal(a.root.mapped, true, "the root is still mapped as its child's crossing event arrives");
+  });
+
+  overview.visible = true;
+  overview.emit("showing");
+  assert.equal(crossings, 1, "the dock left the desktop");
+  assert.deepEqual(world.warnings, [], "no timeline was playing as the dock left the desktop for the overview");
+  settle();
+  assert.equal(a.root.parent, layoutManager.overviewGroup);
+
+  overview.visible = false;
+  overview.emit("hidden");
+  assert.equal(crossings, 2, "the dock left the overview");
+  assert.deepEqual(world.warnings, [], "nor as it came back");
+  settle();
+  assert.deepEqual(world.warnings, []);
+
+  extension.disable();
+  assert.equal(crossings, 3, "the dock was taken off the stage for good");
+  assert.deepEqual(world.warnings, [], "nor as the extension took it away");
+  assert.equal(running(), false);
+  assert.deepEqual(leaks(), []);
+});
+
 test("a frame ticker waits for an actor to join the stage", () => {
   const actor = new gi.St.Widget();
   const ticker = new FrameTicker(actor, () => false);
@@ -707,10 +1034,10 @@ test("every setting acts as soon as it changes", () => {
   assert.equal(a.container.get_effect(BLUR), null, "the rounded glass has no square blur effect");
   assert.equal(a.blurRegions.length, 3);
   assert.deepEqual(a.blurRegions.map(actor => [actor.x, actor.y, actor.w, actor.h]), [
-    [a.container.x + 16, a.container.y, a.container.w - 32, 16],
-    [a.container.x, a.container.y + 16, a.container.w, a.container.h - 32],
-    [a.container.x + 16, a.container.y + a.container.h - 16, a.container.w - 32, 16],
-  ], "blur stays within the rounded edge without a rectangular corner");
+    [a.container.x + 16, a.container.y, a.container.w - 32, a.container.h],
+    [a.container.x, a.container.y + 16, 16, a.container.h - 32],
+    [a.container.x + a.container.w - 16, a.container.y + 16, 16, a.container.h - 32],
+  ], "the blur is a block with an end on each side: within the rounded edge, without a rectangular corner");
   settings.set_boolean("blur", false);
   for (const actor of a.blurRegions) assert.equal(actor.get_effect(BLUR), null);
   settings.set_boolean("blur", true);

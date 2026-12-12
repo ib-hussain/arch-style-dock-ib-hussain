@@ -35,6 +35,10 @@ export const world = {
   popupManagers: [],
   trashCount: 0,
   ubuntuSchemaAvailable: true,
+  /** Whether the stage is shown: while it is not, nothing on it is mapped. */
+  stageMapped: true,
+  /** What Mutter would have logged with g_warning (a timeline playing while its actor has no stage). */
+  warnings: [],
   /** Everything passed to console.error while a test runs. */
   errors: [],
   /** Called with the frame's time just before a timeline's frame is delivered. */
@@ -146,9 +150,76 @@ export class Actor extends Emitter {
     this.pivot = [0, 0];
     this.reactive = false;
     this._visible = true;
+    /** As in Clutter: visible, and the parent is mapped (the roots of the stage are mapped while the stage is shown). */
+    this._mapped = false;
+    /** How many times a repaint of the whole actor was asked for while it could be painted. */
+    this.redraws = 0;
     this.effects = new Map();
     for (const [key, value] of Object.entries(props)) this.setProp(key, value);
     world.actors.push(this);
+  }
+
+  get mapped() {
+    this._alive();
+    return this._mapped;
+  }
+
+  _shouldMap() {
+    if (this._destroyed || !this._visible) return false;
+    if (this === uiGroup || this === layoutManager.overviewGroup) return world.stageMapped;
+    return !!this.parent && this.parent._mapped;
+  }
+
+  /** Map or unmap to what the visibility, the parent and the stage say. Children are mapped first, then the notification. */
+  _updateMapped() {
+    const want = this._shouldMap();
+    if (want === this._mapped) return;
+    if (!want) return this._unmap();
+    this._mapped = true;
+    for (const child of [...this.children]) child._updateMapped();
+    this.emit("notify::mapped");
+  }
+
+  /** Children first, then this actor, then the notification: Clutter does all of it before an actor is detached. */
+  _unmap() {
+    for (const child of [...this.children]) child._unmap();
+    if (!this._mapped) return;
+    this._mapped = false;
+    this.emit("notify::mapped");
+  }
+
+  /** Mutter: a timeline that is playing while its actor has no stage is logged, because the frame clock cannot drive it. */
+  _noteDetached() {
+    for (const timeline of world.timelines) {
+      if (!timeline.running || timeline.actor._destroyed || timeline.actor.get_stage() !== null) continue;
+      for (let ancestor = timeline.actor; ancestor; ancestor = ancestor.parent) {
+        if (ancestor !== this) continue;
+        world.warnings.push(
+          `Timelines with detached actors are not supported. ${timeline.actor._label()} in animation of duration ${timeline.duration}ms but not on stage.`,
+        );
+        break;
+      }
+    }
+  }
+
+  queue_redraw() {
+    this._alive();
+    if (this._mapped) this.redraws++;
+  }
+
+  get_children() {
+    this._alive();
+    return [...this.children];
+  }
+
+  get_transformed_position() {
+    this._alive();
+    return [this.x, this.y];
+  }
+
+  get_transformed_size() {
+    this._alive();
+    return [this.w ?? 0, this.h ?? 0];
   }
 
   setProp(key, value) {
@@ -190,11 +261,13 @@ export class Actor extends Emitter {
   show() {
     this._alive();
     this._visible = true;
+    this._updateMapped();
   }
 
   hide() {
     this._alive();
     this._visible = false;
+    this._updateMapped();
   }
 
   add_child(child) {
@@ -203,13 +276,19 @@ export class Actor extends Emitter {
     if (child.parent) throw new Error(`${child._label()} already has a parent`);
     child.parent = this;
     this.children.push(child);
+    child._updateMapped();
+    this.emit("child-added", child);
   }
 
   remove_child(child) {
     this._alive();
     if (child.parent !== this) throw new Error(`${child._label()} is not a child of ${this._label()}`);
+    // Clutter unmaps the child, and says so, before it lets go of it.
+    child._unmap();
     this.children = this.children.filter((c) => c !== child);
     child.parent = null;
+    child._noteDetached();
+    this.emit("child-removed", child);
   }
 
   set_child_above_sibling(child, sibling) {
@@ -294,10 +373,13 @@ export class Actor extends Emitter {
 
   destroy() {
     this._alive();
+    this._unmap();
     for (const child of [...this.children]) child.destroy();
     if (this.parent) {
-      this.parent.children = this.parent.children.filter((c) => c !== this);
+      const parent = this.parent;
+      parent.children = parent.children.filter((c) => c !== this);
       this.parent = null;
+      parent.emit("child-removed", this);
     }
     this.emit("destroy");
     this._destroyed = true;
@@ -307,10 +389,15 @@ export class Actor extends Emitter {
   reset() {
     super.reset();
     this.children = [];
+    this._mapped = false;
+    this.redraws = 0;
   }
 }
 
 class Widget extends Actor {}
+
+/** What the compositor makes of a window. Its position and size are those of the actor, and it can be damaged. */
+class WindowActor extends Actor {}
 
 class Bin extends Widget {
   setProp(key, value) {
@@ -381,6 +468,11 @@ class Timeline extends Emitter {
   start() {
     this.actor._alive();
     if (this.running) return;
+    if (this.actor.get_stage() === null) {
+      world.warnings.push(
+        `Timelines with detached actors are not supported. ${this.actor._label()} in animation of duration ${this.duration}ms but not on stage.`,
+      );
+    }
     this.running = true;
     this.startedAt = world.clock;
     this.starts++;
@@ -520,6 +612,7 @@ const Meta = {
   BackendCapabilities: { BARRIERS: 1 },
   BarrierDirection: { NEGATIVE_Y: 1 },
   Barrier,
+  WindowActor,
 };
 class PressureBarrier extends Emitter {
   constructor(threshold, timeout, modes) {
@@ -765,6 +858,8 @@ class Overview extends Emitter {
 }
 
 const uiGroup = new Actor();
+/** global.window_group: where the compositor puts the actor of every window. */
+const windowGroup = new Actor();
 
 class LayoutManager extends Emitter {
   constructor() {
@@ -949,6 +1044,7 @@ export const singletons = {
   favourites,
   appSystem,
   uiGroup,
+  windowGroup,
 };
 
 const St = {
@@ -989,6 +1085,7 @@ globalThis.global = {
   backend: { capabilities: Meta.BackendCapabilities.BARRIERS },
   display,
   stage,
+  window_group: windowGroup,
   get_pointer: () => [world.pointer[0], world.pointer[1], 0],
   get_current_time: () => 12345,
   create_app_launch_context: (timestamp, workspace) => ({ timestamp, workspace }),
@@ -1013,10 +1110,22 @@ export function resetWorld() {
   world.popupManagers = [];
   world.trashCount = 0;
   world.ubuntuSchemaAvailable = true;
+  world.stageMapped = true;
+  world.warnings = [];
   world.errors = [];
   world.beforeFrame = null;
   for (const emitter of Object.values(singletons)) emitter.reset();
+  layoutManager.overviewGroup._mapped = false;
+  uiGroup._updateMapped();
+  layoutManager.overviewGroup._updateMapped();
   world.actors = [];
+}
+
+/** Show or hide the stage itself, as the compositor does: everything on it is mapped or unmapped with it. */
+export function setStageMapped(mapped) {
+  world.stageMapped = mapped;
+  uiGroup._updateMapped();
+  layoutManager.overviewGroup._updateMapped();
 }
 
 /** Advance the clock by `dt` ms and deliver one frame to every running timeline. Returns how many frames were delivered. */
@@ -1110,6 +1219,7 @@ export function leaks() {
     if (manager.menus.size > 0) found.push("a popup menu was left in the menu manager");
   }
   if (world.errors.length > 0) found.push(`console.error was called: ${world.errors.join(" | ")}`);
+  for (const warning of world.warnings) found.push(`Mutter logged a warning: ${warning}`);
   return found;
 }
 

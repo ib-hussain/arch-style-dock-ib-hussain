@@ -29,9 +29,9 @@ git diff --check
 
 1. Disable the system Ubuntu Dock and any other custom dock; install and enable this extension using `INSTALLATION.md`.
 2. Confirm `gnome-extensions info arch-style-dock@ib-hussain` reports **ACTIVE** and a path under your home directory.
-3. Reveal and hide at the bottom edge repeatedly. Hover each icon and the gap below it, and check for twitching, unwanted grey tiles or rectangular blur corners.
+3. Reveal and hide at the bottom edge repeatedly. Hover each icon and the gap below it, slowly and quickly, over a white and a dark window with **Background blur** on and off, and check for twitching, grey tiles behind icons, a band across the glass, repeated blurred dots or rectangular blur corners.
 4. Open the app grid, launch an unpinned app, check the first icon's running dot, use the Bin and its menu, enter and leave overview, and toggle fullscreen.
 5. Change display scale or monitor placement if available. Disable and re-enable once; confirm Ubuntu's built-in dash returns when this extension is disabled.
-6. Inspect `journalctl -b -o cat /usr/bin/gnome-shell | tail -n 100` for extension errors. Record GNOME Shell version, display server, scale and theme with any screenshot.
+6. Inspect `journalctl -b -o cat /usr/bin/gnome-shell | tail -n 100` for extension errors, and `journalctl --user -b --no-pager | grep -E 'detached actors|parse family'` after toggling the extension and the overview with the pointer over the dock. Record GNOME Shell version, display server, scale and theme with any screenshot.
 
 Automated checks cannot establish compositor rendering or live input pressure. A failure here is a real desktop issue even when every offline test passes.

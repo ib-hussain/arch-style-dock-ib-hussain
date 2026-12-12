@@ -8,9 +8,10 @@ This is a GNOME Shell extension with a reference HTML dock. The TypeScript in `s
 2. `src/lib/dock.ts` owns the view, model, input, edge reveal, settings, signals, menus, app list and Bin monitor. It adds the actor to Shell chrome, temporarily hides the built-in dash and restores it during teardown.
 3. `src/lib/appSource.ts` collects GNOME favourites and running apps. `src/lib/trash.ts` monitors the Bin. Their changes cause one queued rebuild of item specifications.
 4. `src/lib/model.ts` accepts items, viewport, pointer and monotonic time. It computes hit targets, CSS-like transition states and dock geometry without GNOME imports.
-5. `src/lib/frameTicker.ts` requests compositor frames only while state changes. Each frame in `dock.ts` advances the model and hands geometry to `src/lib/dockView.ts`.
-6. `dockView.ts` positions the actors and paints blur, tooltips, dots and divider. `stylesheet.css` supplies colours, borders and fonts; geometry belongs to the model.
-7. `src/lib/contextMenu.ts` handles right-click actions. `src/lib/signalManager.ts` centralises signal disconnection on disable. `src/prefs.ts` binds Adwaita controls to the same schema.
+5. `src/lib/frameTicker.ts` requests compositor frames only while state changes, and only while the dock is mapped: it follows `notify::mapped`, so no timeline is playing when the shell detaches the dock. Each frame in `dock.ts` advances the model and hands geometry to `src/lib/dockView.ts`.
+6. `dockView.ts` positions the actors, the three blur boxes (`blurBoxes`), tooltips, dots and divider. The blur is made from the pixels already in the frame buffer, so every box is repainted whole in each frame the dock draws. `stylesheet.css` supplies colours, borders and fonts; geometry belongs to the model.
+7. `src/lib/backdropDamage.ts` listens to the windows in `global.window_group` while the blur is on and the dock is shown, and tells the view which part of the stage changed so that the blur is repainted from fresh pixels.
+8. `src/lib/contextMenu.ts` handles right-click actions. `src/lib/signalManager.ts` centralises signal disconnection on disable. `src/prefs.ts` binds Adwaita controls to the same schema.
 
 Auto-hide uses a bottom-edge actor and, when GNOME provides it, Ubuntu Dock's pressure setting and barrier. The 20 px gap above the edge is part of the hover area. Overview transitions move the same root actor between Shell groups. Check `src/lib/dock.ts` for the actual reveal, conceal, overview and fullscreen branches.
 
@@ -22,7 +23,8 @@ Auto-hide uses a bottom-edge actor and, when GNOME provides it, Ubuntu Dock's pr
 | `src/lib/model.ts` | Layout, easing, magnification, hit testing, device-pixel snapping and paint geometry. No Shell imports. |
 | `src/lib/dock.ts`, `src/lib/dockView.ts` | Shell orchestration and actor rendering, respectively. |
 | `src/lib/appSource.ts`, `src/lib/trash.ts`, `src/lib/contextMenu.ts` | App list, Bin state, and item menus. |
-| `src/lib/frameTicker.ts`, `src/lib/signalManager.ts` | Demand-driven frames and connection cleanup. |
+| `src/lib/frameTicker.ts`, `src/lib/signalManager.ts` | Demand-driven frames, which follow the dock on and off the stage, and connection cleanup. |
+| `src/lib/backdropDamage.ts` | Reports changes of the windows behind the glass, for the blur's repaint. |
 | `ambient.d.ts`, `tsconfig.json` | GNOME type imports and TypeScript build settings. |
 | `metadata.json`, `schemas/*.gschema.xml` | Extension identity, supported Shell major versions and user settings/defaults. |
 | `stylesheet.css`, `media/logo.png` | Installed glass paint and bundled Show Apps image. |

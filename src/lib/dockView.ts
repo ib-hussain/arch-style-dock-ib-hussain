@@ -6,7 +6,8 @@
  * Actor tree, bottom to top, which is the page's paint order:
  *
  *   root                 non-reactive strip along the bottom edge of the monitor
- *     container          .dock-container   (reactive; carries the backdrop blur)
+ *     blur boxes (3)     the `backdrop-filter: blur(13px)` of .dock-container, see `blurBoxes`
+ *     container          .dock-container   (reactive; the glass)
  *     divider            .li-bin's border-left
  *     icon, dot          each li's img and its `::after` dot, item after item
  *     tooltip, arrow     .name and .name::after (one shared pair, moved to the hovered item)
@@ -38,6 +39,27 @@ const BLUR_EFFECT = "macos-dock-blur";
 export const ICON_TEXTURE_SIZE = Math.ceil(
   CSS.itemSize * Math.max(...FOCUS_TABLE.map(([, scale]) => scale)),
 );
+
+/**
+ * Where the blur behind the glass is painted: one box as tall as the glass and as wide as it is between its rounded
+ * corners, and one box down each end between the corners. Together they are the glass without its four corner squares,
+ * which a blurred rectangle would show outside the rounded corners. No two boxes overlap.
+ *
+ * A box is blurred from the pixels under itself alone, so the glass is cut in as few pieces as that allows: at every
+ * joint the blur of one box meets the blur of the next.
+ */
+export function blurBoxes(glass: Rect): [Rect, Rect, Rect] {
+  const radius = Math.min(CSS.containerRadius, Math.floor(glass.w / 2), Math.floor(glass.h / 2));
+  const end = { y: glass.y + radius, w: radius, h: glass.h - 2 * radius };
+  return [
+    { x: glass.x + radius, y: glass.y, w: glass.w - 2 * radius, h: glass.h },
+    { x: glass.x, ...end },
+    { x: glass.x + glass.w - radius, ...end },
+  ];
+}
+
+const overlaps = (a: Rect, b: Rect): boolean =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 export interface ViewItem {
   id: string;
@@ -130,9 +152,11 @@ export class DockView {
   private readonly signals = new SignalManager();
   readonly root: St.Widget;
   private readonly container: St.Widget;
-  /** Blur is painted only inside the rounded container. The three regions do not overlap. */
+  /** One actor for each of `blurBoxes`: the block, then the left and the right end. */
   private readonly blurRegions: St.Widget[];
   private readonly blurPlacements = [new RectPlacement(), new RectPlacement(), new RectPlacement()];
+  /** The glass as it was last drawn, in stage coordinates with the dock revealed: what the blur is made from. */
+  private glass: Rect | null = null;
   private readonly tooltip: St.Bin;
   private readonly tooltipLabel: St.Label;
   private readonly arrow: St.DrawingArea;
@@ -228,7 +252,7 @@ export class DockView {
     }
   }
 
-  /** Keep the same 13px backdrop blur but do not paint its square corners beyond the glass. */
+  /** `backdrop-filter: blur(13px)`, painted in the glass's `blurBoxes`: not in the square corners beyond the glass. */
   setBlur(enabled: boolean): void {
     if (enabled === this.blurEnabled) return;
     this.blurEnabled = enabled;
@@ -299,16 +323,11 @@ export class DockView {
 
     if (!this.container.visible) this.container.show();
     this.containerPlacement.apply(this.container, paint.container, ox, oy);
-    const c = paint.container;
-    const radius = Math.min(16, Math.floor(c.w / 2), Math.floor(c.h / 2));
-    const regions: Rect[] = [
-      { x: c.x + radius, y: c.y, w: c.w - 2 * radius, h: radius },
-      { x: c.x, y: c.y + radius, w: c.w, h: c.h - 2 * radius },
-      { x: c.x + radius, y: c.y + c.h - radius, w: c.w - 2 * radius, h: radius },
-    ];
+    this.glass = paint.container;
+    const boxes = blurBoxes(paint.container);
     for (let i = 0; i < this.blurRegions.length; i++) {
       const actor = this.blurRegions[i];
-      this.blurPlacements[i].apply(actor, regions[i], ox, oy);
+      this.blurPlacements[i].apply(actor, boxes[i], ox, oy);
       if (this.blurEnabled && !actor.visible) actor.show();
       if (!this.blurEnabled && actor.visible) actor.hide();
     }
@@ -347,6 +366,33 @@ export class DockView {
       if (this.tooltip.visible) this.tooltip.hide();
       if (this.arrow.visible) this.arrow.hide();
     }
+
+    // The icons, the dots and the tooltip have just moved over the blur boxes.
+    this.redrawBackdrop();
+  }
+
+  /**
+   * Something painted behind the glass has changed: a window under it was redrawn or moved. `area` is the part of the
+   * stage it covers, or null if that is not known.
+   *
+   * The blur of a box is made from the pixels that are in the frame buffer under the box at the moment the box is painted,
+   * and Clutter only repaints what was damaged. Pixels of the box outside the damage are still the last frame's, with the
+   * blurred glass, the icons and the dots of that frame in them, and the blur mixes those into the new one: grey squares,
+   * a band across the glass and blurred ghosts of the dots. So the whole of every box is repainted whenever anything
+   * under or over it changes, which also makes everything under the box a fresh copy of what is behind the dock.
+   */
+  damageBackdrop(area: Rect | null): void {
+    const glass = this.glass;
+    if (!glass || !this.blurEnabled || !this.root.visible) return;
+    const lift = this.root.translation_y;
+    if (lift >= STRIP_HEIGHT) return;
+    if (area && !overlaps(area, { ...glass, y: glass.y + lift })) return;
+    this.redrawBackdrop();
+  }
+
+  /** From here on the actors tell the dock nothing. The shell sends crossing events to them while it takes the dock apart. */
+  disconnectInput(): void {
+    this.signals.disconnectAll();
   }
 
   destroy(): void {
@@ -360,6 +406,14 @@ export class DockView {
   private blurRadius(): number {
     // Shell.BlurEffect's radius is twice the Gaussian's sigma, and counts device pixels.
     return Math.round(2 * BLUR_SIGMA * this.scale);
+  }
+
+  /** Repaint every blur box whole, in this frame: see `damageBackdrop` for why. */
+  private redrawBackdrop(): void {
+    if (!this.blurEnabled) return;
+    for (const actor of this.blurRegions) {
+      if (actor.visible) actor.queue_redraw();
+    }
   }
 
   private createItem(entry: ViewItem): ItemView {

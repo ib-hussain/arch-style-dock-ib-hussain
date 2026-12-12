@@ -17,8 +17,8 @@
   border-radius: 16px;
 }
 
-/* Backdrop sampling uses three nonoverlapping rectangles within the 16px corner radius.
- * A nearly transparent fill makes the sampling surface paint on every Shell theme. */
+/* Backdrop sampling uses three nonoverlapping boxes that leave the four 16px corner squares alone
+ * (blurBoxes in src/lib/dockView.ts). A nearly transparent fill makes each box paint on every Shell theme. */
 .macos-dock-blur-region {
   background-color: rgba(0, 0, 0, 0.01);
 }
@@ -42,10 +42,10 @@
   background-color: rgba(255, 255, 255, 0.4);
 }
 
-/* A thin dark outline keeps running indicators legible over light windows. */
+/* Running indicator: the production mockup's `.li-1::after`, a 5px circle (size and place come from model.ts)
+ * of white at half opacity. */
 .macos-dock-dot {
-  background-color: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(0, 0, 0, 0.55);
+  background-color: rgba(255, 255, 255, 0.5);
   border-radius: 5px;
 }
 

@@ -6,6 +6,15 @@
  * clock of the stage view the actor is on, so frames arrive exactly when the compositor wants them and never when
  * nothing is moving: the ticker is started by an input event or a change of state and stops itself on the first frame
  * whose callback returns false. There is no polling timeout anywhere.
+ *
+ * Frames are wanted from `start()` until `stop()` (or until the callback has nothing more to do), and they run while
+ * the actor is mapped. The shell takes the dock off the stage and puts it back when it moves it into and out of the
+ * overview, and when the extension is disabled, and Mutter logs "Timelines with detached actors are not supported" for
+ * a timeline that is playing at the moment its actor is detached. Clutter unmaps an actor, and says so with
+ * `notify::mapped`, before it detaches it, so the ticker follows that notification: its timeline is paused as the
+ * actor is unmapped and started again when the actor is mapped, for as long as frames are still wanted. This holds
+ * whatever pointer-crossing events the shell sends to the actor's children on the way, which can ask for frames
+ * (`start()`) while the actor itself is still mapped.
  */
 
 import Clutter from "gi://Clutter";
@@ -17,7 +26,9 @@ const FRAME_WINDOW_MS = 1000;
 
 export class FrameTicker {
   private timeline: Clutter.Timeline | null = null;
-  private handlerId = 0;
+  private frameHandlerId = 0;
+  /** Connected for as long as frames are wanted (see the top of the file). */
+  private mappedHandlerId = 0;
   private readonly signals = new SignalManager();
   /** Monotonic time (ms) at which the running timeline was started. */
   private origin = 0;
@@ -33,17 +44,36 @@ export class FrameTicker {
     private readonly onFrame: (now: number) => boolean,
   ) {}
 
+  /** Whether a timeline is playing now (frames are wanted but wait while the actor is not mapped). */
   get running(): boolean {
     return this.timeline !== null;
   }
 
+  /** Ask for frames. Harmless when they are already coming or when the actor is not mapped yet. */
   start(): void {
-    // An overview reparent or Shell startup can wake us while the actor has
-    // no stage. Clutter refuses to drive a timeline for a detached actor.
-    if (this.timeline || !this.actor.get_stage()) return;
+    if (this.mappedHandlerId === 0) {
+      this.mappedHandlerId = this.signals.connect(this.actor, "notify::mapped", () => {
+        if (this.actor.mapped) this.play();
+        else this.pause();
+      });
+    }
+    this.play();
+  }
+
+  /** Frames are no longer wanted. */
+  stop(): void {
+    if (this.mappedHandlerId !== 0) {
+      this.signals.disconnect(this.actor, this.mappedHandlerId);
+      this.mappedHandlerId = 0;
+    }
+    this.pause();
+  }
+
+  private play(): void {
+    if (this.timeline || !this.actor.mapped) return;
     const timeline = Clutter.Timeline.new_for_actor(this.actor, FRAME_WINDOW_MS);
     this.origin = GLib.get_monotonic_time() / 1000;
-    this.handlerId = this.signals.connect(
+    this.frameHandlerId = this.signals.connect(
       timeline,
       "new-frame",
       (_timeline: Clutter.Timeline, msecs: number) => {
@@ -51,9 +81,9 @@ export class FrameTicker {
         this.latest = now;
         if (!this.onFrame(now)) this.stop();
         else if (msecs >= FRAME_WINDOW_MS - 32) {
-          // A Timeline is not meant to be a 24-day clock. Re-arm it while the actor is on stage.
-          this.stop();
-          if (this.actor.get_stage()) this.start();
+          // A Timeline is not meant to be a 24-day clock: carry on in a new one.
+          this.pause();
+          this.play();
         }
       },
     );
@@ -61,12 +91,12 @@ export class FrameTicker {
     timeline.start();
   }
 
-  stop(): void {
+  private pause(): void {
     const timeline = this.timeline;
     if (!timeline) return;
     this.timeline = null;
-    this.signals.disconnect(timeline, this.handlerId);
-    this.handlerId = 0;
+    this.signals.disconnect(timeline, this.frameHandlerId);
+    this.frameHandlerId = 0;
     timeline.stop();
   }
 }

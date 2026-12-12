@@ -43,14 +43,15 @@ import that has no stand-in is an error. It checks that
 - the same root is transferred to the overview while the built-in dash is hidden, then returned to desktop chrome;
 - edge reveal starts with the dock below the output, cancels an obsolete concealment timer and removes it on disable;
 - Ubuntu Dock's pressure threshold and timing drive the bottom work-area barrier; the 20px gap does not repeatedly hide and reveal the dock; the barrier is released and re-armed with the slide; the fallback sensor dwells when pressure is disabled;
-- the blur effect occupies three bounded regions inside the glass radius, with no square background blur at the corners;
+- the blur is painted in three boxes that never overlap and leave the glass's four corner squares alone, and every box is repainted whole in each frame the dock draws and when a window under the glass is redrawn, moved, added or removed, but not for a window that cannot reach the glass, while the dock is below the output, or with the blur off;
+- the frame ticker runs only while the dock is mapped and picks up again by itself, and the pointer-crossing events that the shell sends to the dock's children as it takes the dock off the stage leave no timeline playing (the stand-ins log Mutter's "Timelines with detached actors are not supported" warning, and any such warning fails a test);
 - nothing polls: with nothing to animate, no frame is asked for and nothing is scheduled;
 - under hover, the actors show what a second, independent model computes from the same pointer and the same times, frame
   by frame, and the frames stop when the dock has settled; hiding the dock stops them at once;
 - clicks, middle clicks, menus, the Bin, settings, monitor and scale changes, the preferences window, and that the schema,
   the preferences, the stylesheet and the code agree on their keys and classes.
 
-`mutate.mjs` checks that these tests can fail. It breaks a copy of the build in 20 known ways, one at a time (a signal that
+`mutate.mjs` checks that these tests can fail. It breaks a copy of the build in 32 known ways, one at a time (a signal that
 is not disconnected, a timer that is not removed, a menu that is not destroyed, a box one pixel off, …) and expects the
 lifecycle tests to notice every one.
 
@@ -59,7 +60,8 @@ node tests/mutate.mjs
 ```
 
 What this does not show: whether the new overview parenting and edge sensor work in an actual GNOME Shell 45–50 session,
-or whether the blur is clipped at the rounded corners. The picture must be judged on a running desktop.
+whether the blur is clipped at the rounded corners, or whether the repaint of the blur removes the grey squares, the band
+and the ghost dots on a real compositor. The picture must be judged on a running desktop.
 
 ## Recording the page again
 

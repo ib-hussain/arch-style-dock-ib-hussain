@@ -26,6 +26,7 @@ import St from "gi://St";
 import * as Layout from "resource:///org/gnome/shell/ui/layout.js";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
 import { AppSource, BIN_ID, type DockEntry, SHOW_APPS_ID } from "./appSource.js";
+import { BackdropDamage } from "./backdropDamage.js";
 import { DockMenu } from "./contextMenu.js";
 import { binGicon, createIcon, DockView, type ViewItem } from "./dockView.js";
 import { FrameTicker } from "./frameTicker.js";
@@ -46,6 +47,7 @@ export class Dock {
   private readonly signals = new SignalManager();
   private readonly view: DockView;
   private readonly ticker: FrameTicker;
+  private readonly backdrop: BackdropDamage;
   private readonly menu: DockMenu;
   private readonly source: AppSource;
   private readonly trash: TrashMonitor;
@@ -129,6 +131,10 @@ export class Dock {
     Main.overview.dash.hide();
 
     this.ticker = new FrameTicker(this.view.root, (now) => this.frame(now));
+    // In the overview the windows are drawn elsewhere than where their actors are: then any change can matter.
+    this.backdrop = new BackdropDamage((area) =>
+      this.view.damageBackdrop(this.inOverview ? null : area),
+    );
     this.menu = new DockMenu(
       this.view.root,
       () => this.openBin(),
@@ -147,7 +153,11 @@ export class Dock {
   }
 
   destroy(): void {
+    // Taking the strut, the edge sensor and the dock itself off the stage makes the shell send crossing events to the dock's
+    // actors, and from them to wake(). Nothing may ask for a frame from here on.
+    this.view.disconnectInput();
     this.ticker.stop();
+    this.backdrop.stop();
     this.cancelConceal();
     this.cancelArm();
     this.cancelEdgeDwell();
@@ -199,9 +209,10 @@ export class Dock {
       this.updateStrut();
       this.updateVisibility();
     });
-    signals.connect(settings, "changed::blur", () =>
-      this.view.setBlur(settings.get_boolean("blur")),
-    );
+    signals.connect(settings, "changed::blur", () => {
+      this.view.setBlur(settings.get_boolean("blur"));
+      this.syncBackdrop();
+    });
     if (this.ubuntuSettings) {
       for (const key of ["pressure-threshold", "require-pressure-to-show", "show-delay"]) {
         signals.connect(this.ubuntuSettings, `changed::${key}`, () => {
@@ -364,6 +375,7 @@ export class Dock {
         this.view.root.hide();
       }
     }
+    this.syncBackdrop();
     if (!show) {
       this.cancelConceal();
       this.cancelArm();
@@ -378,6 +390,13 @@ export class Dock {
       this.view.setRevealed(false, false);
       this.syncRevealSource();
     } else this.wake();
+  }
+
+  /** The windows behind the glass are watched only while the glass is blurred and on screen. */
+  private syncBackdrop(): void {
+    const wanted = this.shown && this.settings.get_boolean("blur");
+    if (wanted && !this.backdrop.watching) this.backdrop.start();
+    else if (!wanted && this.backdrop.watching) this.backdrop.stop();
   }
 
   /** Keep one actor, with the same children, in both the desktop and the applications overview. */

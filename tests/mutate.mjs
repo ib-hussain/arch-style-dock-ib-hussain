@@ -17,7 +17,16 @@ const project = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // [what is broken, file in dist/, text to replace, replacement, which match to replace (0 = the first)]
 const BREAKS = [
   ["signals are never disconnected", "lib/dock.js", "this.signals.disconnectAll();", "", 0],
-  ["the ticker is not stopped on destroy", "lib/dock.js", "this.ticker.stop();", "", 0],
+  // `Dock` still calls `ticker.stop()` when it is destroyed, hidden or moved, but the ticker also pauses by itself as its
+  // actor is unmapped, so leaving out one of those calls is no longer a difference anyone can see. What has to hold is that
+  // `stop()` itself does stop: the timeline, and the ticker's following of its actor on and off the stage.
+  [
+    "stopping the ticker leaves its timeline playing",
+    "lib/frameTicker.js",
+    "this.mappedHandlerId = 0;\n        }\n        this.pause();",
+    "this.mappedHandlerId = 0;\n        }",
+    0,
+  ],
   ["the queued rebuild is not removed", "lib/dock.js", "GLib.source_remove(this.rebuildId);", "", 0],
   [
     "a finished idle source keeps its id",
@@ -34,7 +43,13 @@ const BREAKS = [
     "else if (false) {",
     0,
   ],
-  ["hiding leaves the ticker running", "lib/dock.js", "this.ticker.stop();", "", 1],
+  [
+    "a ticker that was stopped starts again by itself",
+    "lib/frameTicker.js",
+    "this.signals.disconnect(this.actor, this.mappedHandlerId);",
+    "void 0;",
+    0,
+  ],
   [
     "the view is drawn one pixel low",
     "lib/dockView.js",
@@ -76,6 +91,92 @@ const BREAKS = [
     "lib/appSource.js",
     'this.signals.connect(system, "app-state-changed", () => this.onChange());',
     "",
+    0,
+  ],
+  // The blur behind the glass: boxes that overlap or cover the corners, and a blur that is not repainted whole.
+  [
+    "the blur boxes overlap and cover the glass's corners",
+    "lib/dockView.js",
+    "{ x: glass.x + radius, y: glass.y, w: glass.w - 2 * radius, h: glass.h },",
+    "{ x: glass.x, y: glass.y, w: glass.w, h: glass.h },",
+    0,
+  ],
+  [
+    "the blur is not repainted whole when the dock moves",
+    "lib/dockView.js",
+    "this.redrawBackdrop();",
+    "",
+    0,
+  ],
+  [
+    "the windows behind the glass are not watched",
+    "lib/dock.js",
+    "this.backdrop.start();",
+    "void 0;",
+    0,
+  ],
+  [
+    "a window anywhere on the screen repaints the blur",
+    "lib/dockView.js",
+    "if (area && !overlaps(area, { ...glass, y: glass.y + lift }))\n            return;",
+    "",
+    0,
+  ],
+  [
+    "a dock below the output is repainted for its windows",
+    "lib/dockView.js",
+    "if (lift >= STRIP_HEIGHT)\n            return;",
+    "",
+    0,
+  ],
+  [
+    "a window that goes is still listened to",
+    "lib/backdropDamage.js",
+    "this.signals.disconnectSource(child);",
+    "",
+    0,
+  ],
+  [
+    "the place a window leaves is not repainted",
+    "lib/backdropDamage.js",
+    "this.onDamage(now && before ? bounds(before, now) : null);",
+    "this.onDamage(now);",
+    0,
+  ],
+  [
+    "the windows are watched with the blur off",
+    "lib/dock.js",
+    'const wanted = this.shown && this.settings.get_boolean("blur");',
+    "const wanted = true;",
+    0,
+  ],
+  [
+    "the windows are watched after the extension is disabled",
+    "lib/dock.js",
+    "this.backdrop.stop();\n        this.cancelConceal();",
+    "this.cancelConceal();",
+    0,
+  ],
+  // The frame ticker follows its actor on and off the stage.
+  [
+    "the ticker plays while its actor is not mapped",
+    "lib/frameTicker.js",
+    "if (this.timeline || !this.actor.mapped)\n            return;",
+    "if (this.timeline)\n            return;",
+    0,
+  ],
+  [
+    "the ticker keeps playing as its actor is taken off the stage",
+    "lib/frameTicker.js",
+    "else\n                    this.pause();",
+    "else\n                    void 0;",
+    0,
+  ],
+  [
+    "the ticker does not start again when its actor returns",
+    "lib/frameTicker.js",
+    "if (this.actor.mapped)\n                    this.play();",
+    "if (this.actor.mapped)\n                    void 0;",
     0,
   ],
 ];
