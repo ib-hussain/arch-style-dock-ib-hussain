@@ -9,6 +9,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), [TODO.md](../TODO.md) and [tests/README
 - Change positions, magnification, pointer targets or timing in `src/lib/model.ts`; it is independent of GNOME and checked against the HTML recordings.
 - Change Shell actors and painting in `src/lib/dockView.ts` and `stylesheet.css`. GNOME's St styles are not a browser CSS implementation.
 - Change autohide, pressure barrier, event handling, overview transitions, monitoring or teardown in `src/lib/dock.ts`.
+- Change how a stray paint of the blur boxes is noticed and repaired in `src/lib/backdropRepair.ts`; the blur boxes themselves are in `src/lib/dockView.ts`.
 - Change app order in `src/lib/appSource.ts`; update the GSettings XML and `src/prefs.ts` together for new settings.
 - Modify the reference HTML only when deliberately changing the design contract. Re-recording fixtures requires Playwright; see `tests/README.md`.
 - Do not edit `dist/` or the tracked root JavaScript snapshots for new behaviour. The Makefile rebuilds and installs from `src/`.
@@ -23,7 +24,7 @@ make lint
 git diff --check
 ```
 
-`make test` runs a fresh build, schema compilation, 11 dynamic recordings, 16 settled states and Shell stand-in lifecycle checks. It does not start GNOME. For an isolated install, override `INSTALL_DIR` in `make install` with a temporary path and inspect its contents.
+`make test` runs a fresh build, schema compilation, 11 dynamic recordings, 16 settled states and Shell stand-in lifecycle checks. It does not start GNOME. For the picture, `tests/real-shell/` runs the build in a headless GNOME Shell 46 and compares the frame buffer with a fresh repaint (optional; it needs `gnome-shell`, `dbus-launch` and Python with numpy and Pillow; see its README). It found what the offline suite cannot: stale pixels in the glass. For an isolated install, override `INSTALL_DIR` in `make install` with a temporary path and inspect its contents.
 
 ## Desktop smoke test
 

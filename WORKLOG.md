@@ -34,7 +34,7 @@ The guest journal displays the VM's time. The two filenames beginning `VirtualBo
 
 ## 2026-12-12: why the squares, the band and the ghost dots appear, and what changed
 
-Everything here was worked out from the screenshots, the journal and the GNOME 48.5 sources of Mutter (`clutter-actor.c`, `clutter-timeline.c`) and GNOME Shell (`shell-blur-effect.c`); none of it has run in a GNOME Shell. The checks in the last list below are the offline ones.
+Everything here was worked out from the screenshots, the journal and the GNOME 48.5 sources of Mutter (`clutter-actor.c`, `clutter-timeline.c`) and GNOME Shell (`shell-blur-effect.c`); none of it had run in a GNOME Shell when this was written (the 2026-12-14 section below changes that: a headless Shell 46 has run it since). The checks in the last list below are the offline ones.
 
 ### Evidence
 
@@ -81,3 +81,52 @@ Damage from outside the window group (the on-screen display, the Alt+Tab switche
 2. Maximise a white window. Hover Files, Ptyxis, VS Code, Chrome and the Bin slowly and quickly, with **Background blur** on and off, and capture each. Repeat over a dark window and over the wallpaper.
 3. Open, close and reopen pinned Files, Ptyxis and VS Code, then open apps until seven are running. Every running icon needs exactly one dot, before and after the overview.
 4. Open the Extensions app, toggle the extension, and open and close the overview with the pointer over the dock, then `journalctl --user -b --no-pager | grep -E 'macos-dock|detached actors|parse family|Settings schema'`. Compare the guest clock with the file names of the captures.
+
+## 2026-12-14: the first run in a real Shell, a stale halo that was left, and the repair
+
+The section above says that nothing had run in a GNOME Shell. That is no longer true: every build since `7d3789b` has also run in a real, headless GNOME Shell 46.0 (Mutter 46.2, Wayland, software GL) in the sandbox that did the work. The rig is in `tests/real-shell/` (its README says how to run it). It is not the VM's GNOME 48.5 on X11 with VirtualBox graphics, so the VM retest at the end of this file still decides.
+
+### How the Shell was asked
+
+A virtual pointer follows seeded random paths over the dock (slow and fast sweeps, hops between icons, arrivals from the edge, the Bin) and rests. Each rest saves two pictures of the same moment: the frame buffer as it is (what a person sees, stale pixels included) and a fresh full repaint from `Shell.Screenshot`. Inside the glass they must be identical. A difference of more than 8 levels is a stale pixel, which is what the grey squares, the band and the ghost dots are.
+
+### What it showed
+
+| Build | Rests with a difference inside the glass |
+| --- | --- |
+| `7d3789b` (the commit that carries the problem list of `TODO.md`), 30 rests, seed 20261212, animations off | 29 of 30, 69,497 px: grey squares behind icons, a band across the glass, ghosts. The artefacts reproduce in a real Shell 46, which fits the cause above. |
+| `3f8423d` (the previous commit), the same 30 rests | 12 of 30, 4,767 px. Four were real stale halos (rests 4, 15, 17 and 25: 686, 901, 650 and 498 px); the others were pointer sprites and two rests at the Bin's edge (below). 246 paints of the blur boxes that the dock had not asked for. |
+| this commit, the same 30 rests | 7 of 30, 375 px: five of pointer sprites and two at the Bin's edge. No stale halo. |
+| this commit, seed 777, animations on | 6 of 30, 71 px, all pointer sprites (each looked at). Idle for 3 s afterwards: 0 frames. |
+
+More runs on this commit, none with a stale pixel in the glass (what differs is the pointer's sprite):
+
+- Overview three times, a window dragged across the dock and maximised again, **Background blur** switched off and on three times, the extension disabled and enabled three times with the pointer over an icon. Run with animations off and again with them on: 14 pairs, 0 differing px; after each step the stage drew no frame while idle; nothing of the dock was left after disabling and exactly one dock came back after enabling; no error in the log.
+- Auto-hide with real animations (`reveal()` called as the pressure barrier calls it, hover, conceal, twelve times, same pointer path for `3f8423d` and for this commit): `3f8423d` left a grey square behind the Bin in cycle 5 (839 px, the artefact of `TODO.md`); this commit left 26 px (a pointer sprite) in the same cycle. 0 frames while the dock was hidden, 0 while it was revealed and idle, 0 afterwards. A reveal took 20 to 33 stage frames in the 900 ms watched (mean 23.9, against 21.5 for `3f8423d`); conceal and settle took fewer (38.3 against 42.7, over the nine cycles in which the dock was still revealed when the pointer left).
+- A 40×40 actor at 3/255 opacity sliding across the glass, so that every frame is a partial paint: after it left, the glass of `3f8423d` kept a 5,112 px smear; this commit's glass matches a fresh repaint exactly (0 px).
+
+### What 3f8423d left, and the repair
+
+The fix of `3f8423d` repaints the blur boxes whole whenever the dock itself redraws. The rests above showed that this is not enough: another partial paint can arrive after the dock's last frame and meet the boxes. Clutter then paints them with a clip that does not cover them, and the blur reads the previous frame's pixels for the rest: a dark halo, with no redraw of the dock left to clean it. In the rig the extra paint came about 8 to 35 ms after the last frame, covering the hovered icon and its tooltip and arrow; what asks for it was not identified. A tooltip, the pointer, the on-screen display or an animation over the glass would do the same.
+
+`src/lib/backdropRepair.ts` (new) corrects it where it happens instead of guarding against each cause:
+
+- A `Clutter.Effect` (`StrayPaintEffect`, named `macos-dock-backdrop-watch`) sits in front of the blur on each box. Its `vfunc_paint_node` chains up first, then looks at the paint flags. Clutter sets `Clutter.EffectPaintFlags.ACTOR_DIRTY` only when a redraw was queued on that very actor since its last paint, and the dock queues one on every box in every frame it draws. A paint without the flag is one that nothing here asked for.
+- On such a paint `BackdropRepair` connects one handler to the stage's `after-paint`, through `SignalManager`. When it runs it disconnects itself and calls `DockView.redrawBackdrop()`, which queues a whole-box redraw on every visible box. The next frame therefore paints them whole and dirty, and no repair follows it. The repair is queued after the paint, not inside it: from inside it also settled in the real Shell (about three more frames), but after the paint it is exactly one.
+- The effect is added only while the blur is on and removed with it; `destroy()` removes the effects, drops a repair that is waiting and disconnects everything.
+- Checked from the Mutter sources 45.0 to 50.0: `ClutterEffectClass` has `paint_node` in all of them, and the stage has `after-paint` in all of them. Run only on 46.0.
+
+Offline: the stand-ins now model Clutter's dirty flags (`needs_redraw`, `is_dirty`), so four new lifecycle tests can tell a paint for the dock's own redraw from a stray paint, and ten new breaks (the boxes not watched, the watch behind the blur, the watch left on when the blur is off, the repair left connected on destroy, strays unnoticed, every paint taken for a stray, the repaint queued from inside the paint, the connection never ended, a waiting repaint not dropped on destroy, a second stray that re-waits) are all caught: 43 lifecycle tests, 42 of 42 breaks.
+
+### Limits and what this does not show
+
+- While something else keeps animating over the glass, the paint of a frame can show a partial blur on every other frame: it never builds up, and the frame after the animation ends is whole. In the overlay test the deviation peaked at 1,800 px and alternated with clean frames.
+- Each stray paint costs one more frame, of the three blur boxes only.
+- The rig's own artefacts (README in `tests/real-shell/`): this Shell paints the pointer into the frame, so the blur blurs it and old sprites can stay behind (reproduced without the extension); animations are off until `ANIM=1`; a pointer cannot press the edge barrier, so the edge sensor and the pressure barrier were not exercised.
+- At the right edge of the Bin the reference page's `:hover` flips every frame while the pointer is 2 to 8 px inside it (measured in Chromium: about 47 of 150 frames at 8, 4 and 2 px inside; none at 12 px inside or beyond the edge), and the extension copies it exactly. Two rests of the first run sat there, and live and fresh showed different hover states. It is the reference's behaviour; it is left as it is.
+- Not tried: GNOME 48.5 on X11 in VirtualBox (the VM), and GNOME 45, 47, 49 and 50.
+
+### Retest on the VM, in addition to the list above
+
+5. After hovering and resting on each icon over a white window, look at the glass for a dark halo or square that stays until the pointer moves again. The repair is meant to leave none.
+6. `journalctl --user -b --no-pager | grep -E 'StrayPaintEffect|backdrop-watch|vfunc_paint_node|JS ERROR'` should show nothing from this extension. If the stage keeps drawing while nothing moves (high CPU at rest), turn **Background blur** off and report it.

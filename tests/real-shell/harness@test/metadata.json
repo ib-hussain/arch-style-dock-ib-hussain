@@ -1,0 +1,7 @@
+{
+  "uuid": "harness@test",
+  "name": "Test harness",
+  "description": "Runs the script named by HARNESS_SCRIPT inside the shell.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "version": 1
+}

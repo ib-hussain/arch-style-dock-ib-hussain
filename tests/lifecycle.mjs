@@ -33,6 +33,8 @@ const {
   pump,
   settle,
   runIdle,
+  paintFrame,
+  redrawQueued,
   completeQueries,
   finishLaunch,
   leaks,
@@ -47,6 +49,7 @@ const { default: MacosDockExtension } = await import(dist("extension.js"));
 const { CSS, DockModel, paintGeometry } = await import(dist("lib/model.js"));
 const { ICON_TEXTURE_SIZE, blurBoxes } = await import(dist("lib/dockView.js"));
 const { FrameTicker } = await import(dist("lib/frameTicker.js"));
+const { WATCH_EFFECT } = await import(dist("lib/backdropRepair.js"));
 
 const UUID = metadata.uuid;
 const BLUR = "macos-dock-blur";
@@ -907,6 +910,145 @@ test("the windows are listened to only while the blur is on and the dock is on s
   assert.deepEqual(windowGroup.liveHandlers(), []);
   assert.deepEqual(behind.liveHandlers(), []);
   behind.destroy();
+  assert.deepEqual(leaks(), []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// A blur box that Clutter paints for a redraw that is not its own
+
+/** Run the dock's frames to the end and paint after each, as Clutter does: until nothing is queued any more. */
+function settlePainting(limit = 600) {
+  let frames = 0;
+  for (let i = 0; i < limit; i++) {
+    const ran = pump();
+    if (ran > 0) frames++;
+    let paints = 0;
+    while (redrawQueued()) {
+      paintFrame();
+      assert.ok(++paints < 5, "a paint keeps asking for another one");
+    }
+    if (ran === 0) return frames;
+  }
+  throw new Error(`the dock was still asking for frames after ${limit} frames`);
+}
+
+const afterPaintHandlers = () => stage.liveHandlers().filter((signal) => signal === "after-paint").length;
+
+test("a blur box painted for a redraw that is not its own is repainted whole, once, right after that paint", () => {
+  const apps = setup();
+  const extension = enable();
+  const a = actors(apps);
+  settlePainting();
+  assert.equal(afterPaintHandlers(), 0, "nothing waits while the dock stands still");
+
+  // A redraw of a tooltip, a cursor or a window animation meets two of the boxes: Clutter paints them, in part, and no
+  // redraw was queued on them. Inside the paint nothing is asked for yet: the boxes that come later in the frame would
+  // take it for their own.
+  let by = redrawnBy(a, () => paintFrame([a.blurRegions[0], a.blurRegions[1]], { afterPaint: false }));
+  assert.deepEqual(by, [0, 0, 0], "nothing is queued from inside the paint");
+  assert.equal(afterPaintHandlers(), 1, "one repaint waits for the end of the paint, however many boxes were painted");
+
+  by = redrawnBy(a, () => stage.emit("after-paint"));
+  assert.deepEqual(by, [1, 1, 1], "after it, every box is repainted whole, also the one that was not painted");
+  assert.equal(afterPaintHandlers(), 0, "and the connection is gone");
+
+  // That repaint is one frame, and in it no box is a stray in turn.
+  let frames = 0;
+  by = redrawnBy(a, () => {
+    while (redrawQueued()) {
+      paintFrame();
+      assert.ok(++frames < 5, "the repair keeps asking for frames");
+    }
+  });
+  assert.equal(frames, 1, "one frame is enough");
+  assert.deepEqual(by, [0, 0, 0], "it asks for nothing more");
+  assert.equal(afterPaintHandlers(), 0);
+
+  // The same with the paint and its end in one go, for the box on its own.
+  by = redrawnBy(a, () => paintFrame([a.blurRegions[2]]));
+  assert.deepEqual(by, [1, 1, 1], "a box that is painted alone brings the whole blur back");
+  assert.equal(settlePainting(), 0, "and the dock is quiet again");
+
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("the frames the dock asks for are never taken for strays", () => {
+  const apps = setup();
+  const extension = enable();
+  const a = actors(apps);
+  settlePainting();
+
+  // Every frame of a hover is painted whole: a box that has a redraw queued is not a stray, so the repair adds nothing.
+  const [cx, cy] = centreOf(a.entries[2]);
+  world.pointer = [cx, cy];
+  let frames = 0;
+  let by = redrawnBy(a, () => {
+    a.entries[2].emit("enter-event", new Event(Clutter.EventType.ENTER, cx, cy));
+    frames = settlePainting();
+  });
+  assert.ok(frames > 5, "the hover is animated");
+  assert.deepEqual(by, [frames, frames, frames], "a box is repainted once for each frame, and not once more");
+  assert.equal(afterPaintHandlers(), 0, "nothing waits");
+
+  // And so is every frame of the dock moving away again.
+  by = redrawnBy(a, () => {
+    world.pointer = [100, 100];
+    stage.emit("captured-event", motion(100, 100));
+    frames = settlePainting();
+  });
+  assert.ok(frames > 5, "the dock settles back");
+  assert.deepEqual(by, [frames, frames, frames]);
+  assert.equal(afterPaintHandlers(), 0);
+
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("each box is watched in front of its blur, only while the blur is on", () => {
+  const apps = setup();
+  const extension = enable();
+  const a = actors(apps);
+  for (const region of a.blurRegions)
+    assert.deepEqual([...region.effects.keys()], [WATCH_EFFECT, BLUR], "the watch is first: its paint goes on to the blur");
+  assert.equal(a.container.get_effect(WATCH_EFFECT), null, "the glass is not watched");
+  assert.equal(a.arrow.get_effect(WATCH_EFFECT), null, "neither is the arrow");
+
+  settings.set_boolean("blur", false);
+  for (const region of a.blurRegions) assert.deepEqual([...region.effects.keys()], [], "no blur, nothing to watch");
+  settings.set_boolean("blur", true);
+  for (const region of a.blurRegions)
+    assert.deepEqual([...region.effects.keys()], [WATCH_EFFECT, BLUR], "and both are back, in the same order");
+  settings.set_boolean("blur", true);
+  for (const region of a.blurRegions) assert.equal(region.effects.size, 2, "switching it on twice adds nothing");
+
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("a repaint that waits when the blur is turned off, or the dock is disabled, leaves nothing behind", () => {
+  const apps = setup();
+  const extension = enable();
+  const a = actors(apps);
+  settlePainting();
+
+  paintFrame([a.blurRegions[0]], { afterPaint: false });
+  assert.equal(afterPaintHandlers(), 1);
+  settings.set_boolean("blur", false);
+  assert.deepEqual(
+    redrawnBy(a, () => stage.emit("after-paint")),
+    [0, 0, 0],
+    "with the blur off the boxes are not repainted",
+  );
+  assert.equal(afterPaintHandlers(), 0, "the connection was used up all the same");
+  settings.set_boolean("blur", true);
+  settlePainting();
+
+  // Disabled with a repaint waiting: nothing is left connected to the stage.
+  paintFrame([a.blurRegions[1]], { afterPaint: false });
+  assert.equal(afterPaintHandlers(), 1);
+  extension.disable();
+  assert.equal(afterPaintHandlers(), 0, "a disabled dock does not wait for the stage");
   assert.deepEqual(leaks(), []);
 });
 

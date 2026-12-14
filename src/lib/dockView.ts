@@ -22,6 +22,7 @@ import Gio from "gi://Gio";
 import Shell from "gi://Shell";
 import St from "gi://St";
 import type { DockEntry } from "./appSource.js";
+import { BackdropRepair } from "./backdropRepair.js";
 import { CSS, FOCUS_TABLE, type Geometry, paintGeometry, type Rect } from "./model.js";
 import { SignalManager } from "./signalManager.js";
 
@@ -155,6 +156,8 @@ export class DockView {
   /** One actor for each of `blurBoxes`: the block, then the left and the right end. */
   private readonly blurRegions: St.Widget[];
   private readonly blurPlacements = [new RectPlacement(), new RectPlacement(), new RectPlacement()];
+  /** Repaints the boxes whole when Clutter paints one of them for a redraw that is not its own. */
+  private readonly repair = new BackdropRepair(() => this.redrawBackdrop());
   /** The glass as it was last drawn, in stage coordinates with the dock revealed: what the blur is made from. */
   private glass: Rect | null = null;
   private readonly tooltip: St.Bin;
@@ -258,6 +261,8 @@ export class DockView {
     this.blurEnabled = enabled;
     for (const actor of this.blurRegions) {
       if (enabled) {
+        // The watch goes first: what it is given to paint is the blur.
+        this.repair.watch(actor);
         actor.add_effect_with_name(
           BLUR_EFFECT,
           new Shell.BlurEffect({
@@ -268,6 +273,7 @@ export class DockView {
         );
       } else {
         actor.remove_effect_by_name(BLUR_EFFECT);
+        this.repair.unwatch(actor);
       }
     }
     for (const actor of this.blurRegions) {
@@ -379,7 +385,8 @@ export class DockView {
    * and Clutter only repaints what was damaged. Pixels of the box outside the damage are still the last frame's, with the
    * blurred glass, the icons and the dots of that frame in them, and the blur mixes those into the new one: grey squares,
    * a band across the glass and blurred ghosts of the dots. So the whole of every box is repainted whenever anything
-   * under or over it changes, which also makes everything under the box a fresh copy of what is behind the dock.
+   * under or over it changes, which also makes everything under the box a fresh copy of what is behind the dock. A
+   * paint of a box that nothing here asked for is caught by `BackdropRepair`, which has the boxes repainted whole after it.
    */
   damageBackdrop(area: Rect | null): void {
     const glass = this.glass;
@@ -397,6 +404,7 @@ export class DockView {
 
   destroy(): void {
     this.signals.disconnectAll();
+    this.repair.destroy();
     this.items = [];
     this.root.destroy();
   }

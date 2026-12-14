@@ -154,6 +154,12 @@ export class Actor extends Emitter {
     this._mapped = false;
     /** How many times a repaint of the whole actor was asked for while it could be painted. */
     this.redraws = 0;
+    /** Clutter's needs_redraw: a redraw is queued, and the next frame takes it. */
+    this._needsRedraw = false;
+    /** Clutter's is_dirty: a redraw has been queued on the actor since its last paint (what `ACTOR_DIRTY` is made from). */
+    this._dirty = false;
+    /** Clutter's propagated_one_redraw: reset when the actor's paint starts, so a redraw queued during it keeps it dirty. */
+    this._propagated = false;
     this.effects = new Map();
     for (const [key, value] of Object.entries(props)) this.setProp(key, value);
     world.actors.push(this);
@@ -204,7 +210,11 @@ export class Actor extends Emitter {
 
   queue_redraw() {
     this._alive();
-    if (this._mapped) this.redraws++;
+    if (!this._mapped) return;
+    this.redraws++;
+    this._needsRedraw = true;
+    this._dirty = true;
+    this._propagated = true;
   }
 
   get_children() {
@@ -391,6 +401,9 @@ export class Actor extends Emitter {
     this.children = [];
     this._mapped = false;
     this.redraws = 0;
+    this._needsRedraw = false;
+    this._dirty = false;
+    this._propagated = false;
   }
 }
 
@@ -501,9 +514,23 @@ export class Event {
   }
 }
 
+/** What an effect is: Clutter calls `vfunc_paint_node` when the actor it is on is painted (see `paintFrame`). */
+class Effect {
+  vfunc_paint_node(_node, _paintContext, _flags) {}
+}
+
+const GObject = {
+  /** GJS wires the class into the type system; here it is the class itself. A second argument is the class, the first its options. */
+  registerClass(...args) {
+    return args.at(-1);
+  },
+};
+
 const Clutter = {
   AnimationMode: { EASE_IN_OUT_QUAD: 1, EASE_OUT_QUAD: 2 },
   Actor,
+  Effect,
+  EffectPaintFlags: { NONE: 0, ACTOR_DIRTY: 1, BYPASS_EFFECT: 2 },
   Timeline,
   EVENT_PROPAGATE: false,
   EVENT_STOP: true,
@@ -517,8 +544,9 @@ const Clutter = {
 // ---------------------------------------------------------------------------------------------
 // Shell
 
-class BlurEffect {
+class BlurEffect extends Effect {
   constructor(props) {
+    super();
     this.mode = props.mode;
     this.radius = props.radius;
     this.brightness = props.brightness;
@@ -1062,7 +1090,7 @@ const St = {
   },
 };
 
-export const gi = { Clutter, St, Shell, Meta, Gio, GLib, Adw: { PreferencesPage, PreferencesGroup, SwitchRow, EntryRow } };
+export const gi = { Clutter, GObject, St, Shell, Meta, Gio, GLib, Adw: { PreferencesPage, PreferencesGroup, SwitchRow, EntryRow } };
 
 export const resources = {
   "resource:///org/gnome/shell/misc/config.js": { PACKAGE_VERSION: "48.5" },
@@ -1145,6 +1173,48 @@ export function pump(dt = 1000 / 60) {
     timeline.emit("new-frame", world.clock - timeline.startedAt);
   }
   return running.length;
+}
+
+/**
+ * Whether Clutter has a frame to paint for a redraw: some actor has one queued.
+ */
+export function redrawQueued() {
+  return world.actors.some((actor) => !actor._destroyed && actor._needsRedraw);
+}
+
+/**
+ * One frame of Clutter's painting, as far as the blur needs it.
+ *
+ * The actors that have a redraw queued are collected, as `finish_layout` does, together with `others`: actors that are
+ * painted because a redraw of something else meets them (a tooltip, a cursor, a window animation), which have no redraw
+ * of their own. Every one of them that is mapped is painted in paint order, and the effects of an actor are given
+ * `ACTOR_DIRTY` when a redraw has been queued on the actor since it was last painted. A redraw that is queued while an
+ * actor is painted belongs to the next frame and keeps the actor dirty, as in Clutter. The stage's `after-paint` closes the
+ * frame, unless `afterPaint` is false. Returns how many actors were collected.
+ */
+export function paintFrame(others = [], { afterPaint = true } = {}) {
+  const collected = new Set(others);
+  for (const actor of world.actors) {
+    if (actor._destroyed || !actor._needsRedraw) continue;
+    actor._needsRedraw = false;
+    collected.add(actor);
+  }
+  const order = [];
+  const walk = (actor) => {
+    order.push(actor);
+    for (const child of actor.children) walk(child);
+  };
+  walk(uiGroup);
+  walk(layoutManager.overviewGroup);
+  for (const actor of order) {
+    if (!collected.has(actor) || actor._destroyed || !actor._mapped) continue;
+    actor._propagated = false;
+    const flags = actor._dirty ? Clutter.EffectPaintFlags.ACTOR_DIRTY : Clutter.EffectPaintFlags.NONE;
+    for (const effect of [...actor.effects.values()]) effect.vfunc_paint_node(null, null, flags);
+    actor._dirty = actor._propagated;
+  }
+  if (afterPaint) stage.emit("after-paint");
+  return collected.size;
 }
 
 /** Pump until no timeline is running. Returns the number of frames it took. Throws if the dock never settles. */

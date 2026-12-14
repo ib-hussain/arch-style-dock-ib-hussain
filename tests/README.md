@@ -45,13 +45,14 @@ import that has no stand-in is an error. It checks that
 - Ubuntu Dock's pressure threshold and timing drive the bottom work-area barrier; the 20px gap does not repeatedly hide and reveal the dock; the barrier is released and re-armed with the slide; the fallback sensor dwells when pressure is disabled;
 - the blur is painted in three boxes that never overlap and leave the glass's four corner squares alone, and every box is repainted whole in each frame the dock draws and when a window under the glass is redrawn, moved, added or removed, but not for a window that cannot reach the glass, while the dock is below the output, or with the blur off;
 - the frame ticker runs only while the dock is mapped and picks up again by itself, and the pointer-crossing events that the shell sends to the dock's children as it takes the dock off the stage leave no timeline playing (the stand-ins log Mutter's "Timelines with detached actors are not supported" warning, and any such warning fails a test);
+- a paint of a blur box that the dock did not ask for (the stand-ins model Clutter's dirty flags) is caught by the effect in front of the blur, and the boxes are repainted whole once, right after that paint; the dock's own frames are never taken for strays; the effect is there only while the blur is on; a repaint that is waiting when the blur is turned off or the dock is disabled leaves nothing behind;
 - nothing polls: with nothing to animate, no frame is asked for and nothing is scheduled;
 - under hover, the actors show what a second, independent model computes from the same pointer and the same times, frame
   by frame, and the frames stop when the dock has settled; hiding the dock stops them at once;
 - clicks, middle clicks, menus, the Bin, settings, monitor and scale changes, the preferences window, and that the schema,
   the preferences, the stylesheet and the code agree on their keys and classes.
 
-`mutate.mjs` checks that these tests can fail. It breaks a copy of the build in 32 known ways, one at a time (a signal that
+`mutate.mjs` checks that these tests can fail. It breaks a copy of the build in 42 known ways, one at a time (a signal that
 is not disconnected, a timer that is not removed, a menu that is not destroyed, a box one pixel off, …) and expects the
 lifecycle tests to notice every one.
 
@@ -59,9 +60,18 @@ lifecycle tests to notice every one.
 node tests/mutate.mjs
 ```
 
-What this does not show: whether the new overview parenting and edge sensor work in an actual GNOME Shell 45–50 session,
-whether the blur is clipped at the rounded corners, or whether the repaint of the blur removes the grey squares, the band
-and the ghost dots on a real compositor. The picture must be judged on a running desktop.
+What this does not show: whether the overview parenting and edge sensor work in an actual GNOME Shell 45–50 session,
+whether the blur is clipped at the rounded corners, or what the compositor paints. The stand-ins model only as much of
+Clutter as the tests need (a destroyed actor throws; a redraw queued on an actor marks it and its parents dirty, a child
+of a dirty actor is not dirty). The picture must be judged on a running desktop.
+
+## 3. The extension in a real Shell (optional)
+
+`real-shell/` runs the built extension in a headless GNOME Shell 46 with a virtual pointer and compares, inside the
+glass, the frame buffer as it is with a fresh full repaint. It reproduces the grey squares, the band and the ghost dots
+with the build of `7d3789b` and showed that `3f8423d` still left stale halos, which `src/lib/backdropRepair.ts` removes.
+It is not part of `make test`, needs a Shell, and was run only on 46.0. Its README has the commands, the scenarios and
+the artefacts of the rig itself (the software pointer, animations off by default, no edge barrier).
 
 ## Recording the page again
 

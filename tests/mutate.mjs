@@ -179,6 +179,59 @@ const BREAKS = [
     "if (this.actor.mapped)\n                    void 0;",
     0,
   ],
+  // A blur box that Clutter paints for a redraw that is not its own is repainted whole right after that paint.
+  ["the blur boxes are not watched", "lib/dockView.js", "this.repair.watch(actor);", "", 0],
+  [
+    "the watch is put behind the blur",
+    "lib/dockView.js",
+    "this.repair.watch(actor);\n                actor.add_effect_with_name(BLUR_EFFECT, new Shell.BlurEffect({\n                    mode: Shell.BlurMode.BACKGROUND,\n                    radius: this.blurRadius(),\n                    brightness: 1,\n                }));",
+    "actor.add_effect_with_name(BLUR_EFFECT, new Shell.BlurEffect({\n                    mode: Shell.BlurMode.BACKGROUND,\n                    radius: this.blurRadius(),\n                    brightness: 1,\n                }));\n                this.repair.watch(actor);",
+    0,
+  ],
+  ["a box keeps its watch when the blur is turned off", "lib/dockView.js", "this.repair.unwatch(actor);", "", 0],
+  ["the repair is left connected when the dock is destroyed", "lib/dockView.js", "this.repair.destroy();", "", 0],
+  [
+    "a paint that is not a stray goes unnoticed",
+    "lib/backdropRepair.js",
+    "if (!(flags & Clutter.EffectPaintFlags.ACTOR_DIRTY))",
+    "if (false)",
+    0,
+  ],
+  [
+    "every paint is taken for a stray",
+    "lib/backdropRepair.js",
+    "if (!(flags & Clutter.EffectPaintFlags.ACTOR_DIRTY))",
+    "if (true)",
+    0,
+  ],
+  [
+    "the repaint is queued from inside the paint",
+    "lib/backdropRepair.js",
+    "this.waiting = true;\n        const id",
+    "this.waiting = true;\n        this.repaint();\n        const id",
+    0,
+  ],
+  [
+    "the repaint stays connected to the stage once it has run",
+    "lib/backdropRepair.js",
+    "this.signals.disconnect(stage, id);",
+    "void 0;",
+    0,
+  ],
+  [
+    "the repaint waiting for the stage is not dropped when the dock goes",
+    "lib/backdropRepair.js",
+    "this.signals.disconnectAll();\n        this.waiting = false;",
+    "this.waiting = false;",
+    0,
+  ],
+  [
+    "a second stray in the same frame waits for the stage again",
+    "lib/backdropRepair.js",
+    "if (this.waiting || !stage)",
+    "if (!stage)",
+    0,
+  ],
 ];
 
 const work = mkdtempSync(join(tmpdir(), "macos-dock-mutate-"));

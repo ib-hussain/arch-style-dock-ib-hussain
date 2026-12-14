@@ -11,7 +11,8 @@ This is a GNOME Shell extension with a reference HTML dock. The TypeScript in `s
 5. `src/lib/frameTicker.ts` requests compositor frames only while state changes, and only while the dock is mapped: it follows `notify::mapped`, so no timeline is playing when the shell detaches the dock. Each frame in `dock.ts` advances the model and hands geometry to `src/lib/dockView.ts`.
 6. `dockView.ts` positions the actors, the three blur boxes (`blurBoxes`), tooltips, dots and divider. The blur is made from the pixels already in the frame buffer, so every box is repainted whole in each frame the dock draws. `stylesheet.css` supplies colours, borders and fonts; geometry belongs to the model.
 7. `src/lib/backdropDamage.ts` listens to the windows in `global.window_group` while the blur is on and the dock is shown, and tells the view which part of the stage changed so that the blur is repainted from fresh pixels.
-8. `src/lib/contextMenu.ts` handles right-click actions. `src/lib/signalManager.ts` centralises signal disconnection on disable. `src/prefs.ts` binds Adwaita controls to the same schema.
+8. `src/lib/backdropRepair.ts` puts an effect in front of the blur on each box. A paint of a box that the dock did not ask for (Clutter's `ACTOR_DIRTY` flag is not set: a tooltip, the pointer or an animation over the glass painted part of it) would blur stale pixels, so the repair has every visible box repainted whole once that frame has been painted (`after-paint` of the stage, one frame, never from inside the paint).
+9. `src/lib/contextMenu.ts` handles right-click actions. `src/lib/signalManager.ts` centralises signal disconnection on disable. `src/prefs.ts` binds Adwaita controls to the same schema.
 
 Auto-hide uses a bottom-edge actor and, when GNOME provides it, Ubuntu Dock's pressure setting and barrier. The 20 px gap above the edge is part of the hover area. Overview transitions move the same root actor between Shell groups. Check `src/lib/dock.ts` for the actual reveal, conceal, overview and fullscreen branches.
 
@@ -25,6 +26,7 @@ Auto-hide uses a bottom-edge actor and, when GNOME provides it, Ubuntu Dock's pr
 | `src/lib/appSource.ts`, `src/lib/trash.ts`, `src/lib/contextMenu.ts` | App list, Bin state, and item menus. |
 | `src/lib/frameTicker.ts`, `src/lib/signalManager.ts` | Demand-driven frames, which follow the dock on and off the stage, and connection cleanup. |
 | `src/lib/backdropDamage.ts` | Reports changes of the windows behind the glass, for the blur's repaint. |
+| `src/lib/backdropRepair.ts` | Notices a paint of a blur box that the dock did not ask for and has the boxes repainted whole after it. |
 | `ambient.d.ts`, `tsconfig.json` | GNOME type imports and TypeScript build settings. |
 | `metadata.json`, `schemas/*.gschema.xml` | Extension identity, supported Shell major versions and user settings/defaults. |
 | `stylesheet.css`, `media/logo.png` | Installed glass paint and bundled Show Apps image. |
@@ -39,6 +41,7 @@ Auto-hide uses a bottom-edge actor and, when GNOME provides it, Ubuntu Dock's pr
 | `tests/replay.mjs`, `tests/settled.mjs`, `tests/recording.mjs` | Read and compare Chromium recordings with the pure model. |
 | `tests/lifecycle.mjs`, `tests/mock-shell/{loader,shell}.mjs` | Run built extension code against Shell stand-ins, including teardown and visibility. |
 | `tests/mutate.mjs` | Introduces known breaks to check whether lifecycle assertions detect them. |
+| `tests/real-shell/` | Optional rig: runs the build in a headless GNOME Shell 46 and compares the frame buffer as it is with a fresh repaint inside the glass. Not part of `make test`; see its README. |
 | `tests/reference/{harness,record}.cjs` | Optional Playwright capture of new reference recordings. |
 | `tests/fixtures/*.json` and `*.json.gz` | Plain and compressed recordings of the reference. Treat as data; regenerate with the reference recorder when the HTML changes. |
 | `examples/production-mockup.html` | Visual and motion reference. |
