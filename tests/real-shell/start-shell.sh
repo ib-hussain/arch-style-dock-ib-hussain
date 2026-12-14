@@ -13,6 +13,11 @@ export XDG_DATA_HOME=$HOME/.local/share
 export XDG_CONFIG_HOME=$HOME/.config
 export XDG_CACHE_HOME=$HOME/.cache
 OUT=$WORK/out-$V
+# the Shell's Wayland socket lives in the runtime directory, and a socket path may not be longer than 107 characters
+if [ $(( ${#XDG_RUNTIME_DIR} + 13 )) -gt 107 ]; then
+  echo "start-shell.sh: $XDG_RUNTIME_DIR is too long for the Wayland socket; use a shorter REAL_SHELL_WORK or variant name" >&2
+  exit 1
+fi
 "$HERE/stop-shell.sh" "$V" > /dev/null 2>&1
 sleep 1
 rm -rf "$HOME" "$XDG_RUNTIME_DIR" "$OUT"

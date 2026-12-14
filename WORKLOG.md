@@ -126,6 +126,18 @@ Offline: the stand-ins now model Clutter's dirty flags (`needs_redraw`, `is_dirt
 - At the right edge of the Bin the reference page's `:hover` flips every frame while the pointer is 2 to 8 px inside it (measured in Chromium: about 47 of 150 frames at 8, 4 and 2 px inside; none at 12 px inside or beyond the edge), and the extension copies it exactly. Two rests of the first run sat there, and live and fresh showed different hover states. It is the reference's behaviour; it is left as it is.
 - Not tried: GNOME 48.5 on X11 in VirtualBox (the VM), and GNOME 45, 47, 49 and 50.
 
+### The running dots, in the real Shell (added 2026-12-15)
+
+`scenario-dots.mjs` pins three small test apps (`dockapp.py`) and works through 21 states: nothing running; one, two, four, seven and eight apps running; a pinned app closed and opened again four times; an unpinned one closed and opened again; the overview; the extension disabled and enabled twice with the apps running; everything closed. After each state it checks the actors (one visible 5 px dot centred under the icon of each running app, none under the others), then looks for every dot in the frame buffer as it is and in a fresh repaint (`check_dots.py`, 129 dots), and compares the glass (`compare_pairs.py`).
+
+| Build | States with a problem, of 21 |
+| --- | --- |
+| `6d943f1`, the commit before the one that added the problem list | 8. After a pinned app's window is closed and opened again its new dot is placed at the strip's top-left corner (0, 920) and nothing is painted under the icon (4 states: the app is running and has no dot). In the 4 states after that the actors report the dot 3 px away from where it belongs (838, 1060 instead of 841, 1063) and the pixels still show no dot under that icon (checked on the frames: the other icons have theirs). This is the symptom of the missing dots in the screenshots; `2b012b7` was written from reading the code, and this is the first time its cause has been seen in a real Shell. |
+| `2b012b7`, the dots fix (a replaced dot kept the old actor's placement cache and was never placed; a native `St.Widget` replaced the Cairo drawing area) | 0 |
+| `2041e93` | 0. 129 dots found in the pixels of both pictures; 0 differing px in the glass in 21 pairs, while the dock grew and shrank. |
+
+The look of the dot (size, colour, position against the reference) is still for the VM; what the real Shell now shows is that the dots exist, are placed and survive closing, reopening, the overview and a restart of the extension.
+
 ### Retest on the VM, in addition to the list above
 
 5. After hovering and resting on each icon over a white window, look at the glass for a dark halo or square that stays until the pointer moves again. The repair is meant to leave none.

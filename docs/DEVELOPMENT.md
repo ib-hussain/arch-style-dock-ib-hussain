@@ -24,7 +24,7 @@ make lint
 git diff --check
 ```
 
-`make test` runs a fresh build, schema compilation, 11 dynamic recordings, 16 settled states and Shell stand-in lifecycle checks. It does not start GNOME. For the picture, `tests/real-shell/` runs the build in a headless GNOME Shell 46 and compares the frame buffer with a fresh repaint (optional; it needs `gnome-shell`, `dbus-launch` and Python with numpy and Pillow; see its README). It found what the offline suite cannot: stale pixels in the glass. For an isolated install, override `INSTALL_DIR` in `make install` with a temporary path and inspect its contents.
+`make test` runs a fresh build, schema compilation, 11 dynamic recordings, 16 settled states and Shell stand-in lifecycle checks. It does not start GNOME. For the picture, `tests/real-shell/` runs the build in a headless GNOME Shell 46 and compares the frame buffer with a fresh repaint (optional; it needs `gnome-shell`, `dbus-launch`, Python with numpy and Pillow and, for the running-dots scenario, `python3.12` with GTK 4; see its README). It found what the offline suite cannot: stale pixels in the glass, and a recreated running dot that was never placed. For an isolated install, override `INSTALL_DIR` in `make install` with a temporary path and inspect its contents.
 
 ## Desktop smoke test
 

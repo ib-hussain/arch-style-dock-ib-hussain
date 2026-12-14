@@ -16,11 +16,13 @@ out = Path(sys.argv[1])
 threshold = int(sys.argv[2]) if len(sys.argv) > 2 else 8
 save = Path(sys.argv[3]) if len(sys.argv) > 3 else None
 log = (out / "shell.log").read_text(errors="replace")
-glass = json.loads(re.search(r"glass (\{.*?\})", log).group(1))
+first = re.search(r"glass (\{.*?\})", log)
+glass = json.loads(first.group(1)) if first else None
 pointers = {int(m.group(1)): (float(m.group(2)), float(m.group(3)))
             for m in re.finditer(r"pair (\d+) kind=\d+ pointer=(-?\d+),(-?\d+)", log)}
-gx0, gy0 = int(glass["x"]) - 4, int(glass["y"]) - 4
-gx1, gy1 = int(glass["x"] + glass["w"]) + 4, int(glass["y"] + glass["h"]) + 4
+# A pair line may carry the glass of that moment (box=x,y,w,h), for scenarios in which the dock changes size.
+boxes = {int(m.group(1)): tuple(int(v) for v in m.group(2).split(","))
+         for m in re.finditer(r"pair (\d+) kind=\d+ pointer=-?\d+,-?\d+ box=([\d,]+)", log)}
 
 rows = []
 for i in sorted(pointers):
@@ -30,6 +32,14 @@ for i in sorted(pointers):
     live = np.asarray(Image.open(live_path).convert("RGB")).astype(int)
     fresh = np.asarray(Image.open(fresh_path).convert("RGB")).astype(int)
     diff = np.abs(live - fresh).max(axis=2)
+    if i in boxes:
+        bx, by, bw, bh = boxes[i]
+        gx0, gy0, gx1, gy1 = bx - 4, by - 4, bx + bw + 4, by + bh + 4
+    else:
+        if glass is None:
+            sys.exit(f"compare_pairs.py: no glass box for pair {i} (neither box= on its pair line nor a glass line in the log)")
+        gx0, gy0 = int(glass["x"]) - 4, int(glass["y"]) - 4
+        gx1, gy1 = int(glass["x"] + glass["w"]) + 4, int(glass["y"] + glass["h"]) + 4
     mask = np.zeros(diff.shape, bool)
     mask[gy0:gy1, gx0:gx1] = True
     px, py = pointers[i]

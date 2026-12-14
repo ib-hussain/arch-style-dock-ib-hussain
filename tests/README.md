@@ -70,6 +70,8 @@ of a dirty actor is not dirty). The picture must be judged on a running desktop.
 `real-shell/` runs the built extension in a headless GNOME Shell 46 with a virtual pointer and compares, inside the
 glass, the frame buffer as it is with a fresh full repaint. It reproduces the grey squares, the band and the ghost dots
 with the build of `7d3789b` and showed that `3f8423d` still left stale halos, which `src/lib/backdropRepair.ts` removes.
+It also runs the running dots through real windows (`scenario-dots.mjs`: up to eight apps, a pinned app closed and opened
+again, the overview, the extension disabled and enabled) and found the missing dots of the screenshots in `6d943f1`.
 It is not part of `make test`, needs a Shell, and was run only on 46.0. Its README has the commands, the scenarios and
 the artefacts of the rig itself (the software pointer, animations off by default, no edge barrier).
 

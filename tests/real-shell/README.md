@@ -18,7 +18,8 @@ X11, and the harness code uses calls that may differ in other Shell versions. Th
 
 `gnome-shell` (with its `--headless` mode), `dbus-launch` (package `dbus-x11`), `glib-compile-schemas`, `gnome-text-editor`
 and `gnome-calculator` (the scenarios open them as windows behind the dock), and `python3` with `numpy` and `Pillow` for the
-comparisons. Everything is started under a private D-Bus session and a private `XDG_RUNTIME_DIR`; `stop-shell.sh` ends
+comparisons. `scenario-dots.mjs` also needs `/usr/bin/python3.12` with PyGObject and GTK 4, for its test windows
+(`dockapp.py`). Everything is started under a private D-Bus session and a private `XDG_RUNTIME_DIR`; `stop-shell.sh` ends
 only the processes that carry that directory, and nothing else on the machine.
 
 ## Running
@@ -34,7 +35,15 @@ SEED=777 CYCLES=30 ANIM=1 tests/real-shell/run.sh old /tmp/dock-old scenario-set
 
 # 3. what differs inside the glass (live against fresh), with a picture of each difference
 python3 tests/real-shell/compare_pairs.py /tmp/dock-real-shell/out-new 8 /tmp/dock-real-shell/out-new/diffs
+
+# 4. the running dots: the log lists each state (OK or FAIL); check_dots.py then looks for every dot in the pictures
+ANIM=1 tests/real-shell/run.sh dots /tmp/dock-new scenario-dots.mjs 900
+python3 tests/real-shell/check_dots.py /tmp/dock-real-shell/out-dots
+python3 tests/real-shell/compare_pairs.py /tmp/dock-real-shell/out-dots 8
 ```
+
+The runtime directory under `$REAL_SHELL_WORK` holds the Shell's Wayland socket, whose path may not exceed 107 characters:
+keep the work directory and the run name short (`start-shell.sh` stops with a message if they are not).
 
 Everything the Shell writes is under `$REAL_SHELL_WORK` (default `/tmp/dock-real-shell`), in `out-<name>/`: `shell.log`
 and the PNGs. Environment: `AUTOHIDE`, `RESERVE`, `BLUR` set the dock's settings (default false, false, true); `ANIM=1`
@@ -48,6 +57,7 @@ switches the Shell's animations on (see below); `SEED`, `CYCLES`, `DURATION` bel
 | `scenario-flows.mjs` | The overview three times, a window dragged across the dock and maximised again, the blur setting switched off and on three times, the extension disabled and enabled three times with the pointer over an icon. | `compare_pairs.py`; the log lists the effects on a blur box, the number of docks left after disabling (0) and the idle frames after each step (0). |
 | `scenario-overlay.mjs` | A nearly invisible 40×40 actor slides across the glass, so that every frame is a partial paint the dock did not ask for; the glass is saved after every frame. | `frames_deviation.py <out> <baseline frames>`; and `final-live.png` against `final-fresh.png`. |
 | `scenario-autohide.mjs` | Needs `AUTOHIDE=true`. Reveals the dock (by calling the controller's `reveal()`, which is what the pressure barrier does), hovers it, lets it conceal itself, twelve times. | `compare_pairs.py` for the revealed states, `compare_hidden.py` for the concealed ones; the log counts idle frames hidden and revealed (0). |
+| `scenario-dots.mjs` | The running dots: three small test apps are pinned, up to eight run at once, a pinned app is closed and opened four times, an unpinned one closed and opened, then the overview, then the extension disabled and enabled twice with the apps running (21 states). | `check_dots.py <out>` (the actors' checks and each dot looked for in the live and the fresh picture) and `compare_pairs.py` (the glass, whose box changes with the number of icons). |
 | `scenario-cursor.mjs` | Control, no extension: the same pointer moves over the editor window. | Shows the rig's own pointer artefact (below). |
 
 ## What the rig itself does to the picture
