@@ -8,7 +8,7 @@ pointer, and compares two pictures of the same moment:
 - `shot`: `Shell.Screenshot`, which repaints everything from scratch.
 
 Inside the dock's glass the two must be the same picture. A difference is a stale pixel: the grey squares behind
-icons, the band across the glass and the blurred ghost dots in `TODO.md` are exactly that, and this rig reproduces them
+icons, the band across the glass and the blurred ghost dots in [the investigation](../../.agents/MEMORY.md#regression-history) are exactly that, and this rig reproduces them
 with the build of `7d3789b` (29 of 30 settled states differ).
 
 Written for and run on GNOME Shell 46.0 (Mutter 46.2) with software GL. It has not been run on the VM's GNOME 48.5 on
@@ -74,7 +74,7 @@ switches the Shell's animations on (see below); `SEED`, `CYCLES`, `DURATION` bel
   `reveal()` on the controller itself. The edge sensor and the pressure barrier are therefore not exercised.
 - **The Bin's right edge** can flicker in the Chromium reference at 2–8 px inside the padding. The dock deliberately
   holds that hover while the pointer is still. Check that the ticker settles there and moving away dismisses the label.
-- The GNOME 48 X11 results in [the worklog](../../WORKLOG.md) used local adaptations of these scripts.
+- The GNOME 48 X11 results in [the project memory](../../.agents/MEMORY.md) used local adaptations of these scripts.
   The supplied launcher still targets the headless Wayland setup described above.
 - Software GL and a virtual monitor's frame clock, not the VM's VirtualBox graphics: how long things take is not the VM's.
 
@@ -90,4 +90,4 @@ python3 tests/real-shell/compare_pairs.py /tmp/dock-real-shell/out-glass 8
 
 The scenario checks the tooltip and waits for magnification to settle before each live capture. It requests a stage redraw and uses the same capture method for the second picture. Each mode produces twelve pairs across stripes, white and dark backgrounds. Builds without the new setting run the first mode only.
 
-`check_glass.py` tests for soft stripes inside the top corners and untouched pixels outside all four arcs. It should detect the sharp stripes in the older three-box rendering. Run this check on Mutter with `Mtk.Region`. Add `--exact` for cursor-free X11 captures to compare all pixels in the bottom 170 rows, including the tooltip. The Wayland launcher can include the software pointer. See [the comparison and test environment](../../WORKLOG.md#pear-dock-comparison).
+`check_glass.py` tests for soft stripes inside the top corners and untouched pixels outside all four arcs. It should detect the sharp stripes in the older three-box rendering. Run this check on Mutter with `Mtk.Region`. Add `--exact` for cursor-free X11 captures to compare all pixels in the bottom 170 rows, including the tooltip. The Wayland launcher can include the software pointer. See [the comparison and test environment](../../.agents/MEMORY.md#pear-dock-comparison).

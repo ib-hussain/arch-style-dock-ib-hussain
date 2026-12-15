@@ -1,53 +1,38 @@
-# Arch Style Dock
+# Arch-MacOS Dock
 
-A compact macOS-inspired dock for GNOME Shell. It places an Arch-style **Show Apps** button on the left, then favourites, unpinned running apps, and a Bin after a divider. The dock magnifies icons under the pointer, changes width with its contents, paints translucent rounded glass, and can hide below the bottom screen edge.
+A macOS-style dock for GNOME Shell. Open the app grid from the Arch logo, keep favourites in your preferred order and see running apps beside them. The same dock follows you into the overview.
 
-The maintained implementation is on **`main`**. Its extension ID is `arch-style-dock@ib-hussain`; it is separate from Ubuntu's `ubuntu-dock@ubuntu.com`. The experimental Ubuntu Dock backend remains on `codex/ubuntu-dock-native` and has a different extension ID. Enable only one dock at a time.
+![Arch-MacOS Dock on GNOME Shell with smooth magnification over Visual Studio Code](media/dock.png)
 
-## Install
+[Download 3.0.0](https://github.com/ib-hussain/arch-style-dock-ib-hussain/releases/tag/v3.0.0) · [Installation guide](.agents/INSTALLATION.md) · [Arch VM screenshot](media/arch-x11.png)
 
-For prerequisites, copy-and-paste commands, first login, updates, preferences, disabling, removal, and troubleshooting, follow **[INSTALLATION.md](INSTALLATION.md)**. In brief, on a supported GNOME desktop with Node.js 22+, Git, Make and `glib-compile-schemas`:
+## Install or upgrade
 
-```bash
-git clone https://github.com/ib-hussain/arch-style-dock-ib-hussain.git
-cd arch-style-dock-ib-hussain
-make test
-make install
+Download **arch-style-dock@ib-hussain.v3.0.0.zip** from the release assets. Open a terminal in the download folder and run this as your desktop user.
+
+```sh
+gnome-extensions install --force arch-style-dock@ib-hussain.v3.0.0.zip
 ```
 
-On Ubuntu, disable the system Ubuntu Dock. Log out and back in, then run `make enable`. For the prebuilt Arch GNOME 48 copy, see [the archRicePack update instructions](INSTALLATION.md#arch-linux-with-archricepack-gnome-48-on-x11). Check `make status`: its **Path** must be under `~/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/`. Merely checking out a Git branch does not change the extension currently loaded by GNOME.
+Disable any other dock. Log out and sign back in, then enable the extension and open its preferences.
 
-## What it does
-
-| Area | Behaviour |
-| --- | --- |
-| Layout | Show Apps first, favourites in their GNOME order, unpinned running apps in first-seen order, Bin last. |
-| Appearance | A 60 px high glass dock, 20 px from the bottom edge, 16 px corners, 50 px base icons, rounded backdrop blur, running dots, and tooltips. |
-| Pointer | The original HTML motion is the default. **Smooth magnification** grows each icon upwards and moves its neighbours aside as you sweep across the dock. |
-| Auto-hide | When enabled, the dock moves below the display, reveals after a 250 ms bottom-edge dwell on X11 without Ubuntu Dock settings, respects those settings when available, and hides after the pointer leaves. |
-| Overview | The same dock actor is moved into the application overview; GNOME's built-in dash is temporarily hidden and restored when this extension disables. |
-| Preferences | Show Apps and its custom image path, running apps, Bin, screen-space reservation, auto-hide, blur and smooth magnification. |
-
-With **Background blur** on, Shell builds that provide `Mtk.Region` blur the full rounded dock and the tooltip down to its tip. See the [before and after pictures on GNOME 48 X11](WORKLOG.md#pear-dock-comparison). To try the optional motion, open `make prefs` and turn on **Look and motion → Smooth magnification**.
-
-The design reference is [examples/production-mockup.html](examples/production-mockup.html). The packaged Show Apps image is [media/logo.png](media/logo.png). The source currently declares GNOME Shell 45–50 in [metadata.json](metadata.json); the desktop rendering, edge pressure and compositor stability still need real-session verification, especially on GNOME 50.1. Automated tests use a Shell stand-in and cannot prove visual parity on every theme.
-
-## Build and test
-
-```bash
-make build
-make test
-make lint
+```sh
+gnome-extensions enable arch-style-dock@ib-hussain
+gnome-extensions prefs arch-style-dock@ib-hussain
 ```
 
-`make test` builds first, compiles the GSettings schema, replays the pointer and settled-state recordings, and runs extension lifecycle checks against a GNOME Shell stand-in. `make lint` checks maintained TypeScript. See [tests/README.md](tests/README.md) for fixture provenance and limits. `make zip` produces a distributable archive; `make install` installs the built `dist/` output, stylesheet, image, metadata and schema for the current user.
+Existing settings carry over. The release ZIP includes the built extension, so you can install it without Node.js.
 
-## Find the code
+## Make it yours
 
-The authoritative source is `src/` (TypeScript). The build writes fresh JavaScript to `dist/`; the Makefile installs **that** output. After changing TypeScript, run `make sync-runtime` to update the checked-in root-level `extension.js`, `prefs.js`, and `lib/*.js` copies as well. The Arch installer carries another runtime snapshot in `archRicePack/configs/extensions/arch-style-dock@ib-hussain`, which must be updated from the same build. `src/lib/model.ts` is pure geometry and animation logic, `src/lib/dockView.ts` paints GNOME actors, and `src/lib/dock.ts` handles GNOME events and lifecycle.
+- **Look and motion** — Turn on **Smooth magnification** for the motion shown above. Leave it off for the original zoom.
+- **Screen** — Reveal the dock at the bottom edge or keep it visible. Turn on **Background blur** for rounded glass and tooltips.
+- **Contents** — Choose a launcher image and toggle running apps, Show Apps and the Bin.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the control flow and a file-by-file map, and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for editing, validation, and a desktop smoke test. The current requests and unresolved visual checks are in [TODO.md](TODO.md); [WORKLOG.md](WORKLOG.md) records earlier implementation work.
+The first stable release was tested on **Arch Linux, GNOME Shell 48.5 and X11 in VirtualBox**. The manifest lists GNOME 45–50. See [remaining compatibility checks](TODO.md) and the [developer guide](.agents/DEVELOPMENT.md).
 
-## Licence
+## Credits
 
-See [LICENSE](LICENSE).
+Ibrahim Hussain developed this dock from [vinnytherobot/MacOSDock](https://github.com/vinnytherobot/MacOSDock). The current extension has its own identity, layout engine, GNOME integration and rendering code. The original [MIT notice](LICENSE.MacOSDock) accompanies the [GPLv3 licence](LICENSE).
+
+The [HTML reference](examples/production-mockup.html) draws on [Vihanga’s Big Sur dock](https://codepen.io/vihanga/pen/gOmXvRr). [Pear Dock](https://github.com/pearOS-archlinux/pkgbuilds/tree/8bb2a285673e15d907825b0c79d14b074e52ebcb/pearos-dock) by Alexandru Balan, derived from Victor Calles’s [WaveTask](https://github.com/vickoc911/org.kde.plasma.wavetask), inspired the rounded blur and optional smooth zoom.

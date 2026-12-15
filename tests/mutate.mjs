@@ -169,8 +169,15 @@ const BREAKS = [
   [
     "the ticker plays while its actor is not mapped",
     "lib/frameTicker.js",
-    "if (this.timeline || !this.actor.mapped)\n            return;",
-    "if (this.timeline)\n            return;",
+    "if (this.timeline || !this.actor.mapped || !this.actor.get_stage())",
+    "if (this.timeline || !this.actor.get_stage())",
+    0,
+  ],
+  [
+    "a stale mapped flag starts a timeline without a stage",
+    "lib/frameTicker.js",
+    "if (this.timeline || !this.actor.mapped || !this.actor.get_stage())",
+    "if (this.timeline || !this.actor.mapped)",
     0,
   ],
   [

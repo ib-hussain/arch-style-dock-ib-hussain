@@ -70,7 +70,9 @@ export class FrameTicker {
   }
 
   private play(): void {
-    if (this.timeline || !this.actor.mapped) return;
+    // During reparenting a queued crossing can arrive before a mapping
+    // notification. A timeline needs a stage to supply its frame clock.
+    if (this.timeline || !this.actor.mapped || !this.actor.get_stage()) return;
     const timeline = Clutter.Timeline.new_for_actor(this.actor, FRAME_WINDOW_MS);
     this.origin = GLib.get_monotonic_time() / 1000;
     this.frameHandlerId = this.signals.connect(

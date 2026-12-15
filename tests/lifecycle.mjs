@@ -1445,6 +1445,8 @@ test("a frame ticker runs only while its actor is mapped, and picks up again by 
 
   actor.hide();
   assert.equal(ticker.running, false, "hiding the actor pauses it");
+  ticker.start();
+  assert.equal(ticker.running, false, "an attached but hidden actor must also wait");
   assert.equal(pump(), 0);
   actor.show();
   assert.equal(ticker.running, true, "showing the actor starts it again");
@@ -1509,6 +1511,23 @@ test("the shell's crossing events while the dock is taken off the stage leave no
   assert.equal(crossings, 3, "the dock was taken off the stage for good");
   assert.deepEqual(world.warnings, [], "nor as the extension took it away");
   assert.equal(running(), false);
+  assert.deepEqual(leaks(), []);
+});
+
+test("a mapped flag alone cannot start an animation on a detached dock", () => {
+  const actor = new gi.St.Widget();
+  const ticker = new FrameTicker(actor, () => false);
+  actor._mapped = true; // A crossing event arrives before the unmap notification.
+  ticker.start();
+  assert.equal(ticker.running, false);
+  assert.deepEqual(world.warnings, []);
+  actor._unmap();
+  uiGroup.add_child(actor);
+  assert.equal(ticker.running, true);
+  pump();
+  assert.equal(ticker.running, false);
+  uiGroup.remove_child(actor);
+  actor.destroy();
   assert.deepEqual(leaks(), []);
 });
 
@@ -2019,10 +2038,13 @@ test("metadata.json provides the extension identity and supported shell versions
   assert.ok(metadata["shell-version"].length > 0);
   assert.ok(metadata["shell-version"].every((version) => typeof version === "string"));
   for (const field of ["name", "description", "url", "version"]) assert.ok(metadata[field], field);
-  const makefile = read("Makefile");
-  assert.ok(makefile.includes("require('./metadata.json').uuid"));
-  assert.ok(makefile.includes("require('./metadata.json').version"));
-  assert.ok(read(".github/workflows/release.yml").includes("require('./metadata.json').version"));
+  const version = JSON.parse(read("package.json")).version;
+  const lock = JSON.parse(read("package-lock.json"));
+  assert.ok(Number.isInteger(metadata.version) && metadata.version > 0);
+  assert.match(metadata["version-name"], /^\d+\.\d+\.\d+$/);
+  assert.equal(metadata["version-name"], version);
+  assert.equal(lock.version, version);
+  assert.equal(lock.packages[""].version, version);
 });
 
 test("the stylesheet and the code use the same classes", () => {

@@ -1,6 +1,11 @@
 # Normalize source text while keeping screenshots and archives byte-for-byte.
 * text=auto
+# The original npm lockfile uses CRLF. Keep version edits to two lines.
+package-lock.json whitespace=cr-at-eol
 *.png binary
 *.jpg binary
 *.webp binary
 *.zip binary
+# Keep reference-only material out of exported sources.
+assets/sanfranciscodisplay-regular-webfont.woff binary export-ignore
+media/screenshots export-ignore

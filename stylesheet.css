@@ -33,7 +33,7 @@
 /* Tooltip text matches the 16px regular macOS-style reference label. */
 .macos-dock-tooltip-label {
   color: rgba(255, 255, 255, 0.9);
-  font-family: "San Francisco";
+  font-family: "San Francisco Display";
   font-size: 16px;
   font-weight: 400;
 }

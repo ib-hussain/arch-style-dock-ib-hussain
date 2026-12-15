@@ -1,28 +1,32 @@
+# Build output. Keep package-lock.json tracked for npm ci.
 node_modules/
 dist/
 dist-legacy/
 *.js.map
-schemas/*.compiled
+/schemas/gschemas.compiled
+*.zip
+*.zip.sha256
+*.tsbuildinfo
 
-# NODE DEPENDENCIES AND FILES
-package-lock.json
+# Raw diagnostics and recordings
+/PRESENT_LOGS.txt
+logs.txt
+*.log
+*.webm
+__pycache__/
+*.pyc
 
-
-# Internal docs
-ROADMAP.md
-FEATURES.md
-FEATURE_PLAN.md
-
-# AI
+# Local notes, editors and credentials
+/ROADMAP.md
+/FEATURES.md
+/FEATURE_PLAN.md
+/commands.md
 .mimocode
 .claude
 .gemini
 .cursor
 .orion
-
-*.zip
-*.webm
-commands.md
-.github/.git-credentials
-# screenshots-of-implementation/
-screenshots-of-implementation/logs.txt
+.git-credentials
+.env
+.env.local
+.DS_Store

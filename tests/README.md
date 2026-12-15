@@ -56,7 +56,7 @@ import that has no stand-in is an error. It checks that
 - clicks, middle clicks, menus, the Bin, settings, monitor and scale changes, the preferences window, and that the schema,
   the preferences, the stylesheet and the code agree on their keys and classes.
 
-`mutate.mjs` checks that these tests can fail. It breaks a copy of the build in 49 known ways, one at a time (a signal that
+`mutate.mjs` checks that these tests can fail. It breaks a copy of the build in 50 known ways, one at a time (a signal that
 is not disconnected, a timer that is not removed, a menu that is not destroyed, a box one pixel off, …) and expects the
 lifecycle tests to notice every one.
 
@@ -76,7 +76,7 @@ glass, the frame buffer as it is with a fresh full repaint. It reproduces the gr
 with the build of `7d3789b` and showed that `3f8423d` still left stale halos, which `src/lib/backdropRepair.ts` removes.
 It also runs the running dots through real windows (`scenario-dots.mjs`: up to eight apps, a pinned app closed and opened
 again, the overview, the extension disabled and enabled) and found the missing dots of the screenshots in `6d943f1`.
-These optional scenarios need a Shell. See [the X11 comparison](../WORKLOG.md#pear-dock-comparison) for the separate 48.7 runs with an adapted launcher. Its README has the commands, the scenarios and
+These optional scenarios need a Shell. See [the X11 comparison](../.agents/MEMORY.md#pear-dock-comparison) for the separate 48.7 runs with an adapted launcher. Its README has the commands, the scenarios and
 the artefacts of the rig itself (the software pointer, animations off by default, no edge barrier).
 
 ## Recording the page again

@@ -1,48 +1,37 @@
-# Tag builds create the archive and upload it as a GitHub release asset.
 name: Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    tags: ['v*']
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
         with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build extension
-        run: |
-          npm run build
-          glib-compile-schemas schemas/
-
-      - name: Create extension zip
-        run: |
-          UUID=$(node -e "const m = require('./metadata.json'); console.log(m.uuid)")
-          VERSION=$(node -p "require('./metadata.json').version")
-          cp metadata.json dist/
-          cp stylesheet.css dist/
-          mkdir -p dist/schemas
-          cp schemas/*.gschema.xml dist/schemas/
-          rm -f dist/schemas/gschemas.compiled
-          cd dist && zip -r "../${UUID}.v${VERSION}.zip" . -x '*.map' -x 'schemas/gschemas.compiled'
-
-      - name: Upload zip to release
-        uses: softprops/action-gh-release@v2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
-          files: "*.zip"
-          generate_release_notes: true
+          node-version: '22'
+          cache: npm
+      - name: Check the release tag
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglib2.0-bin zip unzip
+      - name: Test the release and inspect the ZIP
+        run: |
+          make lint test zip
+          sha256sum --check *.zip.sha256
+      - name: Publish the stable extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "Arch-MacOS Dock ${GITHUB_REF_NAME#v}" \
+            --notes-file .github/release-notes.md *.zip *.zip.sha256
