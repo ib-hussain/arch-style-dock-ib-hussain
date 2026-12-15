@@ -1,971 +1,504 @@
-                                          ibrahim@ibLaptop
 
-                                          ┌────────────────────── Operating System ──────────────────────┐
-                                          󰨡 OS:              ▸ Arch Linux x86_64
-                  -`                       Kernel:          ▸ Linux 6.12.47-1-lts
-                 .o+`                      Shell:           ▸ bash 5.3.3
-                `ooo/                      Terminal:        ▸ Ptyxis 48.5
-               `+oooo:                     Terminal Font:   ▸ Noto Sans Mono (12pt)
-              `+oooooo:                   󰌾 DM:              ▸ gdm-password 48.0 (X11)
-              -+oooooo+:                   DE:              ▸ GNOME Classic
-            `/:-:++oooo+:                  WM:              ▸ Mutter (X11)
-           `/++++/+++++++:                󰃣 WM Theme:        ▸ MacTahoe-Dark-blue
-          `/++++++++++++++:                Packages:        ▸ 1043 (pacman)
-         `/+++ooooooooooooo/`             ├────────────────────── Device ────────────────────────────────┤
-        ./ooosssso++osssssso+`            󰟀 Host:            ▸ VirtualBox (1.2)
-       .oossssso-````/ossssss+`            BIOS:            ▸ VirtualBox (0.1)
-      -osssssso.      :ssssssso.           RAM/Memory:      ▸ 2.90 GiB / 6.70 GiB (43%)
-     :osssssss/        osssso+++.         󰾴 Swap:            ▸ Disabled
-    /ossssssss/        +ssssooo/-         󰍛 Processor:       ▸ Intel(R) Core(TM) i5-7200U (2) @ 2.71 GHz
-  `/ossssso+/:-        -:/+osssso+-       󰢮 Videocard:       ▸ VMware SVGA II Adapter
- `+sso+:-`                 `.-/+oso:       Storage:         ▸ 19.89 GiB / 30.83 GiB (65%) - ext4
-`++:.                           `-/+/     ├─────────────────────── Machine Information ──────────────────┤
-.`                                 `/     󰁹 Battery:         ▸ 100% [AC Connected]
-                                           Uptime:          ▸ 1 hour, 47 mins
-                                           DateTime:       ▸ 2026-12-09 23:14:53
-                                           OS Time Life:   ▸ 0 days
+                  -`
+                 .o+`
+                `ooo/
+               `+oooo:
+              `+oooooo:
+              -+oooooo+:
+            `/:-:++oooo+:
+           `/++++/+++++++:
+          `/++++++++++++++:
+         `/+++ooooooooooooo/`
+        ./ooosssso++osssssso+`            ibrahim@ibLaptop
+       .oossssso-````/ossssss+`
+      -osssssso.      :ssssssso.          ┌────────────────────── Operating System ──────────────────────┐
+     :osssssss/        osssso+++.         󰨡 OS:              ▸ Arch Linux x86_64
+    /ossssssss/        +ssssooo/-          Kernel:          ▸ Linux 6.12.47-1-lts
+  `/ossssso+/:-        -:/+osssso+-        Shell:           ▸ bash 5.3.3
+ `+sso+:-`                 `.-/+oso:       Terminal:        ▸ code 1.150.0
+`++:.                           `-/+/     󰌾 DM:              ▸ gdm-password 48.0 (X11)
+.`                                 `/      DE:              ▸ GNOME Classic
+                                           WM:              ▸ Mutter (X11)
+                                          󰃣 WM Theme:        ▸ MacTahoe-Dark-blue
+                                           Packages:        ▸ 1044 (pacman)
+                                          ├────────────────────── Device ────────────────────────────────┤
+                                          󰟀 Host:            ▸ VirtualBox (1.2)
+                                           BIOS:            ▸ VirtualBox (0.1)
+                                           RAM/Memory:      ▸ 2.93 GiB / 6.70 GiB (44%)
+                                          󰾴 Swap:            ▸ Disabled
+                                          󰍛 Processor:       ▸ Intel(R) Core(TM) i5-7200U (2) @ 2.71 GHz
+                                          󰢮 Videocard:       ▸ VMware SVGA II Adapter
+                                           Storage:         ▸ 23.13 GiB / 30.83 GiB (75%) - ext4
+                                          ├─────────────────────── Machine Information ──────────────────┤
+                                          󰁹 Battery:         ▸ 100% [AC Connected]
+                                           Uptime:          ▸ 50 mins
+                                           DateTime:       ▸ 2026-12-15 21:36:05
+                                           OS Time Life:   ▸ 7 days
                                           󰇧 Locale:          ▸ en_US.UTF-8
                                           └──────────────────────────────────────────────────────────────┘
                                                                   ● ● ● ● ● ● ● ●
 
-ibrahim@ibLaptop{~}: journalctl --user -b  --no-pager | grep -iE 'gnome-shell|gsettings|schema|arch-style-dock|segfault|core dumped' 
-Dec 09 21:29:46 ibLaptop gnome-shell[1373]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 21:29:47 ibLaptop gnome-shell[1405]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 21:29:47 ibLaptop gnome-shell[1405]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 21:29:48 ibLaptop gnome-shell[1373]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 21:29:54 ibLaptop gnome-shell[1373]: Will monitor session 3
-Dec 09 21:30:00 ibLaptop gnome-shell[1373]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 21:30:06 ibLaptop gnome-shell[1373]: Fontconfig warning: using without calling FcInit()
-Dec 09 21:30:13 ibLaptop gnome-shell[1373]: GNOME Shell started at Wed Dec 09 2026 21:29:49 GMT+0500 (Pakistan Standard Time)
-Dec 09 21:30:13 ibLaptop gnome-shell[1373]: Registering session with GDM
-Dec 09 21:30:13 ibLaptop gnome-shell[1373]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 21:30:14 ibLaptop gnome-shell[1373]: Error connecting to the screencast service
-Dec 09 21:30:35 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
-Dec 09 21:30:44 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 21:30:44 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: [rice-top-bar@ib-hussain] enabling
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: Settings schema 'org.gnome.shell.extensions.dash-to-dock' is not installed
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: == Stack trace for context 0x6049fa930510 ==
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: #0   6049faa47fb8 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/lib/dock.js:83 (256f3fea41f0 @ 616)
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: #1   6049faa47f10 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/extension.js:6 (74b9d5ac7e0 @ 43)
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: #2   6049faa47e68 i   resource:///org/gnome/shell/ui/extensionSystem.js:266 (74b9d520ba0 @ 423)
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: #3   6049faa47dc8 i   self-hosted:1429 (2f601a848150 @ 30)
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: #4   7ffe41f3f2b0 b   self-hosted:804 (74b9d5fad80 @ 15)
-Dec 09 21:31:34 ibLaptop gnome-shell[1373]: #5   6049faa47d38 i   resource:///org/gnome/shell/ui/init.js:21 (256f3fe7ea60 @ 48)
-Dec 09 21:31:49 ibLaptop systemd-coredump[3105]: Process 1373 (gnome-shell) of user 1000 dumped core.
-                                                 #2  0x00006049dacf011e n/a (/usr/bin/gnome-shell + 0x311e)
-                                                 #49 0x00006049dacef568 n/a (/usr/bin/gnome-shell + 0x2568)
-                                                 #52 0x00006049dacef9d5 n/a (/usr/bin/gnome-shell + 0x29d5)
-Dec 09 21:31:49 ibLaptop systemd[931]: Disable GNOME Shell extensions after failure was skipped because of an unmet condition check (ConditionPathExists=/run/user/1000/gnome-shell-disable-extensions).
-Dec 09 21:31:49 ibLaptop gnome-shell[3204]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 21:31:51 ibLaptop gnome-shell[3267]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 21:31:51 ibLaptop gnome-shell[3267]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 21:31:52 ibLaptop gnome-shell[3204]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 21:31:53 ibLaptop gnome-shell[3204]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 21:31:53 ibLaptop gnome-shell[3204]: Will monitor session 3
-Dec 09 21:31:53 ibLaptop gnome-shell[3204]: Settings schema 'org.gnome.shell.extensions.dash-to-dock' is not installed
-Dec 09 21:31:53 ibLaptop gnome-shell[3204]: == Stack trace for context 0x5d104d0fcfa0 ==
-Dec 09 21:31:53 ibLaptop gnome-shell[3204]: #0   5d104d1f5158 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/lib/dock.js:83 (3f80223f9330 @ 616)
-Dec 09 21:31:53 ibLaptop gnome-shell[3204]: #1   5d104d1f50b0 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/extension.js:6 (3f80223e5a60 @ 43)
-Dec 09 21:31:53 ibLaptop gnome-shell[3204]: #2   5d104d1f5008 i   resource:///org/gnome/shell/ui/extensionSystem.js:266 (2ad09a2fba0 @ 423)
-Dec 09 21:31:53 ibLaptop gnome-shell[3204]: #3   5d104d1f4f48 i   resource:///org/gnome/shell/ui/extensionSystem.js:433 (2ad09a2ffb0 @ 476)
-Dec 09 21:31:53 ibLaptop gnome-shell[3204]: #4   5d104d1f4ea8 i   self-hosted:1429 (3f8022368150 @ 30)
-Dec 09 21:31:53 ibLaptop gnome-shell[3204]: #5   7fff46fa10d0 b   self-hosted:804 (27a993b10d80 @ 15)
-Dec 09 21:31:53 ibLaptop gnome-shell[3204]: #6   5d104d1f4e18 i   resource:///org/gnome/shell/ui/init.js:21 (163fa5c7ea60 @ 48)
-Dec 09 21:31:56 ibLaptop systemd-coredump[3315]: Process 3204 (gnome-shell) of user 1000 dumped core.
-                                                 #2  0x00005d1033c1211e n/a (/usr/bin/gnome-shell + 0x311e)
-                                                 #49 0x00005d1033c11568 n/a (/usr/bin/gnome-shell + 0x2568)
-                                                 #52 0x00005d1033c119d5 n/a (/usr/bin/gnome-shell + 0x29d5)
-Dec 09 21:31:56 ibLaptop gnome-shell[3360]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 21:31:57 ibLaptop gnome-shell[3392]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 21:31:57 ibLaptop gnome-shell[3392]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 21:31:58 ibLaptop gnome-shell[3360]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 21:31:58 ibLaptop gnome-shell[3360]: Failed to create file /run/user/1000/gnome-shell-disable-extensions: Error opening file “/run/user/1000/gnome-shell-disable-extensions”: File exists
-Dec 09 21:31:59 ibLaptop gnome-shell[3360]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 21:31:59 ibLaptop gnome-shell[3360]: Will monitor session 3
-Dec 09 21:32:00 ibLaptop gnome-shell[3360]: Fontconfig warning: using without calling FcInit()
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesDisplay] is on because it needs an allocation.
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesView] is on because it needs an allocation.
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [Gjs_ui_workspace_Workspace] is on because it needs an allocation.
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [Gjs_ui_windowPreview_WindowPreview] is on because it needs an allocation.
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [StIcon] is on because it needs an allocation.
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [Gjs_ui_windowPreview_WindowPreview] is on because it needs an allocation.
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [StIcon] is on because it needs an allocation.
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: GNOME Shell started at Wed Dec 09 2026 21:31:58 GMT+0500 (Pakistan Standard Time)
-Dec 09 21:32:01 ibLaptop gnome-shell[3360]: Registering session with GDM
-Dec 09 21:32:11 ibLaptop gnome-shell[3360]: Owner of volume monitor org.gtk.vfs.AfcVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 21:32:11 ibLaptop gnome-shell[3360]: Owner of volume monitor org.gtk.vfs.MTPVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 21:32:11 ibLaptop gnome-shell[3360]: Owner of volume monitor org.gtk.vfs.GPhoto2VolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 21:32:11 ibLaptop gnome-shell[3360]: Owner of volume monitor org.gtk.vfs.UDisks2VolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 21:32:12 ibLaptop gnome-shell[3360]: Shutting down GNOME Shell
-Dec 09 21:32:12 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 21:32:12 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 21:32:13 ibLaptop gnome-shell-calendar-server[1491]: gnome-shell-calendar-server[1491]: Lost (or failed to acquire) the name org.gnome.Shell.CalendarServer - exiting
-Dec 09 21:34:26 ibLaptop gnome-shell[4400]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 21:34:26 ibLaptop gnome-shell[4430]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 21:34:26 ibLaptop gnome-shell[4430]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 21:34:27 ibLaptop gnome-shell[4400]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 21:34:30 ibLaptop gnome-shell[4400]: Will monitor session 7
-Dec 09 21:34:30 ibLaptop gnome-shell[4400]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 21:34:39 ibLaptop gnome-shell[4400]: Fontconfig warning: using without calling FcInit()
-Dec 09 21:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesDisplay] is on because it needs an allocation.
-Dec 09 21:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesView] is on because it needs an allocation.
-Dec 09 21:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [Gjs_ui_workspace_Workspace] is on because it needs an allocation.
-Dec 09 21:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 21:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [Gjs_ui_windowPreview_WindowPreview] is on because it needs an allocation.
-Dec 09 21:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 21:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
-Dec 09 21:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [StIcon] is on because it needs an allocation.
-Dec 09 21:34:41 ibLaptop gnome-shell[4400]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 21:34:41 ibLaptop gnome-shell[4400]: GNOME Shell started at Wed Dec 09 2026 21:34:27 GMT+0500 (Pakistan Standard Time)
-Dec 09 21:34:41 ibLaptop gnome-shell[4400]: Registering session with GDM
-Dec 09 21:34:52 ibLaptop gnome-shell[4400]: Error connecting to the screencast service
-Dec 09 21:36:51 ibLaptop gnome-shell[4400]: [rice-top-bar@ib-hussain] enabling
-Dec 09 21:36:51 ibLaptop gnome-shell[4400]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
-Dec 09 21:36:51 ibLaptop gnome-shell[4400]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
-Dec 09 21:36:51 ibLaptop gnome-shell[4400]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
-Dec 09 21:36:51 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 21:36:51 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 21:36:52 ibLaptop gnome-shell[4400]: Launching DING process
-Dec 09 21:36:53 ibLaptop gnome-shell[4400]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
-Dec 09 21:36:54 ibLaptop gnome-shell[4400]: DING: Detected async api for thumbnails
-Dec 09 21:36:55 ibLaptop gnome-shell[4400]: DING: ** Message: 21:36:55.838: Connecting to org.freedesktop.Tracker3.Miner.Files
-Dec 09 21:36:56 ibLaptop gnome-shell[4400]: DING: Gjs-Console-Message: 21:36:56.750: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 21:36:57 ibLaptop gnome-shell[4400]: DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
-Dec 09 21:36:57 ibLaptop gnome-shell[4400]: DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
-Dec 09 21:36:57 ibLaptop gnome-shell[4400]: DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
-Dec 09 21:36:57 ibLaptop gnome-shell[4400]: DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
-Dec 09 21:36:57 ibLaptop gnome-shell[4400]: DING: GNOME nautilus 48.4.1
-Dec 09 21:36:58 ibLaptop gnome-shell[4400]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 21:37:00 ibLaptop gnome-shell[4400]: DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
-Dec 09 21:37:38 ibLaptop gnome-shell[4400]: Settings schema 'org.gnome.shell.extensions.dash-to-dock' is not installed
-Dec 09 21:37:38 ibLaptop gnome-shell[4400]: == Stack trace for context 0x5cc8b90604a0 ==
-Dec 09 21:37:38 ibLaptop gnome-shell[4400]: #0   5cc8b9177ec0 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/lib/dock.js:83 (286e92932290 @ 616)
-Dec 09 21:37:38 ibLaptop gnome-shell[4400]: #1   5cc8b9177e18 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/extension.js:6 (55e722a8c90 @ 43)
-Dec 09 21:37:38 ibLaptop gnome-shell[4400]: #2   7ffeccc0a7d0 b   resource:///org/gnome/shell/ui/extensionSystem.js:266 (87bf571fba0 @ 423)
-Dec 09 21:37:38 ibLaptop gnome-shell[4400]: #3   7ffeccc0a870 b   self-hosted:804 (87bf57f9d80 @ 15)
-Dec 09 21:37:38 ibLaptop gnome-shell[4400]: #4   5cc8b9177d88 i   resource:///org/gnome/shell/ui/init.js:21 (55e7227ea60 @ 48)
-Dec 09 21:37:43 ibLaptop systemd-coredump[6966]: Process 4400 (gnome-shell) of user 1000 dumped core.
-                                                 #2  0x00005cc8849b511e n/a (/usr/bin/gnome-shell + 0x311e)
-                                                 #50 0x00005cc8849b4568 n/a (/usr/bin/gnome-shell + 0x2568)
-                                                 #53 0x00005cc8849b49d5 n/a (/usr/bin/gnome-shell + 0x29d5)
-Dec 09 21:37:43 ibLaptop systemd[4225]: Disable GNOME Shell extensions after failure was skipped because of an unmet condition check (ConditionPathExists=/run/user/1000/gnome-shell-disable-extensions).
-Dec 09 21:37:43 ibLaptop gnome-shell[7010]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 21:37:44 ibLaptop gnome-shell[7075]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 21:37:44 ibLaptop gnome-shell[7075]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 21:37:45 ibLaptop gnome-shell[7010]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 21:37:46 ibLaptop gnome-shell[7010]: Will monitor session 7
-Dec 09 21:37:47 ibLaptop gnome-shell[7010]: Settings schema 'org.gnome.shell.extensions.dash-to-dock' is not installed
-Dec 09 21:37:47 ibLaptop gnome-shell[7010]: == Stack trace for context 0x5cc139087520 ==
-Dec 09 21:37:47 ibLaptop gnome-shell[7010]: #0   5cc13919f4b8 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/lib/dock.js:83 (11906f556650 @ 616)
-Dec 09 21:37:47 ibLaptop gnome-shell[7010]: #1   5cc13919f410 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/extension.js:6 (35116984a60 @ 43)
-Dec 09 21:37:47 ibLaptop gnome-shell[7010]: #2   5cc13919f368 i   resource:///org/gnome/shell/ui/extensionSystem.js:266 (3bc71ce1cba0 @ 423)
-Dec 09 21:37:47 ibLaptop gnome-shell[7010]: #3   5cc13919f2a8 i   resource:///org/gnome/shell/ui/extensionSystem.js:433 (3bc71ce1cfb0 @ 476)
-Dec 09 21:37:47 ibLaptop gnome-shell[7010]: #4   5cc13919f208 i   self-hosted:1429 (35116929150 @ 30)
-Dec 09 21:37:47 ibLaptop gnome-shell[7010]: #5   7ffc37995130 b   self-hosted:804 (3bc71cef7d80 @ 15)
-Dec 09 21:37:47 ibLaptop gnome-shell[7010]: #6   5cc13919f178 i   resource:///org/gnome/shell/ui/init.js:21 (687fb97ea60 @ 48)
-Dec 09 21:37:49 ibLaptop systemd-coredump[7122]: Process 7010 (gnome-shell) of user 1000 dumped core.
-                                                 #2  0x00005cc134ecc11e n/a (/usr/bin/gnome-shell + 0x311e)
-                                                 #49 0x00005cc134ecb568 n/a (/usr/bin/gnome-shell + 0x2568)
-                                                 #52 0x00005cc134ecb9d5 n/a (/usr/bin/gnome-shell + 0x29d5)
-Dec 09 21:37:50 ibLaptop gnome-shell[7176]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 21:37:51 ibLaptop gnome-shell[7198]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 21:37:51 ibLaptop gnome-shell[7198]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 21:37:52 ibLaptop gnome-shell[7176]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 21:37:53 ibLaptop gnome-shell[7176]: Failed to create file /run/user/1000/gnome-shell-disable-extensions: Error opening file “/run/user/1000/gnome-shell-disable-extensions”: File exists
-Dec 09 21:37:54 ibLaptop gnome-shell[7176]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 21:37:54 ibLaptop gnome-shell[7176]: Will monitor session 7
-Dec 09 21:37:56 ibLaptop gnome-shell[7176]: Fontconfig warning: using without calling FcInit()
-Dec 09 21:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesDisplay] is on because it needs an allocation.
-Dec 09 21:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesView] is on because it needs an allocation.
-Dec 09 21:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [Gjs_ui_workspace_Workspace] is on because it needs an allocation.
-Dec 09 21:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 21:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [Gjs_ui_windowPreview_WindowPreview] is on because it needs an allocation.
-Dec 09 21:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 21:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
-Dec 09 21:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [StIcon] is on because it needs an allocation.
-Dec 09 21:37:58 ibLaptop gnome-shell[7176]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 21:37:58 ibLaptop gnome-shell[7176]: GNOME Shell started at Wed Dec 09 2026 21:37:53 GMT+0500 (Pakistan Standard Time)
-Dec 09 21:37:58 ibLaptop gnome-shell[7176]: Registering session with GDM
-Dec 09 21:38:17 ibLaptop gnome-shell[7176]: Error connecting to the screencast service
-Dec 09 21:43:41 ibLaptop gnome-shell[7176]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/arch-linux-1920-x-1080-wallpaper-xw0szpochzcu0gml.jpg': Unrecognized image file format
-Dec 09 21:44:59 ibLaptop gnome-shell[7176]: Owner of volume monitor org.gtk.vfs.MTPVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 21:44:59 ibLaptop gnome-shell[7176]: Owner of volume monitor org.gtk.vfs.UDisks2VolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 21:44:59 ibLaptop gnome-shell[7176]: Owner of volume monitor org.gtk.vfs.AfcVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 21:44:59 ibLaptop gnome-shell[7176]: Owner of volume monitor org.gtk.vfs.GPhoto2VolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 21:44:59 ibLaptop gnome-shell[7176]: Shutting down GNOME Shell
-Dec 09 21:45:00 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 21:45:00 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 21:45:01 ibLaptop gnome-shell-calendar-server[4479]: gnome-shell-calendar-server[4479]: Lost (or failed to acquire) the name org.gnome.Shell.CalendarServer - exiting
-Dec 09 21:46:54 ibLaptop gnome-shell[10200]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 21:46:56 ibLaptop gnome-shell[10230]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 21:46:56 ibLaptop gnome-shell[10230]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 21:46:57 ibLaptop gnome-shell[10200]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 21:46:59 ibLaptop gnome-shell[10200]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 21:46:59 ibLaptop gnome-shell[10200]: Will monitor session 11
-Dec 09 21:47:08 ibLaptop gnome-shell[10200]: Fontconfig warning: using without calling FcInit()
-Dec 09 21:47:09 ibLaptop gnome-shell[10200]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 21:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesDisplay] is on because it needs an allocation.
-Dec 09 21:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesView] is on because it needs an allocation.
-Dec 09 21:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [Gjs_ui_workspace_Workspace] is on because it needs an allocation.
-Dec 09 21:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 21:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [Gjs_ui_windowPreview_WindowPreview] is on because it needs an allocation.
-Dec 09 21:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 21:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
-Dec 09 21:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [StIcon] is on because it needs an allocation.
-Dec 09 21:47:10 ibLaptop gnome-shell[10200]: GNOME Shell started at Wed Dec 09 2026 21:46:57 GMT+0500 (Pakistan Standard Time)
-Dec 09 21:47:10 ibLaptop gnome-shell[10200]: Registering session with GDM
-Dec 09 21:47:22 ibLaptop gnome-shell[10200]: Error connecting to the screencast service
-Dec 09 21:48:10 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] enabling
-Dec 09 21:48:10 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
-Dec 09 21:48:10 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
-Dec 09 21:48:10 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
-Dec 09 21:48:10 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 21:48:10 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 21:48:10 ibLaptop gnome-shell[10200]: Launching DING process
-Dec 09 21:48:11 ibLaptop gnome-shell[10200]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
-Dec 09 21:48:12 ibLaptop gnome-shell[10200]: DING: Detected async api for thumbnails
-Dec 09 21:48:13 ibLaptop gnome-shell[10200]: DING: Gjs-Console-Message: 21:48:13.290: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 21:48:13 ibLaptop gnome-shell[10200]: DING: ** Message: 21:48:13.320: Connecting to org.freedesktop.Tracker3.Miner.Files
-Dec 09 21:48:13 ibLaptop gnome-shell[10200]: DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
-Dec 09 21:48:14 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
-Dec 09 21:48:14 ibLaptop gnome-shell[10200]: DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
-Dec 09 21:48:14 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
-Dec 09 21:48:14 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
-Dec 09 21:48:14 ibLaptop gnome-shell[10200]: DING: GNOME nautilus 48.4.1
-Dec 09 21:52:52 ibLaptop gnome-shell[10200]: Type interface of property Clutter.BrightnessContrastEffect::brightness does not match type gfloat of first argument of setter set_brightness. Falling back to slow path
-Dec 09 21:53:39 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/arch-linux-1920-x-1080-wallpaper-xw0szpochzcu0gml.jpg': Unrecognized image file format
-Dec 09 21:57:23 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 21:57:52 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 21:57:52 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 21:57:54 ibLaptop gnome-shell[10200]: Couldn't parse family in font property
-Dec 09 21:57:57 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023639_347.webp': Unrecognized image file format
-Dec 09 21:58:03 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023801_655.webp': Unrecognized image file format
-Dec 09 21:58:08 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023959_361.webp': Unrecognized image file format
-Dec 09 22:00:39 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:00:39 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:00:39 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:00:39 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:00:43 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:00:43 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:00:51 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:00:51 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:00:54 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:03:17 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 22:03:32 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowGroup] is on because it needs an allocation.
-Dec 09 22:03:32 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:03:32 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:03:40 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:03:40 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:03:42 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:03:42 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:04:17 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 22:04:17 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 22:04:18 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 22:04:18 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 22:04:18 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 22:04:18 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 22:04:25 ibLaptop gnome-shell[10200]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 22:08:29 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 22:08:29 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 22:08:30 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 22:08:30 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 22:08:36 ibLaptop gnome-shell[10200]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 22:09:01 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 22:09:26 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowGroup] is on because it needs an allocation.
-Dec 09 22:09:26 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:09:26 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:09:39 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] panel inline style changed after enable; leaving the newer style intact
-Dec 09 22:09:39 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] disabled
-Dec 09 22:09:39 ibLaptop gnome-shell[10200]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
-Dec 09 22:09:39 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:09:39 ibLaptop gnome-shell[10200]: Launching DING process
-Dec 09 22:09:41 ibLaptop gnome-shell[10200]: DING: Detected async api for thumbnails
-Dec 09 22:09:41 ibLaptop gnome-shell[10200]: DING: Gjs-Console-Message: 22:09:41.256: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 22:09:41 ibLaptop gnome-shell[10200]: DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
-Dec 09 22:09:41 ibLaptop gnome-shell[10200]: DING: ** Message: 22:09:41.400: Connecting to org.freedesktop.Tracker3.Miner.Files
-Dec 09 22:09:43 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
-Dec 09 22:09:43 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
-Dec 09 22:09:43 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
-Dec 09 22:09:43 ibLaptop gnome-shell[10200]: DING: GNOME nautilus 48.4.1
-Dec 09 22:09:43 ibLaptop gnome-shell[10200]: DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
-Dec 09 22:09:48 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:09:48 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] enabling
-Dec 09 22:09:48 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:09:48 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
-Dec 09 22:09:48 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:09:48 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
-Dec 09 22:09:48 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:09:48 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
-Dec 09 22:09:51 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] disabled
-Dec 09 22:09:51 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:10:01 ibLaptop gnome-shell[10200]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
-Dec 09 22:10:01 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:10:11 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:10:11 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:10:14 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:10:44 ibLaptop gnome-shell[10200]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
-Dec 09 22:10:44 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:10:46 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:10:48 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:10:58 ibLaptop gnome-shell[10200]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
-Dec 09 22:10:58 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:10:58 ibLaptop gnome-shell[10200]: Launching DING process
-Dec 09 22:10:59 ibLaptop gnome-shell[10200]: DING: Detected async api for thumbnails
-Dec 09 22:11:00 ibLaptop gnome-shell[10200]: DING: Gjs-Console-Message: 22:11:00.145: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 22:11:00 ibLaptop gnome-shell[10200]: DING: ** Message: 22:11:00.233: Connecting to org.freedesktop.Tracker3.Miner.Files
-Dec 09 22:11:00 ibLaptop gnome-shell[10200]: DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
-Dec 09 22:11:00 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
-Dec 09 22:11:01 ibLaptop gnome-shell[10200]: DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
-Dec 09 22:11:02 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
-Dec 09 22:11:02 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
-Dec 09 22:11:02 ibLaptop gnome-shell[10200]: DING: GNOME nautilus 48.4.1
-Dec 09 22:11:03 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:11:03 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:11:06 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:11:36 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:11:36 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] enabling
-Dec 09 22:11:36 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:11:36 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
-Dec 09 22:11:36 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:11:36 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
-Dec 09 22:11:36 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:11:36 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
-Dec 09 22:12:00 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 22:12:04 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:12:04 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:12:08 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:12:08 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:12:37 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:12:37 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:13:24 ibLaptop gnome-shell[10200]: Couldn't parse family in font property
-Dec 09 22:15:18 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 22:15:56 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 22:16:28 ibLaptop gnome-shell[10200]: DING: Gjs-Console-Message: 22:16:28.203: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 22:16:28 ibLaptop gnome-shell[10200]: DING: Gjs-Console-Message: 22:16:28.610: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 22:16:28 ibLaptop gnome-shell[10200]: DING: Gjs-Console-Message: 22:16:28.883: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 22:16:34 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 22:16:39 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 22:16:39 ibLaptop gnome-shell[10200]: DING: [26018:1209/221639.206667:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1796] vaInitialize failed: unknown libva error
-Dec 09 22:16:42 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:16:42 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:21:36 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:21:36 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:22:30 ibLaptop gnome-shell[10200]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 22:22:32 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/arch-linux-1920-x-1080-wallpaper-xw0szpochzcu0gml.jpg': Unrecognized image file format
-Dec 09 22:22:56 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:22:56 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:23:11 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:23:11 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:23:13 ibLaptop gnome-shell[10200]: Couldn't parse family in font property
-Dec 09 22:23:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:23:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:23:30 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:23:30 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:23:32 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:23:32 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:25:21 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 22:25:26 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:25:26 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:26:07 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 22:26:14 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 22:26:16 ibLaptop gnome-shell[10230]: Fontconfig warning: Directory/file mtime in the future. New fonts may not be detected.
-Dec 09 22:26:17 ibLaptop gnome-shell[10200]: Timelines with detached actors are not supported. macos-dock [StWidget] in animation of duration 1000ms but not on stage.
-Dec 09 22:26:17 ibLaptop gnome-shell[10200]: Couldn't parse family in font property
-Dec 09 22:26:52 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023639_347.webp': Unrecognized image file format
-Dec 09 22:26:53 ibLaptop gnome-shell[10200]: Could not load a pixbuf from icon theme.
-Dec 09 22:26:57 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023801_655.webp': Unrecognized image file format
-Dec 09 22:27:03 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023959_361.webp': Unrecognized image file format
-Dec 09 22:27:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:27:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:27:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:27:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:27:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:27:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:28:11 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 22:28:19 ibLaptop gnome-shell[10200]: DING: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 22:28:19 ibLaptop gnome-shell[10200]: DING: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 22:28:21 ibLaptop gnome-shell[10200]: DING: 22:28:21.4300                  Gdk[34205]: WARNING: Vulkan: Loader Message: setup_loader_term_phys_devs:  Failed to detect any valid GPUs in the current config
-Dec 09 22:28:21 ibLaptop gnome-shell[10200]: DING: 22:28:21.4300                  Gdk[34205]: WARNING: vkEnumeratePhysicalDevices(): Initialization of an object could not be completed for implementation-specific reasons. (VK_ERROR_INITIALIZATION_FAILED) (-3)
-Dec 09 22:28:21 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 22:28:27 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 22:28:31 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:28:31 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:29:19 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 22:29:36 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 22:29:39 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 22:32:03 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:32:03 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:32:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:32:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:32:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:32:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:32:29 ibLaptop gnome-shell[10200]: Unhandled promise rejection. To suppress this warning, add an error handler to your promise chain with .catch() or a try-catch block around your await expression. Stack trace of the failed promise:
-Dec 09 22:32:54 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 22:32:54 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 22:35:54 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 22:35:55 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 22:50:47 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/arch-linux-1920-x-1080-wallpaper-xw0szpochzcu0gml.jpg': Unrecognized image file format
-Dec 09 22:55:02 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023639_347.webp': Unrecognized image file format
-Dec 09 22:55:07 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023801_655.webp': Unrecognized image file format
-Dec 09 22:55:12 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023959_361.webp': Unrecognized image file format
-Dec 09 23:06:00 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 23:06:00 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 23:06:00 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 23:06:01 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 23:06:02 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 23:06:07 ibLaptop gnome-shell[10200]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 23:06:23 ibLaptop gnome-shell[10200]: Timelines with detached actors are not supported. macos-dock [StWidget] in animation of duration 1000ms but not on stage.
-Dec 09 23:07:44 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 23:07:50 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 23:07:52 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 23:07:52 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 23:13:23 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 23:13:23 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 23:14:42 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 23:14:42 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 23:14:53 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 23:14:53 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-ibrahim@ibLaptop{~}: date -u
-Wed Dec  9 06:17:14 PM UTC 2026
-ibrahim@ibLaptop{~}: sudo ln -sf /usr/share/zoneinfo/Pakistan/Karachi /etc/localtime
-ibrahim@ibLaptop{~}: hwclock --systohc
-hwclock: Cannot access the Hardware Clock via any known method.
-hwclock: Use the --verbose option to see the details of our search for an access method.
-ibrahim@ibLaptop{~}: sudo hwclock --systohc
-ibrahim@ibLaptop{~}: date -u
-Wed Dec  9 06:19:38 PM UTC 2026
-ibrahim@ibLaptop{~}: journalctl -r | tail -2
-Dec 09 19:51:10 ibLaptop kernel: Command line: BOOT_IMAGE=/vmlinuz-linux-lts root=UUID=24196d5d-9f32-4924-bcd9-b54e15fb6584 rw loglevel=3 quiet
-Dec 09 19:51:10 ibLaptop kernel: Linux version 6.12.47-1-lts (linux-lts@archlinux) (gcc (GCC) 15.2.1 20250813, GNU ld (GNU Binutils) 2.45.0) #1 SMP PREEMPT_DYNAMIC Fri, 12 Sep 2025 08:06:51 +0000
-ibrahim@ibLaptop{~}: journalctl -r | head -1
-Dec 09 18:19:33 ibLaptop sudo[68104]: pam_unix(sudo:session): session closed for user root
-ibrahim@ibLaptop{~}: journalctl -r | head -2
-Dec 09 18:19:33 ibLaptop sudo[68104]: pam_unix(sudo:session): session closed for user root
-Dec 09 18:19:32 ibLaptop sudo[68104]: pam_unix(sudo:session): session opened for user root(uid=0) by ibrahim(uid=1000)
-ibrahim@ibLaptop{~}: ^C
-ibrahim@ibLaptop{~}: journalctl -b  --no-pager | grep -iE 'gnome-shell|gsettings|schema|arch-style-dock|segfault|core dumped' Dec 09 16:28:31 ibLaptop gnome-shell[507]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 16:28:37 ibLaptop /usr/lib/gdm-x-session[485]: dbus-daemon[485]: Activating service name='org.a11y.atspi.Registry' requested by ':1.2' (uid=120 pid=507 comm="/usr/bin/gnome-shell")
-Dec 09 16:28:41 ibLaptop gnome-shell[507]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 16:28:42 ibLaptop /usr/lib/gdm-x-session[470]: dbus-daemon[470]: [session uid=120 pid=470 pidfd=5] Activating service name='org.gnome.Shell.Screencast' requested by ':1.5' (uid=120 pid=507 comm="/usr/bin/gnome-shell")
-Dec 09 16:28:43 ibLaptop /usr/lib/gdm-x-session[470]: dbus-daemon[470]: [session uid=120 pid=470 pidfd=5] Activating service name='org.gnome.Shell.Notifications' requested by ':1.5' (uid=120 pid=507 comm="/usr/bin/gnome-shell")
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension appindicatorsupport@rgcjonas.gmail.com already installed in /usr/share/gnome-shell/extensions/appindicatorsupport@rgcjonas.gmail.com. /usr/share/gnome-shell/extensions/appindicatorsupport@rgcjonas.gmail.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension ding@rastersoft.com already installed in /usr/share/gnome-shell/extensions/ding@rastersoft.com. /usr/share/gnome-shell/extensions/ding@rastersoft.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension apps-menu@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/apps-menu@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/apps-menu@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension auto-move-windows@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/auto-move-windows@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/auto-move-windows@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension drive-menu@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/drive-menu@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/drive-menu@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension launch-new-instance@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/launch-new-instance@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/launch-new-instance@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension light-style@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/light-style@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/light-style@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension native-window-placement@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/native-window-placement@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/native-window-placement@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension places-menu@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/places-menu@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/places-menu@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension screenshot-window-sizer@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/screenshot-window-sizer@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/screenshot-window-sizer@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension status-icons@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/status-icons@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/status-icons@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension system-monitor@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/system-monitor@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/system-monitor@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension user-theme@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/user-theme@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/user-theme@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension window-list@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/window-list@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/window-list@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension windowsNavigator@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/windowsNavigator@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/windowsNavigator@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Extension workspace-indicator@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/workspace-indicator@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/workspace-indicator@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:28:43 ibLaptop gnome-shell[507]: Failed to parse saved session file: Failed to open file “/var/lib/gdm/.config/mutter/sessions/1065327b279caad67d179683370927000000000004710000.ms”: No such file or directory
-Dec 09 16:28:45 ibLaptop gnome-shell[507]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 16:28:45 ibLaptop gnome-shell[507]: Will monitor session 1
-Dec 09 16:28:45 ibLaptop polkitd[398]: Registered Authentication Agent for unix-session:1 (system bus name :1.16 [/usr/bin/gnome-shell], object path /org/freedesktop/PolicyKit1/AuthenticationAgent, locale en_US.UTF-8)
-Dec 09 16:28:48 ibLaptop gnome-shell[507]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 16:28:48 ibLaptop gnome-shell[507]: Will monitor session 1
-Dec 09 16:28:48 ibLaptop gnome-shell[507]: Registering session with GDM
-Dec 09 16:29:07 ibLaptop gnome-shell[507]: Error connecting to the screencast service
-Dec 09 16:29:46 ibLaptop gnome-shell[1373]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 16:29:47 ibLaptop gnome-shell[1405]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 16:29:47 ibLaptop gnome-shell[1405]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 16:29:48 ibLaptop gnome-shell[1373]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 16:29:54 ibLaptop gnome-shell[1373]: Will monitor session 3
-Dec 09 16:30:00 ibLaptop gnome-shell[1373]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 16:30:00 ibLaptop polkitd[398]: Registered Authentication Agent for unix-session:3 (system bus name :1.57 [/usr/bin/gnome-shell], object path /org/freedesktop/PolicyKit1/AuthenticationAgent, locale en_US.UTF-8)
-Dec 09 16:30:06 ibLaptop gnome-shell[1373]: Fontconfig warning: using without calling FcInit()
-Dec 09 16:30:13 ibLaptop gnome-shell[1373]: GNOME Shell started at Wed Dec 09 2026 21:29:49 GMT+0500 (Pakistan Standard Time)
-Dec 09 16:30:13 ibLaptop gnome-shell[1373]: Registering session with GDM
-Dec 09 16:30:13 ibLaptop gnome-shell[1373]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 16:30:14 ibLaptop gnome-shell[1373]: Error connecting to the screencast service
-Dec 09 16:30:35 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
-Dec 09 16:30:44 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 16:30:44 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: [rice-top-bar@ib-hussain] enabling
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: Settings schema 'org.gnome.shell.extensions.dash-to-dock' is not installed
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: == Stack trace for context 0x6049fa930510 ==
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: #0   6049faa47fb8 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/lib/dock.js:83 (256f3fea41f0 @ 616)
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: #1   6049faa47f10 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/extension.js:6 (74b9d5ac7e0 @ 43)
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: #2   6049faa47e68 i   resource:///org/gnome/shell/ui/extensionSystem.js:266 (74b9d520ba0 @ 423)
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: #3   6049faa47dc8 i   self-hosted:1429 (2f601a848150 @ 30)
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: #4   7ffe41f3f2b0 b   self-hosted:804 (74b9d5fad80 @ 15)
-Dec 09 16:31:34 ibLaptop gnome-shell[1373]: #5   6049faa47d38 i   resource:///org/gnome/shell/ui/init.js:21 (256f3fe7ea60 @ 48)
-Dec 09 16:31:34 ibLaptop systemd-coredump[3104]: Process 1373 (gnome-shell) of user 1000 terminated abnormally with signal 5/TRAP, processing...
-Dec 09 16:31:49 ibLaptop systemd-coredump[3105]: Process 1373 (gnome-shell) of user 1000 dumped core.
-                                                 #2  0x00006049dacf011e n/a (/usr/bin/gnome-shell + 0x311e)
-                                                 #49 0x00006049dacef568 n/a (/usr/bin/gnome-shell + 0x2568)
-                                                 #52 0x00006049dacef9d5 n/a (/usr/bin/gnome-shell + 0x29d5)
-Dec 09 16:31:49 ibLaptop systemd[931]: Disable GNOME Shell extensions after failure was skipped because of an unmet condition check (ConditionPathExists=/run/user/1000/gnome-shell-disable-extensions).
-Dec 09 16:31:49 ibLaptop gnome-shell[3204]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 16:31:51 ibLaptop gnome-shell[3267]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 16:31:51 ibLaptop gnome-shell[3267]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 16:31:52 ibLaptop gnome-shell[3204]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 16:31:53 ibLaptop gnome-shell[3204]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 16:31:53 ibLaptop gnome-shell[3204]: Will monitor session 3
-Dec 09 16:31:53 ibLaptop polkitd[398]: Registered Authentication Agent for unix-session:3 (system bus name :1.100 [/usr/bin/gnome-shell], object path /org/freedesktop/PolicyKit1/AuthenticationAgent, locale en_US.UTF-8)
-Dec 09 16:31:53 ibLaptop gnome-shell[3204]: Settings schema 'org.gnome.shell.extensions.dash-to-dock' is not installed
-Dec 09 16:31:53 ibLaptop gnome-shell[3204]: == Stack trace for context 0x5d104d0fcfa0 ==
-Dec 09 16:31:53 ibLaptop gnome-shell[3204]: #0   5d104d1f5158 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/lib/dock.js:83 (3f80223f9330 @ 616)
-Dec 09 16:31:53 ibLaptop gnome-shell[3204]: #1   5d104d1f50b0 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/extension.js:6 (3f80223e5a60 @ 43)
-Dec 09 16:31:53 ibLaptop gnome-shell[3204]: #2   5d104d1f5008 i   resource:///org/gnome/shell/ui/extensionSystem.js:266 (2ad09a2fba0 @ 423)
-Dec 09 16:31:53 ibLaptop gnome-shell[3204]: #3   5d104d1f4f48 i   resource:///org/gnome/shell/ui/extensionSystem.js:433 (2ad09a2ffb0 @ 476)
-Dec 09 16:31:53 ibLaptop gnome-shell[3204]: #4   5d104d1f4ea8 i   self-hosted:1429 (3f8022368150 @ 30)
-Dec 09 16:31:53 ibLaptop gnome-shell[3204]: #5   7fff46fa10d0 b   self-hosted:804 (27a993b10d80 @ 15)
-Dec 09 16:31:53 ibLaptop gnome-shell[3204]: #6   5d104d1f4e18 i   resource:///org/gnome/shell/ui/init.js:21 (163fa5c7ea60 @ 48)
-Dec 09 16:31:53 ibLaptop systemd-coredump[3314]: Process 3204 (gnome-shell) of user 1000 terminated abnormally with signal 5/TRAP, processing...
-Dec 09 16:31:56 ibLaptop systemd-coredump[3315]: Process 3204 (gnome-shell) of user 1000 dumped core.
-                                                 #2  0x00005d1033c1211e n/a (/usr/bin/gnome-shell + 0x311e)
-                                                 #49 0x00005d1033c11568 n/a (/usr/bin/gnome-shell + 0x2568)
-                                                 #52 0x00005d1033c119d5 n/a (/usr/bin/gnome-shell + 0x29d5)
-Dec 09 16:31:56 ibLaptop gnome-shell[3360]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 16:31:57 ibLaptop gnome-shell[3392]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 16:31:57 ibLaptop gnome-shell[3392]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 16:31:58 ibLaptop gnome-shell[3360]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 16:31:58 ibLaptop gnome-shell[3360]: Failed to create file /run/user/1000/gnome-shell-disable-extensions: Error opening file “/run/user/1000/gnome-shell-disable-extensions”: File exists
-Dec 09 16:31:59 ibLaptop gnome-shell[3360]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 16:31:59 ibLaptop gnome-shell[3360]: Will monitor session 3
-Dec 09 16:31:59 ibLaptop polkitd[398]: Registered Authentication Agent for unix-session:3 (system bus name :1.102 [/usr/bin/gnome-shell], object path /org/freedesktop/PolicyKit1/AuthenticationAgent, locale en_US.UTF-8)
-Dec 09 16:32:00 ibLaptop gnome-shell[3360]: Fontconfig warning: using without calling FcInit()
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesDisplay] is on because it needs an allocation.
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesView] is on because it needs an allocation.
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [Gjs_ui_workspace_Workspace] is on because it needs an allocation.
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [Gjs_ui_windowPreview_WindowPreview] is on because it needs an allocation.
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [StIcon] is on because it needs an allocation.
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [Gjs_ui_windowPreview_WindowPreview] is on because it needs an allocation.
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [StIcon] is on because it needs an allocation.
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: GNOME Shell started at Wed Dec 09 2026 21:31:58 GMT+0500 (Pakistan Standard Time)
-Dec 09 16:32:01 ibLaptop gnome-shell[3360]: Registering session with GDM
-Dec 09 16:32:11 ibLaptop gnome-shell[3360]: Owner of volume monitor org.gtk.vfs.AfcVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 16:32:11 ibLaptop gnome-shell[3360]: Owner of volume monitor org.gtk.vfs.MTPVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 16:32:11 ibLaptop gnome-shell[3360]: Owner of volume monitor org.gtk.vfs.GPhoto2VolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 16:32:11 ibLaptop gnome-shell[3360]: Owner of volume monitor org.gtk.vfs.UDisks2VolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 16:32:12 ibLaptop gnome-shell[3360]: Shutting down GNOME Shell
-Dec 09 16:32:12 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 16:32:12 ibLaptop gnome-shell[3360]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 16:32:13 ibLaptop gnome-shell-calendar-server[1491]: gnome-shell-calendar-server[1491]: Lost (or failed to acquire) the name org.gnome.Shell.CalendarServer - exiting
-Dec 09 16:34:08 ibLaptop gnome-shell[3827]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 16:34:09 ibLaptop /usr/lib/gdm-x-session[3805]: dbus-daemon[3805]: Activating service name='org.a11y.atspi.Registry' requested by ':1.2' (uid=120 pid=3827 comm="/usr/bin/gnome-shell")
-Dec 09 16:34:09 ibLaptop gnome-shell[3827]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 16:34:09 ibLaptop /usr/lib/gdm-x-session[3790]: dbus-daemon[3790]: [session uid=120 pid=3790 pidfd=5] Activating service name='org.gnome.Shell.Screencast' requested by ':1.5' (uid=120 pid=3827 comm="/usr/bin/gnome-shell")
-Dec 09 16:34:10 ibLaptop /usr/lib/gdm-x-session[3790]: dbus-daemon[3790]: [session uid=120 pid=3790 pidfd=5] Activating service name='org.gnome.Shell.Notifications' requested by ':1.5' (uid=120 pid=3827 comm="/usr/bin/gnome-shell")
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension appindicatorsupport@rgcjonas.gmail.com already installed in /usr/share/gnome-shell/extensions/appindicatorsupport@rgcjonas.gmail.com. /usr/share/gnome-shell/extensions/appindicatorsupport@rgcjonas.gmail.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension ding@rastersoft.com already installed in /usr/share/gnome-shell/extensions/ding@rastersoft.com. /usr/share/gnome-shell/extensions/ding@rastersoft.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension apps-menu@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/apps-menu@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/apps-menu@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension auto-move-windows@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/auto-move-windows@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/auto-move-windows@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension drive-menu@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/drive-menu@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/drive-menu@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension launch-new-instance@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/launch-new-instance@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/launch-new-instance@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension light-style@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/light-style@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/light-style@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension native-window-placement@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/native-window-placement@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/native-window-placement@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension places-menu@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/places-menu@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/places-menu@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension screenshot-window-sizer@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/screenshot-window-sizer@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/screenshot-window-sizer@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension status-icons@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/status-icons@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/status-icons@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension system-monitor@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/system-monitor@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/system-monitor@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension user-theme@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/user-theme@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/user-theme@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension window-list@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/window-list@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/window-list@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension windowsNavigator@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/windowsNavigator@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/windowsNavigator@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Extension workspace-indicator@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/workspace-indicator@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/workspace-indicator@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:34:10 ibLaptop gnome-shell[3827]: Failed to parse saved session file: Failed to open file “/var/lib/gdm/.config/mutter/sessions/10ef4023994543900d179683404823284200000037910000.ms”: No such file or directory
-Dec 09 16:34:11 ibLaptop gnome-shell[3827]: Will monitor session 5
-Dec 09 16:34:11 ibLaptop polkitd[398]: Registered Authentication Agent for unix-session:5 (system bus name :1.112 [/usr/bin/gnome-shell], object path /org/freedesktop/PolicyKit1/AuthenticationAgent, locale en_US.UTF-8)
-Dec 09 16:34:11 ibLaptop gnome-shell[3827]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 16:34:13 ibLaptop gnome-shell[3827]: Registering session with GDM
-Dec 09 16:34:16 ibLaptop gnome-shell[3827]: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.Failed: Set global engine failed: Operation was cancelled
-Dec 09 16:34:26 ibLaptop gnome-shell[4400]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 16:34:26 ibLaptop gnome-shell[4430]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 16:34:26 ibLaptop gnome-shell[4430]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 16:34:27 ibLaptop gnome-shell[4400]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 16:34:30 ibLaptop gnome-shell[4400]: Will monitor session 7
-Dec 09 16:34:30 ibLaptop gnome-shell[4400]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 16:34:33 ibLaptop polkitd[398]: Registered Authentication Agent for unix-session:7 (system bus name :1.149 [/usr/bin/gnome-shell], object path /org/freedesktop/PolicyKit1/AuthenticationAgent, locale en_US.UTF-8)
-Dec 09 16:34:34 ibLaptop gnome-shell[3827]: Error connecting to the screencast service
-Dec 09 16:34:39 ibLaptop gnome-shell[4400]: Fontconfig warning: using without calling FcInit()
-Dec 09 16:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesDisplay] is on because it needs an allocation.
-Dec 09 16:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesView] is on because it needs an allocation.
-Dec 09 16:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [Gjs_ui_workspace_Workspace] is on because it needs an allocation.
-Dec 09 16:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 16:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [Gjs_ui_windowPreview_WindowPreview] is on because it needs an allocation.
-Dec 09 16:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 16:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
-Dec 09 16:34:40 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [StIcon] is on because it needs an allocation.
-Dec 09 16:34:41 ibLaptop gnome-shell[4400]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 16:34:41 ibLaptop gnome-shell[4400]: GNOME Shell started at Wed Dec 09 2026 21:34:27 GMT+0500 (Pakistan Standard Time)
-Dec 09 16:34:41 ibLaptop gnome-shell[4400]: Registering session with GDM
-Dec 09 16:34:52 ibLaptop gnome-shell[4400]: Error connecting to the screencast service
-Dec 09 16:36:51 ibLaptop gnome-shell[4400]: [rice-top-bar@ib-hussain] enabling
-Dec 09 16:36:51 ibLaptop gnome-shell[4400]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
-Dec 09 16:36:51 ibLaptop gnome-shell[4400]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
-Dec 09 16:36:51 ibLaptop gnome-shell[4400]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
-Dec 09 16:36:51 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 16:36:51 ibLaptop gnome-shell[4400]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 16:36:52 ibLaptop gnome-shell[4400]: Launching DING process
-Dec 09 16:36:53 ibLaptop gnome-shell[4400]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
-Dec 09 16:36:54 ibLaptop gnome-shell[4400]: DING: Detected async api for thumbnails
-Dec 09 16:36:55 ibLaptop gnome-shell[4400]: DING: ** Message: 21:36:55.838: Connecting to org.freedesktop.Tracker3.Miner.Files
-Dec 09 16:36:56 ibLaptop gnome-shell[4400]: DING: Gjs-Console-Message: 21:36:56.750: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 16:36:57 ibLaptop gnome-shell[4400]: DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
-Dec 09 16:36:57 ibLaptop gnome-shell[4400]: DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
-Dec 09 16:36:57 ibLaptop gnome-shell[4400]: DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
-Dec 09 16:36:57 ibLaptop gnome-shell[4400]: DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
-Dec 09 16:36:57 ibLaptop gnome-shell[4400]: DING: GNOME nautilus 48.4.1
-Dec 09 16:36:58 ibLaptop gnome-shell[4400]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 16:37:00 ibLaptop gnome-shell[4400]: DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
-Dec 09 16:37:38 ibLaptop gnome-shell[4400]: Settings schema 'org.gnome.shell.extensions.dash-to-dock' is not installed
-Dec 09 16:37:38 ibLaptop gnome-shell[4400]: == Stack trace for context 0x5cc8b90604a0 ==
-Dec 09 16:37:38 ibLaptop gnome-shell[4400]: #0   5cc8b9177ec0 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/lib/dock.js:83 (286e92932290 @ 616)
-Dec 09 16:37:38 ibLaptop gnome-shell[4400]: #1   5cc8b9177e18 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/extension.js:6 (55e722a8c90 @ 43)
-Dec 09 16:37:38 ibLaptop gnome-shell[4400]: #2   7ffeccc0a7d0 b   resource:///org/gnome/shell/ui/extensionSystem.js:266 (87bf571fba0 @ 423)
-Dec 09 16:37:38 ibLaptop gnome-shell[4400]: #3   7ffeccc0a870 b   self-hosted:804 (87bf57f9d80 @ 15)
-Dec 09 16:37:38 ibLaptop gnome-shell[4400]: #4   5cc8b9177d88 i   resource:///org/gnome/shell/ui/init.js:21 (55e7227ea60 @ 48)
-Dec 09 16:37:38 ibLaptop systemd-coredump[6960]: Process 4400 (gnome-shell) of user 1000 terminated abnormally with signal 5/TRAP, processing...
-Dec 09 16:37:43 ibLaptop systemd-coredump[6966]: Process 4400 (gnome-shell) of user 1000 dumped core.
-                                                 #2  0x00005cc8849b511e n/a (/usr/bin/gnome-shell + 0x311e)
-                                                 #50 0x00005cc8849b4568 n/a (/usr/bin/gnome-shell + 0x2568)
-                                                 #53 0x00005cc8849b49d5 n/a (/usr/bin/gnome-shell + 0x29d5)
-Dec 09 16:37:43 ibLaptop systemd[4225]: Disable GNOME Shell extensions after failure was skipped because of an unmet condition check (ConditionPathExists=/run/user/1000/gnome-shell-disable-extensions).
-Dec 09 16:37:43 ibLaptop gnome-shell[7010]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 16:37:44 ibLaptop gnome-shell[7075]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 16:37:44 ibLaptop gnome-shell[7075]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 16:37:45 ibLaptop gnome-shell[7010]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 16:37:46 ibLaptop gnome-shell[7010]: Will monitor session 7
-Dec 09 16:37:46 ibLaptop polkitd[398]: Registered Authentication Agent for unix-session:7 (system bus name :1.195 [/usr/bin/gnome-shell], object path /org/freedesktop/PolicyKit1/AuthenticationAgent, locale en_US.UTF-8)
-Dec 09 16:37:47 ibLaptop gnome-shell[7010]: Settings schema 'org.gnome.shell.extensions.dash-to-dock' is not installed
-Dec 09 16:37:47 ibLaptop gnome-shell[7010]: == Stack trace for context 0x5cc139087520 ==
-Dec 09 16:37:47 ibLaptop gnome-shell[7010]: #0   5cc13919f4b8 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/lib/dock.js:83 (11906f556650 @ 616)
-Dec 09 16:37:47 ibLaptop gnome-shell[7010]: #1   5cc13919f410 i   file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/extension.js:6 (35116984a60 @ 43)
-Dec 09 16:37:47 ibLaptop gnome-shell[7010]: #2   5cc13919f368 i   resource:///org/gnome/shell/ui/extensionSystem.js:266 (3bc71ce1cba0 @ 423)
-Dec 09 16:37:47 ibLaptop gnome-shell[7010]: #3   5cc13919f2a8 i   resource:///org/gnome/shell/ui/extensionSystem.js:433 (3bc71ce1cfb0 @ 476)
-Dec 09 16:37:47 ibLaptop gnome-shell[7010]: #4   5cc13919f208 i   self-hosted:1429 (35116929150 @ 30)
-Dec 09 16:37:47 ibLaptop gnome-shell[7010]: #5   7ffc37995130 b   self-hosted:804 (3bc71cef7d80 @ 15)
-Dec 09 16:37:47 ibLaptop gnome-shell[7010]: #6   5cc13919f178 i   resource:///org/gnome/shell/ui/init.js:21 (687fb97ea60 @ 48)
-Dec 09 16:37:47 ibLaptop systemd-coredump[7121]: Process 7010 (gnome-shell) of user 1000 terminated abnormally with signal 5/TRAP, processing...
-Dec 09 16:37:49 ibLaptop systemd-coredump[7122]: Process 7010 (gnome-shell) of user 1000 dumped core.
-                                                 #2  0x00005cc134ecc11e n/a (/usr/bin/gnome-shell + 0x311e)
-                                                 #49 0x00005cc134ecb568 n/a (/usr/bin/gnome-shell + 0x2568)
-                                                 #52 0x00005cc134ecb9d5 n/a (/usr/bin/gnome-shell + 0x29d5)
-Dec 09 16:37:50 ibLaptop gnome-shell[7176]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 16:37:51 ibLaptop gnome-shell[7198]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 16:37:51 ibLaptop gnome-shell[7198]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 16:37:52 ibLaptop gnome-shell[7176]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 16:37:53 ibLaptop gnome-shell[7176]: Failed to create file /run/user/1000/gnome-shell-disable-extensions: Error opening file “/run/user/1000/gnome-shell-disable-extensions”: File exists
-Dec 09 16:37:54 ibLaptop gnome-shell[7176]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 16:37:54 ibLaptop gnome-shell[7176]: Will monitor session 7
-Dec 09 16:37:55 ibLaptop polkitd[398]: Registered Authentication Agent for unix-session:7 (system bus name :1.197 [/usr/bin/gnome-shell], object path /org/freedesktop/PolicyKit1/AuthenticationAgent, locale en_US.UTF-8)
-Dec 09 16:37:56 ibLaptop gnome-shell[7176]: Fontconfig warning: using without calling FcInit()
-Dec 09 16:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesDisplay] is on because it needs an allocation.
-Dec 09 16:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesView] is on because it needs an allocation.
-Dec 09 16:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [Gjs_ui_workspace_Workspace] is on because it needs an allocation.
-Dec 09 16:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 16:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [Gjs_ui_windowPreview_WindowPreview] is on because it needs an allocation.
-Dec 09 16:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 16:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
-Dec 09 16:37:57 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [StIcon] is on because it needs an allocation.
-Dec 09 16:37:58 ibLaptop gnome-shell[7176]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 16:37:58 ibLaptop gnome-shell[7176]: GNOME Shell started at Wed Dec 09 2026 21:37:53 GMT+0500 (Pakistan Standard Time)
-Dec 09 16:37:58 ibLaptop gnome-shell[7176]: Registering session with GDM
-Dec 09 16:38:17 ibLaptop gnome-shell[7176]: Error connecting to the screencast service
-Dec 09 16:41:55 ibLaptop kernel: CPU: 1 UID: 1000 PID: 7176 Comm: gnome-shell Not tainted 6.12.47-1-lts #1 3c7cde91cf1423cd0ebbcecfdf393da770fe0163
-Dec 09 16:43:41 ibLaptop gnome-shell[7176]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/arch-linux-1920-x-1080-wallpaper-xw0szpochzcu0gml.jpg': Unrecognized image file format
-Dec 09 16:44:59 ibLaptop gnome-shell[7176]: Owner of volume monitor org.gtk.vfs.MTPVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 16:44:59 ibLaptop gnome-shell[7176]: Owner of volume monitor org.gtk.vfs.UDisks2VolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 16:44:59 ibLaptop gnome-shell[7176]: Owner of volume monitor org.gtk.vfs.AfcVolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 16:44:59 ibLaptop gnome-shell[7176]: Owner of volume monitor org.gtk.vfs.GPhoto2VolumeMonitor disconnected from the bus; removing drives/volumes/mounts
-Dec 09 16:44:59 ibLaptop gnome-shell[7176]: Shutting down GNOME Shell
-Dec 09 16:45:00 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 16:45:00 ibLaptop gnome-shell[7176]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 16:45:01 ibLaptop gnome-shell-calendar-server[4479]: gnome-shell-calendar-server[4479]: Lost (or failed to acquire) the name org.gnome.Shell.CalendarServer - exiting
-Dec 09 16:45:05 ibLaptop gnome-shell[9598]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 16:45:06 ibLaptop /usr/lib/gdm-x-session[9577]: dbus-daemon[9577]: Activating service name='org.a11y.atspi.Registry' requested by ':1.2' (uid=120 pid=9598 comm="/usr/bin/gnome-shell")
-Dec 09 16:45:06 ibLaptop gnome-shell[9598]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 16:45:07 ibLaptop /usr/lib/gdm-x-session[9562]: dbus-daemon[9562]: [session uid=120 pid=9562 pidfd=5] Activating service name='org.gnome.Shell.Screencast' requested by ':1.4' (uid=120 pid=9598 comm="/usr/bin/gnome-shell")
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension appindicatorsupport@rgcjonas.gmail.com already installed in /usr/share/gnome-shell/extensions/appindicatorsupport@rgcjonas.gmail.com. /usr/share/gnome-shell/extensions/appindicatorsupport@rgcjonas.gmail.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension ding@rastersoft.com already installed in /usr/share/gnome-shell/extensions/ding@rastersoft.com. /usr/share/gnome-shell/extensions/ding@rastersoft.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension apps-menu@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/apps-menu@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/apps-menu@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension auto-move-windows@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/auto-move-windows@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/auto-move-windows@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension drive-menu@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/drive-menu@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/drive-menu@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension launch-new-instance@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/launch-new-instance@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/launch-new-instance@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension light-style@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/light-style@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/light-style@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension native-window-placement@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/native-window-placement@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/native-window-placement@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension places-menu@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/places-menu@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/places-menu@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension screenshot-window-sizer@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/screenshot-window-sizer@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/screenshot-window-sizer@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension status-icons@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/status-icons@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/status-icons@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop /usr/lib/gdm-x-session[9562]: dbus-daemon[9562]: [session uid=120 pid=9562 pidfd=5] Activating service name='org.gnome.Shell.Notifications' requested by ':1.4' (uid=120 pid=9598 comm="/usr/bin/gnome-shell")
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension system-monitor@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/system-monitor@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/system-monitor@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension user-theme@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/user-theme@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/user-theme@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension window-list@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/window-list@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/window-list@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension windowsNavigator@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/windowsNavigator@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/windowsNavigator@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Extension workspace-indicator@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/workspace-indicator@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/workspace-indicator@gnome-shell-extensions.gcampax.github.com will not be loaded
-Dec 09 16:45:07 ibLaptop gnome-shell[9598]: Failed to parse saved session file: Failed to open file “/var/lib/gdm/.config/mutter/sessions/10ec4332101be4c1ce17968347053443500000095630000.ms”: No such file or directory
-Dec 09 16:45:08 ibLaptop gnome-shell[9598]: Will monitor session 9
-Dec 09 16:45:08 ibLaptop gnome-shell[9598]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 16:45:08 ibLaptop polkitd[398]: Registered Authentication Agent for unix-session:9 (system bus name :1.207 [/usr/bin/gnome-shell], object path /org/freedesktop/PolicyKit1/AuthenticationAgent, locale en_US.UTF-8)
-Dec 09 16:45:10 ibLaptop gnome-shell[9598]: Registering session with GDM
-Dec 09 16:45:32 ibLaptop gnome-shell[9598]: Error connecting to the screencast service
-Dec 09 16:46:54 ibLaptop gnome-shell[10200]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
-Dec 09 16:46:56 ibLaptop gnome-shell[10230]: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 16:46:56 ibLaptop gnome-shell[10230]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 16:46:57 ibLaptop gnome-shell[10200]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
-Dec 09 16:46:59 ibLaptop gnome-shell[10200]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
-Dec 09 16:46:59 ibLaptop gnome-shell[10200]: Will monitor session 11
-Dec 09 16:47:05 ibLaptop polkitd[398]: Registered Authentication Agent for unix-session:11 (system bus name :1.244 [/usr/bin/gnome-shell], object path /org/freedesktop/PolicyKit1/AuthenticationAgent, locale en_US.UTF-8)
-Dec 09 16:47:08 ibLaptop gnome-shell[10200]: Fontconfig warning: using without calling FcInit()
-Dec 09 16:47:09 ibLaptop gnome-shell[10200]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 16:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesDisplay] is on because it needs an allocation.
-Dec 09 16:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [Gjs_ui_workspacesView_WorkspacesView] is on because it needs an allocation.
-Dec 09 16:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [Gjs_ui_workspace_Workspace] is on because it needs an allocation.
-Dec 09 16:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 16:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [Gjs_ui_windowPreview_WindowPreview] is on because it needs an allocation.
-Dec 09 16:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
-Dec 09 16:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
-Dec 09 16:47:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [StIcon] is on because it needs an allocation.
-Dec 09 16:47:10 ibLaptop gnome-shell[10200]: GNOME Shell started at Wed Dec 09 2026 21:46:57 GMT+0500 (Pakistan Standard Time)
-Dec 09 16:47:10 ibLaptop gnome-shell[10200]: Registering session with GDM
-Dec 09 16:47:22 ibLaptop gnome-shell[10200]: Error connecting to the screencast service
-Dec 09 16:48:10 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] enabling
-Dec 09 16:48:10 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
-Dec 09 16:48:10 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
-Dec 09 16:48:10 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
-Dec 09 16:48:10 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 16:48:10 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 16:48:10 ibLaptop gnome-shell[10200]: Launching DING process
-Dec 09 16:48:11 ibLaptop gnome-shell[10200]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
-Dec 09 16:48:12 ibLaptop gnome-shell[10200]: DING: Detected async api for thumbnails
-Dec 09 16:48:13 ibLaptop gnome-shell[10200]: DING: Gjs-Console-Message: 21:48:13.290: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 16:48:13 ibLaptop gnome-shell[10200]: DING: ** Message: 21:48:13.320: Connecting to org.freedesktop.Tracker3.Miner.Files
-Dec 09 16:48:13 ibLaptop gnome-shell[10200]: DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
-Dec 09 16:48:14 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
-Dec 09 16:48:14 ibLaptop gnome-shell[10200]: DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
-Dec 09 16:48:14 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
-Dec 09 16:48:14 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
-Dec 09 16:48:14 ibLaptop gnome-shell[10200]: DING: GNOME nautilus 48.4.1
-Dec 09 16:52:52 ibLaptop gnome-shell[10200]: Type interface of property Clutter.BrightnessContrastEffect::brightness does not match type gfloat of first argument of setter set_brightness. Falling back to slow path
-Dec 09 16:53:39 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/arch-linux-1920-x-1080-wallpaper-xw0szpochzcu0gml.jpg': Unrecognized image file format
-Dec 09 16:57:23 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 16:57:52 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 16:57:52 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 16:57:54 ibLaptop gnome-shell[10200]: Couldn't parse family in font property
-Dec 09 16:57:57 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023639_347.webp': Unrecognized image file format
-Dec 09 16:58:03 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023801_655.webp': Unrecognized image file format
-Dec 09 16:58:08 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023959_361.webp': Unrecognized image file format
-Dec 09 17:00:39 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:00:39 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:00:39 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:00:39 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:00:43 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:00:43 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:00:51 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:00:51 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:00:54 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:03:17 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 17:03:32 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowGroup] is on because it needs an allocation.
-Dec 09 17:03:32 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:03:32 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:03:40 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:03:40 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:03:42 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:03:42 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:04:17 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 17:04:17 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 17:04:18 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 17:04:18 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 17:04:18 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 17:04:18 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 17:04:25 ibLaptop gnome-shell[10200]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 17:08:29 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 17:08:29 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 17:08:30 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 17:08:30 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 17:08:36 ibLaptop gnome-shell[10200]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 17:09:01 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 17:09:26 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowGroup] is on because it needs an allocation.
-Dec 09 17:09:26 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:09:26 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:09:39 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] panel inline style changed after enable; leaving the newer style intact
-Dec 09 17:09:39 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] disabled
-Dec 09 17:09:39 ibLaptop gnome-shell[10200]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
-Dec 09 17:09:39 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:09:39 ibLaptop gnome-shell[10200]: Launching DING process
-Dec 09 17:09:41 ibLaptop gnome-shell[10200]: DING: Detected async api for thumbnails
-Dec 09 17:09:41 ibLaptop gnome-shell[10200]: DING: Gjs-Console-Message: 22:09:41.256: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 17:09:41 ibLaptop gnome-shell[10200]: DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
-Dec 09 17:09:41 ibLaptop gnome-shell[10200]: DING: ** Message: 22:09:41.400: Connecting to org.freedesktop.Tracker3.Miner.Files
-Dec 09 17:09:43 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
-Dec 09 17:09:43 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
-Dec 09 17:09:43 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
-Dec 09 17:09:43 ibLaptop gnome-shell[10200]: DING: GNOME nautilus 48.4.1
-Dec 09 17:09:43 ibLaptop gnome-shell[10200]: DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
-Dec 09 17:09:48 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:09:48 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] enabling
-Dec 09 17:09:48 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:09:48 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
-Dec 09 17:09:48 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:09:48 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
-Dec 09 17:09:48 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:09:48 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
-Dec 09 17:09:51 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] disabled
-Dec 09 17:09:51 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:10:01 ibLaptop gnome-shell[10200]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
-Dec 09 17:10:01 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:10:11 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:10:11 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:10:14 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:10:44 ibLaptop gnome-shell[10200]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
-Dec 09 17:10:44 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:10:46 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:10:48 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:10:58 ibLaptop gnome-shell[10200]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
-Dec 09 17:10:58 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:10:58 ibLaptop gnome-shell[10200]: Launching DING process
-Dec 09 17:10:59 ibLaptop gnome-shell[10200]: DING: Detected async api for thumbnails
-Dec 09 17:11:00 ibLaptop gnome-shell[10200]: DING: Gjs-Console-Message: 22:11:00.145: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 17:11:00 ibLaptop gnome-shell[10200]: DING: ** Message: 22:11:00.233: Connecting to org.freedesktop.Tracker3.Miner.Files
-Dec 09 17:11:00 ibLaptop gnome-shell[10200]: DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
-Dec 09 17:11:00 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
-Dec 09 17:11:01 ibLaptop gnome-shell[10200]: DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
-Dec 09 17:11:02 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
-Dec 09 17:11:02 ibLaptop gnome-shell[10200]: DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
-Dec 09 17:11:02 ibLaptop gnome-shell[10200]: DING: GNOME nautilus 48.4.1
-Dec 09 17:11:03 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:11:03 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:11:06 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:11:36 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:11:36 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] enabling
-Dec 09 17:11:36 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:11:36 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
-Dec 09 17:11:36 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:11:36 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
-Dec 09 17:11:36 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:11:36 ibLaptop gnome-shell[10200]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
-Dec 09 17:12:00 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 17:12:04 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:12:04 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:12:08 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:12:08 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:12:37 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:12:37 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:13:24 ibLaptop gnome-shell[10200]: Couldn't parse family in font property
-Dec 09 17:15:18 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 17:15:56 ibLaptop gnome-shell[10200]: Ignoring length property that isn't a number at line 2162, col 24
-Dec 09 17:16:28 ibLaptop gnome-shell[10200]: DING: Gjs-Console-Message: 22:16:28.203: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 17:16:28 ibLaptop gnome-shell[10200]: DING: Gjs-Console-Message: 22:16:28.610: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 17:16:28 ibLaptop gnome-shell[10200]: DING: Gjs-Console-Message: 22:16:28.883: Couldn’t parse bt-connect.desktop as a desktop file, will treat it as a regular file.
-Dec 09 17:16:34 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 17:16:39 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 17:16:39 ibLaptop gnome-shell[10200]: DING: [26018:1209/221639.206667:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1796] vaInitialize failed: unknown libva error
-Dec 09 17:16:42 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:16:42 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:21:36 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:21:36 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:22:30 ibLaptop gnome-shell[10200]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 17:22:32 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/arch-linux-1920-x-1080-wallpaper-xw0szpochzcu0gml.jpg': Unrecognized image file format
-Dec 09 17:22:56 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:22:56 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:23:11 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:23:11 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:23:13 ibLaptop gnome-shell[10200]: Couldn't parse family in font property
-Dec 09 17:23:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:23:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:23:30 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:23:30 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:23:32 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:23:32 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:25:21 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 17:25:26 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:25:26 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:26:07 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 17:26:14 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 17:26:16 ibLaptop gnome-shell[10230]: Fontconfig warning: Directory/file mtime in the future. New fonts may not be detected.
-Dec 09 17:26:17 ibLaptop gnome-shell[10200]: Timelines with detached actors are not supported. macos-dock [StWidget] in animation of duration 1000ms but not on stage.
-Dec 09 17:26:17 ibLaptop gnome-shell[10200]: Couldn't parse family in font property
-Dec 09 17:26:52 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023639_347.webp': Unrecognized image file format
-Dec 09 17:26:53 ibLaptop gnome-shell[10200]: Could not load a pixbuf from icon theme.
-Dec 09 17:26:57 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023801_655.webp': Unrecognized image file format
-Dec 09 17:27:03 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023959_361.webp': Unrecognized image file format
-Dec 09 17:27:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:27:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:27:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:27:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:27:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:27:28 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:28:11 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 17:28:19 ibLaptop gnome-shell[10200]: DING: libEGL warning: DRI3 error: Could not get DRI3 device
-Dec 09 17:28:19 ibLaptop gnome-shell[10200]: DING: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
-Dec 09 17:28:21 ibLaptop gnome-shell[10200]: DING: 22:28:21.4300                  Gdk[34205]: WARNING: Vulkan: Loader Message: setup_loader_term_phys_devs:  Failed to detect any valid GPUs in the current config
-Dec 09 17:28:21 ibLaptop gnome-shell[10200]: DING: 22:28:21.4300                  Gdk[34205]: WARNING: vkEnumeratePhysicalDevices(): Initialization of an object could not be completed for implementation-specific reasons. (VK_ERROR_INITIALIZATION_FAILED) (-3)
-Dec 09 17:28:21 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 17:28:27 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 17:28:31 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:28:31 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:29:19 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 17:29:36 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 17:29:39 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 17:32:03 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:32:03 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:32:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:32:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:32:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:32:09 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:32:29 ibLaptop gnome-shell[10200]: Unhandled promise rejection. To suppress this warning, add an error handler to your promise chain with .catch() or a try-catch block around your await expression. Stack trace of the failed promise:
-Dec 09 17:32:54 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 17:32:54 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 17:35:54 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 17:35:55 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 17:50:47 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/arch-linux-1920-x-1080-wallpaper-xw0szpochzcu0gml.jpg': Unrecognized image file format
-Dec 09 17:55:02 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023639_347.webp': Unrecognized image file format
-Dec 09 17:55:07 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023801_655.webp': Unrecognized image file format
-Dec 09 17:55:12 ibLaptop gnome-shell[10200]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023959_361.webp': Unrecognized image file format
-Dec 09 18:03:55 ibLaptop kernel: watchdog: BUG: soft lockup - CPU#1 stuck for 327s! [gnome-shell:10200]
-Dec 09 18:03:55 ibLaptop kernel: CPU: 1 UID: 1000 PID: 10200 Comm: gnome-shell Not tainted 6.12.47-1-lts #1 3c7cde91cf1423cd0ebbcecfdf393da770fe0163
-Dec 09 18:06:00 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 18:06:00 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 18:06:00 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
-Dec 09 18:06:01 ibLaptop gnome-shell[10200]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
-Dec 09 18:06:02 ibLaptop gnome-shell[10200]: meta_window_stick: assertion '!window->override_redirect' failed
-Dec 09 18:06:07 ibLaptop gnome-shell[10200]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
-Dec 09 18:06:23 ibLaptop gnome-shell[10200]: Timelines with detached actors are not supported. macos-dock [StWidget] in animation of duration 1000ms but not on stage.
-Dec 09 18:07:44 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 18:07:50 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 18:07:52 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 18:07:52 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 18:13:23 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 18:13:23 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 18:14:42 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 18:14:42 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 18:14:53 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 18:14:53 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-Dec 09 18:17:34 ibLaptop systemd[10025]: Started Application launched by gnome-shell.
-Dec 09 18:17:38 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
-Dec 09 18:17:38 ibLaptop gnome-shell[10200]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
-ibrahim@ibLaptop{~}: 
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: 
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: (
+  set -eu
+  git pull --ff-only origin main
+  uuid=arch-style-dock@ib-hussain
+  src="configs/extensions/$uuid"
+  dest="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$uuid"
+  test -f "$src/lib/backdropDamage.js" && test -f "$src/lib/backdropRepair.js" || exit 1
+  test -f "$src/lib/roundedClip.js"
+  glib-compile-schemas --strict --dry-run "$src/schemas"
+  mkdir -p "$dest"
+  rsync -a --delete "$src/" "$dest/"
+  glib-compile-schemas --strict "$dest/schemas"
+)
+From https://github.com/ib-hussain/arch-style-dock-ib-hussain
+ * branch            main       -> FETCH_HEAD
+Already up to date.
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: gnome-shell --version
+GNOME Shell 48.5
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: node --version
+v26.15.0
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: npm --version
+11.21.3
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: make install
+npm run clean
+
+> macos-dock@1.2.11-b clean
+> rm -rf dist
+
+npm run build
+
+> macos-dock@1.2.11-b build
+> node ./node_modules/typescript/bin/tsc
+
+glib-compile-schemas --strict schemas/
+rm -rf /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain
+mkdir -p /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain
+cp -r dist/* /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/
+cp metadata.json /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/
+cp stylesheet.css /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/
+mkdir -p /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/media
+cp media/logo.png /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/media/
+cp -r schemas /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/
+Installed. Log out and back in (Wayland cannot restart the shell), then run: make enable
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: GSETTINGS_SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/schemas" gsettings list-recursively org.gnome.shell.extensions.arch-style-dock
+org.gnome.shell.extensions.arch-style-dock auto-hide false
+org.gnome.shell.extensions.arch-style-dock blur true
+org.gnome.shell.extensions.arch-style-dock reserve-space true
+org.gnome.shell.extensions.arch-style-dock show-apps-button true
+org.gnome.shell.extensions.arch-style-dock show-apps-icon-path ''
+org.gnome.shell.extensions.arch-style-dock show-bin true
+org.gnome.shell.extensions.arch-style-dock show-running-apps true
+org.gnome.shell.extensions.arch-style-dock smooth-zoom false
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: GSETTINGS_SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/schemas" gsettings set org.gnome.shell.extensions.arch-style-dock auto-hide true
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: GSETTINGS_SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/schemas" gsettings set org.gnome.shell.extensions.arch-style-dock reserve-space false
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: make status
+gnome-extensions info arch-style-dock@ib-hussain
+arch-style-dock@ib-hussain
+  Name: MacOS Dock
+  Description: A copy of the macOS dock for GNOME Shell: the same look, the same magnification, the same timing.
+  Path: /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain
+  URL: https://github.com/ib-hussain/arch-style-dock-ib-hussain
+  Version: 17
+  Enabled: Yes
+  State: ACTIVE
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: journalctl -b -o cat /usr/bin/gnome-shell | tail -n 100
+Extension windowsNavigator@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/windowsNavigator@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/windowsNavigator@gnome-shell-extensions.gcampax.github.com will not be loaded
+Extension workspace-indicator@gnome-shell-extensions.gcampax.github.com already installed in /usr/share/gnome-shell/extensions/workspace-indicator@gnome-shell-extensions.gcampax.github.com. /usr/share/gnome-shell/extensions/workspace-indicator@gnome-shell-extensions.gcampax.github.com will not be loaded
+Failed to parse saved session file: Failed to open file “/var/lib/gdm/.config/mutter/sessions/10f1ae21ff56cd951e179736982882333500000250710000.ms”: No such file or directory
+Will monitor session 5
+Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
+Fontconfig warning: using without calling FcInit()
+Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
+Will monitor session 5
+Registering session with GDM
+Error connecting to the screencast service
+Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/arch-linux-1920-x-1080-wallpaper-xw0szpochzcu0gml.jpg': Unrecognized image file format
+loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
+Ignoring length property that isn't a number at line 2162, col 24
+Ignoring length property that isn't a number at line 2162, col 24
+Ignoring length property that isn't a number at line 2162, col 24
+[rice-top-bar@ib-hussain] enabling
+Ignoring length property that isn't a number at line 2162, col 24
+[rice-top-bar@ib-hussain] applied transparent inline style to panelBox
+Ignoring length property that isn't a number at line 2162, col 24
+[rice-top-bar@ib-hussain] applied transparent inline style to panel
+Ignoring length property that isn't a number at line 2162, col 24
+[rice-top-bar@ib-hussain] enabled; transparent panel style is active
+Launching DING process
+Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+DING: Detected async api for thumbnails
+DING: ** Message: 21:29:00.850: Connecting to org.freedesktop.Tracker3.Miner.Files
+DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
+DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
+DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
+X connection to :0 broken (explicit kill or server shutdown).
+DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
+DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
+DING: GNOME nautilus 48.4.1
+Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023639_347.webp': Unrecognized image file format
+Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023801_655.webp': Unrecognized image file format
+Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023959_361.webp': Unrecognized image file format
+Ignoring length property that isn't a number at line 2162, col 24
+Ignoring length property that isn't a number at line 2162, col 24
+Ignoring length property that isn't a number at line 2162, col 24
+Timelines with detached actors are not supported. macos-dock [StWidget] in animation of duration 1000ms but not on stage.
+Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
+Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
+Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
+Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Ignoring length property that isn't a number at line 2162, col 24
+Ignoring length property that isn't a number at line 2162, col 24
+Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
+Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
+Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
+Could not load extension arch-repo: Error: UUID "arch-style-dock@ib-hussain" from metadata.json does not match directory name "arch-repo"
+
+Stack trace:
+  loadExtensionMetadata@resource:///org/gnome/shell/misc/extensionUtils.js:169:15
+  createExtensionObject@resource:///org/gnome/shell/ui/extensionSystem.js:382:47
+  _loadExtensions/extensionObjects<@resource:///org/gnome/shell/ui/extensionSystem.js:730:34
+  _loadExtensions@resource:///org/gnome/shell/ui/extensionSystem.js:714:49
+  async*_enableAllExtensions@resource:///org/gnome/shell/ui/extensionSystem.js:751:48
+  _sessionUpdated@resource:///org/gnome/shell/ui/extensionSystem.js:786:20
+  async*init@resource:///org/gnome/shell/ui/extensionSystem.js:76:14
+  _initializeUI@resource:///org/gnome/shell/ui/main.js:330:22
+  start@resource:///org/gnome/shell/ui/main.js:181:11
+  @resource:///org/gnome/shell/ui/init.js:12:47
+  @resource:///org/gnome/shell/ui/init.js:21:20
+  
+Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
+Will monitor session 3
+[rice-top-bar@ib-hussain] enabling
+[rice-top-bar@ib-hussain] applied transparent inline style to panelBox
+[rice-top-bar@ib-hussain] applied transparent inline style to panel
+[rice-top-bar@ib-hussain] enabled; transparent panel style is active
+Fontconfig warning: using without calling FcInit()
+loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
+GNOME Shell started at Tue Dec 15 2026 21:41:25 GMT+0000 (Coordinated Universal Time)
+Registering session with GDM
+Launching DING process
+DING: Detected async api for thumbnails
+Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
+DING: ** Message: 21:41:30.026: Connecting to org.freedesktop.Tracker3.Miner.Files
+Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
+DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
+DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
+DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
+DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
+DING: GNOME nautilus 48.4.1
+Error connecting to the screencast service
+Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Ignoring length property that isn't a number at line 2162, col 24
+Ignoring length property that isn't a number at line 2162, col 24
+Ignoring length property that isn't a number at line 2162, col 24
+Ignoring length property that isn't a number at line 2162, col 24
+Ignoring length property that isn't a number at line 2162, col 24
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: date
+Tue Dec 15 09:43:57 PM UTC 2026
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: date -u
+Tue Dec 15 09:44:02 PM UTC 2026
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: 
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: journalctl --user -b  --no-pager | grep -iE 'gnome-shell|gsettings|schema|arch-style-dock|segfault|core dumped' 
+Dec 16 01:47:43 ibLaptop gnome-shell[1125]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
+Dec 16 01:47:44 ibLaptop gnome-shell[1161]: libEGL warning: DRI3 error: Could not get DRI3 device
+Dec 16 01:47:44 ibLaptop gnome-shell[1161]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+Dec 16 01:47:46 ibLaptop gnome-shell[1125]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
+Dec 16 01:47:47 ibLaptop gnome-shell[1125]: Could not load extension arch-style-dock-ib-hussain: Error: UUID "arch-style-dock@ib-hussain" from metadata.json does not match directory name "arch-style-dock-ib-hussain"
+Dec 16 01:47:52 ibLaptop gnome-shell[1125]: Will monitor session 3
+Dec 16 01:47:58 ibLaptop gnome-shell[1125]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
+Dec 16 01:47:59 ibLaptop gnome-shell[1125]: Fontconfig warning: using without calling FcInit()
+Dec 16 01:48:02 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] enabling
+Dec 16 01:48:02 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
+Dec 16 01:48:02 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
+Dec 16 01:48:02 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
+Dec 16 01:48:11 ibLaptop gnome-shell[1125]: GNOME Shell started at Tue Dec 15 2026 20:47:47 GMT+0000 (Coordinated Universal Time)
+Dec 16 01:48:11 ibLaptop gnome-shell[1125]: Registering session with GDM
+Dec 16 01:48:11 ibLaptop gnome-shell[1125]: Error connecting to the screencast service
+Dec 16 01:48:12 ibLaptop gnome-shell[1125]: Launching DING process
+Dec 16 01:48:12 ibLaptop gnome-shell-cal[1208]: e_cal_client_set_default_timezone: assertion 'zone != NULL' failed
+Dec 16 01:48:13 ibLaptop gnome-shell-cal[1208]: e_cal_client_set_default_timezone: assertion 'zone != NULL' failed
+Dec 16 01:48:15 ibLaptop gnome-shell[1125]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
+Dec 16 01:48:17 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 01:48:17 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 01:48:17 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 01:48:21 ibLaptop gnome-shell[1125]: DING: Detected async api for thumbnails
+Dec 16 01:48:21 ibLaptop gnome-shell[1125]: DING: ** Message: 20:48:20.945: Connecting to org.freedesktop.Tracker3.Miner.Files
+Dec 16 01:48:22 ibLaptop gnome-shell[1125]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
+Dec 16 01:48:22 ibLaptop gnome-shell[1125]: DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
+Dec 16 01:48:22 ibLaptop gnome-shell[1125]: DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
+Dec 16 01:48:26 ibLaptop gnome-shell[1125]: DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
+Dec 16 01:48:26 ibLaptop gnome-shell[1125]: DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
+Dec 16 01:48:26 ibLaptop gnome-shell[1125]: DING: GNOME nautilus 48.4.1
+Dec 16 01:48:31 ibLaptop gnome-shell[1125]: DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
+Dec 16 01:48:57 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 01:48:57 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 01:49:05 ibLaptop gnome-shell[1125]: DING: [2670:1215/204905.592137:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1796] vaInitialize failed: unknown libva error
+Dec 16 01:49:05 ibLaptop gnome-shell[1125]: DING: [2669:1215/204905.589999:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1796] vaInitialize failed: unknown libva error
+Dec 16 01:49:05 ibLaptop gnome-shell[1125]: DING: [2671:1215/204905.594242:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1796] vaInitialize failed: unknown libva error
+Dec 16 01:49:05 ibLaptop gnome-shell[1125]: DING: [2672:1215/204905.589999:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1796] vaInitialize failed: unknown libva error
+Dec 16 01:49:07 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:06.924Z] [node-compile-cache] main: packaged cache enabled (status: enabled, configured: /usr/share/code/resources/app/node-compile-cache/main, active: /usr/share/code/resources/app/node-compile-cache/main/v24.22.3-x64-c7cbf323)
+Dec 16 01:49:07 ibLaptop gnome-shell[1125]: DING: [2103:1215/204907.593333:ERROR:components/services/storage/service_worker/service_worker_storage.cc:1814] Failed to delete the database: Database IO error
+Dec 16 01:49:07 ibLaptop gnome-shell[1125]: DING: [2444:1215/204907.908775:ERROR:components/services/storage/service_worker/service_worker_storage.cc:1814] Failed to delete the database: Database IO error
+Dec 16 01:49:08 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:08.483Z] StorageMainService: creating application shared storage
+Dec 16 01:49:08 ibLaptop gnome-shell[1125]: DING: [2111:1215/204908.979999:ERROR:components/services/storage/service_worker/service_worker_storage.cc:1814] Failed to delete the database: Database IO error
+Dec 16 01:49:13 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:13.869Z] [shared storage] Creating shared storage database at '/home/ibrahim/.vscode-shared/sharedStorage/state.vscdb' (wasCreated: false)
+Dec 16 01:49:13 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:13.870Z] [shared storage] Initializing fallback application storage (path: /home/ibrahim/.config/Code/User/globalStorage/state.vscdb)
+Dec 16 01:49:13 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 01:49:13 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 01:49:14 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 01:49:14 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 01:49:15 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:15.273Z] [shared storage] Fallback application storage initialized with 120 items
+Dec 16 01:49:23 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:23.013Z] Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:49:23 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:23.013Z] Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:49:27 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:27.041Z] update#setState idle
+Dec 16 01:49:27 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:27.285Z] AgentHostStarter was unable to resolve shell environment Error: Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:49:27 ibLaptop gnome-shell[1125]: DING:     at Timeout.<anonymous> (file:///usr/share/code/resources/app/out/mainImpl.js:242:46634)
+Dec 16 01:49:27 ibLaptop gnome-shell[1125]: DING:     at listOnTimeout (node:internal/timers:685:17)
+Dec 16 01:49:27 ibLaptop gnome-shell[1125]: DING:     at process.processTimers (node:internal/timers:618:7)
+Dec 16 01:49:27 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:27.310Z] AgentHostProcessManager: agent host started
+Dec 16 01:49:36 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:35.993Z] ptyHost was unable to resolve shell environment Error: Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:49:36 ibLaptop gnome-shell[1125]: DING:     at Timeout.<anonymous> (file:///usr/share/code/resources/app/out/mainImpl.js:242:46634)
+Dec 16 01:49:36 ibLaptop gnome-shell[1125]: DING:     at listOnTimeout (node:internal/timers:685:17)
+Dec 16 01:49:36 ibLaptop gnome-shell[1125]: DING:     at process.processTimers (node:internal/timers:618:7)
+Dec 16 01:49:41 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:41.733Z] resolving shell environment failed Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:49:41 ibLaptop gnome-shell[1125]: DING: (node:2111) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Dec 16 01:49:41 ibLaptop gnome-shell[1125]: DING: (Use `code --trace-deprecation ...` to show where the warning was created)
+Dec 16 01:49:45 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:45.983Z] ptyHost was unable to resolve shell environment Error: Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:49:45 ibLaptop gnome-shell[1125]: DING:     at Timeout.<anonymous> (file:///usr/share/code/resources/app/out/mainImpl.js:242:46634)
+Dec 16 01:49:45 ibLaptop gnome-shell[1125]: DING:     at listOnTimeout (node:internal/timers:685:17)
+Dec 16 01:49:45 ibLaptop gnome-shell[1125]: DING:     at process.processTimers (node:internal/timers:618:7)
+Dec 16 01:49:48 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:48.806Z] [AgentHost:stderr] (node:3407) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Dec 16 01:49:48 ibLaptop gnome-shell[1125]: DING: (Use `exe --trace-deprecation ...` to show where the warning was created)
+Dec 16 01:49:52 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:52.806Z] ptyHost was unable to resolve shell environment Error: Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:49:52 ibLaptop gnome-shell[1125]: DING:     at Timeout.<anonymous> (file:///usr/share/code/resources/app/out/mainImpl.js:242:46634)
+Dec 16 01:49:52 ibLaptop gnome-shell[1125]: DING:     at listOnTimeout (node:internal/timers:685:17)
+Dec 16 01:49:52 ibLaptop gnome-shell[1125]: DING:     at process.processTimers (node:internal/timers:618:7)
+Dec 16 01:49:57 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:57.206Z] update#setState checking for updates
+Dec 16 01:49:57 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:49:57.718Z] update#setState idle
+Dec 16 01:50:02 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:50:02.346Z] Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:50:04 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:50:03.131Z] ptyHost was unable to resolve shell environment Error: Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:50:04 ibLaptop gnome-shell[1125]: DING:     at Timeout.<anonymous> (file:///usr/share/code/resources/app/out/mainImpl.js:242:46634)
+Dec 16 01:50:04 ibLaptop gnome-shell[1125]: DING:     at listOnTimeout (node:internal/timers:685:17)
+Dec 16 01:50:04 ibLaptop gnome-shell[1125]: DING:     at process.processTimers (node:internal/timers:618:7)
+Dec 16 01:50:06 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:50:06.839Z] Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:50:10 ibLaptop gnome-shell[1125]: DING: [2670:1215/205009.379999:ERROR:components/viz/service/display/display.cc:273] Frame latency is negative: -0.392 ms
+Dec 16 01:50:17 ibLaptop gnome-shell[1125]: Type interface of property Clutter.BrightnessContrastEffect::brightness does not match type gfloat of first argument of setter set_brightness. Falling back to slow path
+Dec 16 01:51:39 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:51:39.033Z] ptyHost was unable to resolve shell environment Error: Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:51:39 ibLaptop gnome-shell[1125]: DING:     at Timeout.<anonymous> (file:///usr/share/code/resources/app/out/mainImpl.js:242:46634)
+Dec 16 01:51:39 ibLaptop gnome-shell[1125]: DING:     at listOnTimeout (node:internal/timers:685:17)
+Dec 16 01:51:39 ibLaptop gnome-shell[1125]: DING:     at process.processTimers (node:internal/timers:618:7)
+Dec 16 01:51:39 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:51:39.226Z] ptyHost was unable to resolve shell environment Error: Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:51:39 ibLaptop gnome-shell[1125]: DING:     at Timeout.<anonymous> (file:///usr/share/code/resources/app/out/mainImpl.js:242:46634)
+Dec 16 01:51:39 ibLaptop gnome-shell[1125]: DING:     at listOnTimeout (node:internal/timers:685:17)
+Dec 16 01:51:39 ibLaptop gnome-shell[1125]: DING:     at process.processTimers (node:internal/timers:618:7)
+Dec 16 01:51:41 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:51:41.439Z] ptyHost was unable to resolve shell environment Error: Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:51:41 ibLaptop gnome-shell[1125]: DING:     at Timeout.<anonymous> (file:///usr/share/code/resources/app/out/mainImpl.js:242:46634)
+Dec 16 01:51:41 ibLaptop gnome-shell[1125]: DING:     at listOnTimeout (node:internal/timers:685:17)
+Dec 16 01:51:41 ibLaptop gnome-shell[1125]: DING:     at process.processTimers (node:internal/timers:618:7)
+Dec 16 01:51:51 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:51:51.723Z] ptyHost was unable to resolve shell environment Error: Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:51:51 ibLaptop gnome-shell[1125]: DING:     at Timeout.<anonymous> (file:///usr/share/code/resources/app/out/mainImpl.js:242:46634)
+Dec 16 01:51:51 ibLaptop gnome-shell[1125]: DING:     at listOnTimeout (node:internal/timers:685:17)
+Dec 16 01:51:51 ibLaptop gnome-shell[1125]: DING:     at process.processTimers (node:internal/timers:618:7)
+Dec 16 01:52:00 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 01:52:00 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 01:52:10 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 01:52:10 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 01:52:11 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:52:11.259Z] Extension host with pid 3646 exited with code: 0, signal: unknown.
+Dec 16 01:52:12 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:52:12.099Z] Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.
+Dec 16 01:52:20 ibLaptop gnome-shell[1125]: DING: [main 2026-12-15T20:52:20.199Z] Extension host with pid 3645 exited with code: 0, signal: unknown.
+Dec 16 01:52:32 ibLaptop gnome-shell[1125]: Type gint32 of property AccountsService.User::password-mode does not match return type interface of getter get_password_mode. Falling back to slow path
+Dec 16 01:52:33 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] panel inline style changed after enable; leaving the newer style intact
+Dec 16 01:52:33 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] disabled
+Dec 16 01:56:05 ibLaptop gnome-shell[1125]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/arch-linux-1920-x-1080-wallpaper-xw0szpochzcu0gml.jpg': Unrecognized image file format
+Dec 16 02:00:27 ibLaptop gnome-shell[1125]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023639_347.webp': Unrecognized image file format
+Dec 16 02:00:32 ibLaptop gnome-shell[1125]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023801_655.webp': Unrecognized image file format
+Dec 16 02:00:37 ibLaptop gnome-shell[1125]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023959_361.webp': Unrecognized image file format
+Dec 16 02:26:18 ibLaptop gnome-shell[1125]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/arch-linux-1920-x-1080-wallpaper-xw0szpochzcu0gml.jpg': Unrecognized image file format
+Dec 16 02:28:51 ibLaptop gnome-shell[1125]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
+Dec 16 02:28:52 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:28:52 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:28:52 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:28:52 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] enabling
+Dec 16 02:28:52 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:28:53 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
+Dec 16 02:28:53 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:28:53 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
+Dec 16 02:28:53 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:28:53 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
+Dec 16 02:28:57 ibLaptop gnome-shell[1125]: Launching DING process
+Dec 16 02:28:57 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 02:28:57 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 02:28:57 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 02:28:57 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 02:28:57 ibLaptop gnome-shell-cal[1208]: e_cal_client_set_default_timezone: assertion 'zone != NULL' failed
+Dec 16 02:28:57 ibLaptop gnome-shell-cal[1208]: e_cal_client_set_default_timezone: assertion 'zone != NULL' failed
+Dec 16 02:28:57 ibLaptop gnome-shell-cal[1208]: e_cal_client_set_default_timezone: assertion 'zone != NULL' failed
+Dec 16 02:28:57 ibLaptop gnome-shell-cal[1208]: e_cal_client_set_default_timezone: assertion 'zone != NULL' failed
+Dec 16 02:28:59 ibLaptop gnome-shell[1125]: DING: Detected async api for thumbnails
+Dec 16 02:29:00 ibLaptop gnome-shell[1125]: DING: ** Message: 21:29:00.850: Connecting to org.freedesktop.Tracker3.Miner.Files
+Dec 16 02:29:01 ibLaptop gnome-shell[1125]: DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
+Dec 16 02:29:01 ibLaptop gnome-shell[1125]: DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
+Dec 16 02:29:01 ibLaptop gnome-shell[1125]: DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
+Dec 16 02:29:03 ibLaptop gnome-shell[1125]: DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
+Dec 16 02:29:03 ibLaptop gnome-shell[1125]: DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
+Dec 16 02:29:03 ibLaptop gnome-shell[1125]: DING: GNOME nautilus 48.4.1
+Dec 16 02:30:32 ibLaptop gnome-shell[1125]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023639_347.webp': Unrecognized image file format
+Dec 16 02:30:38 ibLaptop gnome-shell[1125]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023801_655.webp': Unrecognized image file format
+Dec 16 02:30:43 ibLaptop gnome-shell[1125]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023959_361.webp': Unrecognized image file format
+Dec 16 02:35:39 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:35:42 ibLaptop systemd[945]: Started Application launched by gnome-shell.
+Dec 16 02:35:45 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:35:45 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:35:45 ibLaptop gnome-shell[1125]: Timelines with detached actors are not supported. macos-dock [StWidget] in animation of duration 1000ms but not on stage.
+Dec 16 02:35:47 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [ClutterClone] is on because it needs an allocation.
+Dec 16 02:35:49 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
+Dec 16 02:35:49 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 16 02:35:50 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
+Dec 16 02:35:50 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 16 02:35:51 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:35:51 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:36:00 ibLaptop gnome-shell[1125]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
+Dec 16 02:36:55 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 02:36:55 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 02:41:19 ibLaptop gnome-shell[1125]: Running GNOME Shell (using mutter 48.5) as a X11 window and compositing manager
+Dec 16 02:41:22 ibLaptop gnome-shell[40561]: libEGL warning: DRI3 error: Could not get DRI3 device
+Dec 16 02:41:22 ibLaptop gnome-shell[40561]: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+Dec 16 02:41:25 ibLaptop gnome-shell[1125]: Unset XDG_SESSION_ID, getCurrentSessionProxy() called outside a user session. Asking logind directly.
+Dec 16 02:41:25 ibLaptop gnome-shell[1125]: Could not load extension arch-repo: Error: UUID "arch-style-dock@ib-hussain" from metadata.json does not match directory name "arch-repo"
+Dec 16 02:41:25 ibLaptop gnome-shell-cal[1208]: e_cal_client_set_default_timezone: assertion 'zone != NULL' failed
+Dec 16 02:41:26 ibLaptop gnome-shell-cal[1208]: e_cal_client_set_default_timezone: assertion 'zone != NULL' failed
+Dec 16 02:41:26 ibLaptop gnome-shell-cal[1208]: e_cal_client_set_default_timezone: assertion 'zone != NULL' failed
+Dec 16 02:41:26 ibLaptop gnome-shell-cal[1208]: e_cal_client_set_default_timezone: assertion 'zone != NULL' failed
+Dec 16 02:41:26 ibLaptop gnome-shell[1125]: Error looking up permission: GDBus.Error:org.freedesktop.portal.Error.NotFound: No entry for geolocation
+Dec 16 02:41:26 ibLaptop gnome-shell[1125]: Will monitor session 3
+Dec 16 02:41:26 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] enabling
+Dec 16 02:41:26 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
+Dec 16 02:41:26 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
+Dec 16 02:41:26 ibLaptop gnome-shell[1125]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
+Dec 16 02:41:26 ibLaptop gnome-shell[1125]: Fontconfig warning: using without calling FcInit()
+Dec 16 02:41:27 ibLaptop gnome-shell[1125]: loading user theme: /home/ibrahim/.themes/MacTahoe-Dark-blue/gnome-shell/gnome-shell.css
+Dec 16 02:41:28 ibLaptop gnome-shell[1125]: GNOME Shell started at Tue Dec 15 2026 21:41:25 GMT+0000 (Coordinated Universal Time)
+Dec 16 02:41:28 ibLaptop gnome-shell[1125]: Registering session with GDM
+Dec 16 02:41:28 ibLaptop gnome-shell[1125]: Launching DING process
+Dec 16 02:41:29 ibLaptop gnome-shell[1125]: DING: Detected async api for thumbnails
+Dec 16 02:41:29 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 02:41:29 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 02:41:30 ibLaptop gnome-shell[1125]: DING: DBus interface for Gvfs daemon (org.gtk.vfs.Metadata) is now available.
+Dec 16 02:41:30 ibLaptop gnome-shell[1125]: DING: ** Message: 21:41:30.026: Connecting to org.freedesktop.Tracker3.Miner.Files
+Dec 16 02:41:30 ibLaptop gnome-shell[1125]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
+Dec 16 02:41:31 ibLaptop gnome-shell[1125]: DING: DBus interface for Nautilus-Sushi (org.gnome.NautilusPreviewer) is now available.
+Dec 16 02:41:33 ibLaptop gnome-shell[1125]: DING: DBus interface for File-roller (org.gnome.ArchiveManager1) is now available.
+Dec 16 02:41:33 ibLaptop gnome-shell[1125]: DING: DBus interface for Nautilus (org.gnome.Nautilus.FileOperations2) is now available.
+Dec 16 02:41:33 ibLaptop gnome-shell[1125]: DING: DBus interface for Nautilus (org.freedesktop.FileManager1) is now available.
+Dec 16 02:41:33 ibLaptop gnome-shell[1125]: DING: GNOME nautilus 48.4.1
+Dec 16 02:41:50 ibLaptop gnome-shell[1125]: Error connecting to the screencast service
+Dec 16 02:42:00 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 02:42:00 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 02:42:21 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:42:24 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:42:24 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:42:33 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:42:33 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:45:18 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:45:18 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:45:34 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:45:39 ibLaptop gnome-shell[1125]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
+Dec 16 02:47:50 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 02:47:50 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 02:47:50 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 02:47:50 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 02:48:31 ibLaptop gnome-shell[1125]: Unhandled promise rejection. To suppress this warning, add an error handler to your promise chain with .catch() or a try-catch block around your await expression. Stack trace of the failed promise:
+Dec 16 02:54:25 ibLaptop systemd[945]: Started Application launched by gnome-shell.
+Dec 16 02:54:27 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 02:54:27 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 02:54:37 ibLaptop systemd[945]: Started Application launched by gnome-shell.
+Dec 16 02:54:38 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 02:54:38 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 02:55:35 ibLaptop gnome-shell[1125]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/arch-linux-1920-x-1080-wallpaper-xw0szpochzcu0gml.jpg': Unrecognized image file format
+Dec 16 02:56:40 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 16 02:56:40 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
+Dec 16 02:56:40 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
+Dec 16 02:56:40 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 16 02:56:42 ibLaptop systemd[945]: Started Application launched by gnome-shell.
+Dec 16 02:57:54 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
+Dec 16 02:57:54 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 16 02:57:55 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
+Dec 16 02:57:55 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 16 02:58:00 ibLaptop gnome-shell[1125]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
+Dec 16 02:58:16 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:58:26 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:58:27 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:58:27 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:58:28 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:58:35 ibLaptop gnome-shell[1125]: Unhandled promise rejection. To suppress this warning, add an error handler to your promise chain with .catch() or a try-catch block around your await expression. Stack trace of the failed promise:
+Dec 16 02:58:52 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:59:06 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:59:07 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:59:09 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:59:14 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:59:16 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:59:18 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:59:21 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:59:22 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 02:59:24 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 03:00:04 ibLaptop gnome-shell[1125]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023639_347.webp': Unrecognized image file format
+Dec 16 03:00:09 ibLaptop gnome-shell[1125]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023801_655.webp': Unrecognized image file format
+Dec 16 03:00:15 ibLaptop gnome-shell[1125]: Failed to load background 'file:///home/ibrahim/.local/share/backgrounds/rice/wallpapers/IMG_20211223_023959_361.webp': Unrecognized image file format
+Dec 16 03:00:47 ibLaptop gnome-shell[1125]: meta_window_stick: assertion '!window->override_redirect' failed
+Dec 16 03:00:47 ibLaptop gnome-shell[1125]: meta_window_stick: assertion '!window->override_redirect' failed
+Dec 16 03:01:07 ibLaptop gnome-shell[1125]: DING: [55794:1216/030107.227555:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1796] vaInitialize failed: unknown libva error
+Dec 16 03:01:58 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:01:58 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:03:42 ibLaptop systemd[945]: Started Application launched by gnome-shell.
+Dec 16 03:03:44 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:03:44 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:03:56 ibLaptop systemd[945]: Started Application launched by gnome-shell.
+Dec 16 03:03:58 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:03:58 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:08:19 ibLaptop gnome-shell[1125]: Type interface of property Clutter.BrightnessContrastEffect::brightness does not match type gfloat of first argument of setter set_brightness. Falling back to slow path
+Dec 16 03:10:27 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 03:10:27 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 03:10:28 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider org.gnome.Terminal.desktop: Gio.IOErrorEnum: Cannot invoke method; proxy is for the well-known name org.gnome.Terminal without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag
+Dec 16 03:10:28 ibLaptop gnome-shell[1125]: Received error from D-Bus search provider firefox.desktop: Gio.DBusError: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name is not activatable
+Dec 16 03:10:33 ibLaptop gnome-shell[1125]: Ignoring length property that isn't a number at line 2162, col 24
+Dec 16 03:10:38 ibLaptop gnome-shell[1125]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
+Dec 16 03:11:53 ibLaptop systemd[945]: Started Application launched by gnome-shell.
+Dec 16 03:12:31 ibLaptop systemd[945]: Started Application launched by gnome-shell.
+Dec 16 03:12:57 ibLaptop systemd[945]: Started Application launched by gnome-shell.
+Dec 16 03:13:04 ibLaptop systemd[945]: Started Application launched by gnome-shell.
+Dec 16 03:13:50 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:13:50 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:13:50 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:13:50 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:13:50 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:13:50 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:13:50 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:13:50 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:14:28 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:14:28 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:14:28 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:14:28 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:14:28 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:14:28 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:14:28 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:14:28 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:14:35 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:14:35 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:14:35 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:14:35 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:14:35 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:14:35 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+Dec 16 03:14:35 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+Dec 16 03:14:35 ibLaptop gnome-shell[1125]: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+ibrahim@ibLaptop{~/.local/share/gnome-shell/extensions/arch-repo}: 

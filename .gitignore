@@ -4,6 +4,10 @@ dist-legacy/
 *.js.map
 schemas/*.compiled
 
+# NODE DEPENDENCIES AND FILES
+package-lock.json
+
+
 # Internal docs
 ROADMAP.md
 FEATURES.md
