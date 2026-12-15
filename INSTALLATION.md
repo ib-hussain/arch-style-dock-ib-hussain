@@ -1,10 +1,33 @@
 # Install and use Arch Style Dock (main branch)
 
-The `main` branch builds the custom GNOME Shell extension **`arch-style-dock@ib-hussain`**. Ubuntu's system extension is **`ubuntu-dock@ubuntu.com`** and the experimental native branch installs **`arch-native-dock@ib-hussain`**. A Git branch switch changes your source files, not the extension currently running in GNOME. Run these commands in a normal Ubuntu desktop terminal as your own user; only installing system packages needs `sudo`.
+The `main` branch builds the custom GNOME Shell extension **`arch-style-dock@ib-hussain`**. Ubuntu's system extension is **`ubuntu-dock@ubuntu.com`** and the experimental native branch installs **`arch-native-dock@ib-hussain`**. A Git branch switch changes your source files, not the extension currently running in GNOME. Use your normal GNOME desktop account.
+
+## Arch Linux with archRicePack (GNOME 48 on X11)
+
+To update **only the dock** from an existing [archRicePack](https://github.com/ib-hussain/archRicePack) checkout on `main`, run this in its top directory. This uses the bundled JavaScript and keeps the GNOME 48 metadata. It replaces the files in this one extension directory. Save any local code edits first. No system package changes or full installer run are needed.
+
+```bash
+(
+  set -eu
+  git pull --ff-only origin main
+  uuid=arch-style-dock@ib-hussain
+  src="configs/extensions/$uuid"
+  dest="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$uuid"
+  test -f "$src/lib/backdropDamage.js" && test -f "$src/lib/backdropRepair.js" || exit 1
+  glib-compile-schemas --strict --dry-run "$src/schemas"
+  mkdir -p "$dest"
+  rsync -a --delete "$src/" "$dest/"
+  glib-compile-schemas --strict "$dest/schemas"
+)
+```
+
+Save your work, log out and sign back in to GNOME on X11. Run `gnome-extensions enable arch-style-dock@ib-hussain` and `gnome-extensions info arch-style-dock@ib-hussain`. Check the installed path and active state. With auto-hide enabled and no Ubuntu Dock schema, hold the pointer on the bottom row for a quarter second away from either corner. The dock should stay up as you move along the edge and hide when you move away. The desktop shortcuts remain GNOME's.
+
+To build from **this** repository instead, use the steps below with Git, Make, Node.js 22+, npm and `glib-compile-schemas` already available on Arch. Skip the Ubuntu package command. Both installation methods use the same extension ID.
 
 ## 1. Prepare the checkout
 
-1. Check the desktop: `gnome-shell --version`. This extension's metadata lists GNOME 45–50; the target is GNOME 50.
+1. Check the desktop: `gnome-shell --version`. This extension's metadata lists GNOME 45–50; the two desktop targets here are Arch GNOME 48 on X11 and Ubuntu GNOME 50.
 2. Check Node.js: `node --version`. Use Node.js 22 or later for the included build and tests. Check `npm --version` too.
 3. Install any missing build tools: `sudo apt update && sudo apt install -y git make libglib2.0-bin`. Install Node.js 22 or later if the version check in step 2 is too old.
 4. If you have not cloned the repository, run `git clone https://github.com/ib-hussain/arch-style-dock-ib-hussain.git` and `cd arch-style-dock-ib-hussain`. Otherwise, `cd` into the checkout you already have.

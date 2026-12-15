@@ -1,3 +1,18 @@
+# Outstanding dock work
+
+Updated 2026-12-15 (Pakistan time). Use this list for the next test. The original reports and earlier findings below record how to reproduce the problems. The earlier notes about the Bin copying the browser's twitch and the lack of X11 runs are superseded.
+
+The installer now bundles both blur repairs. GNOME Shell 48.7 on X11 passed the running-dot, hover, overview, toggle and edge checks in [WORKLOG.md](WORKLOG.md#gnome-48-on-x11--2026-12-15). The remaining target is **Arch GNOME 48.5 on X11 with VirtualBox graphics and MacTahoe**. [Install the new runtime and sign in again](INSTALLATION.md#arch-linux-with-archricepack-gnome-48-on-x11) before checking it.
+
+- [ ] Sweep across Files, Ptyxis, VS Code, Chrome and Bin over white, dark and busy backgrounds. Compare blur on and off during movement and after stopping. Look for transient squares, a horizontal band, seams 16 px from either end, sharp corners, ghost dots and a misshapen tooltip arrow. Repeat with Alt+Tab overlapping the glass.
+- [ ] Reopen pinned apps alongside unpinned ones with seven or eight running. Each running icon should have one crisp dot, including the first app. Check the same order, logo, Bin and dots in the app grid.
+- [ ] Dwell at the bottom edge off-centre, travel to an icon, pause on the Bin's right padding, then move away. Check for repeated slides, twitching or high idle CPU. Click the window beside the dock and check fullscreen, overview, disable, re-enable and logout. Review the guest journal using the worklog.
+- [ ] Confirm these changes on Ubuntu with pressure enabled and on the other declared Shell versions before claiming compatibility across GNOME 45–50.
+
+---
+
+## Original requirements, reports and earlier investigation
+
 ### Mandatory Features:
 - Make a whole MacOS Dock based on GNOME that would be an exact replica of the original but it should also keep a little bit of the essence of Windows in there by having the distro icon as the left-most icon as the 'Show Apps' icon. 
 
@@ -52,7 +67,7 @@
 - Go through all the screenshots and see the visual inconsistensies in the dock's implementation. 
 - The logs are present in `PRESENT_LOGS.txt` file with time and the screenshot's names also have the timings of the VM as you can see in the screenshots. `screenshots-of-implementation/VirtualBox_Archlinux_10_12_2026_04_09_19.png` and `screenshots-of-implementation/VirtualBox_Archlinux_10_12_2026_04_09_42.png` carry the timings of my PC as you can see the time in the VM is different and different on the name of the screenshot. Adjust timings please and check accordngly and match with the logs. Then you can accurately see everything.
 
-# Outstanding dock work
+## Earlier checklist before GNOME 48 X11 testing
 
 Updated 2026-12-10 (Pakistan time). These items are based on the Arch GNOME 48.5 X11 VirtualBox captures in `screenshots-of-implementation/` and `PRESENT_LOGS.txt`. The code changes in the latest dock and `archRicePack` commits still need to be installed and checked in GNOME.
 

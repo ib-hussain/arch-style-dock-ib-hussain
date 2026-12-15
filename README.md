@@ -15,7 +15,7 @@ make test
 make install
 ```
 
-Disable the system Ubuntu Dock, log out and back in to load the installed extension on Wayland, then run `make enable`. Check `make status`: its **Path** must be under `~/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/`. Merely checking out a Git branch does not change the extension currently loaded by GNOME.
+On Ubuntu, disable the system Ubuntu Dock. Log out and back in, then run `make enable`. For the prebuilt Arch GNOME 48 copy, see [the archRicePack update instructions](INSTALLATION.md#arch-linux-with-archricepack-gnome-48-on-x11). Check `make status`: its **Path** must be under `~/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/`. Merely checking out a Git branch does not change the extension currently loaded by GNOME.
 
 ## What it does
 
@@ -24,7 +24,7 @@ Disable the system Ubuntu Dock, log out and back in to load the installed extens
 | Layout | Show Apps first, favourites in their GNOME order, unpinned running apps in first-seen order, Bin last. |
 | Appearance | A 60 px high glass dock, 20 px from the bottom edge, 16 px corners, 50 px base icons, rounded backdrop blur, running dots, and tooltips. |
 | Pointer | Magnification and horizontal expansion are calculated from the reference HTML's geometry and transitions. |
-| Auto-hide | When enabled, the dock moves below the display, reveals at the bottom edge using Ubuntu Dock settings when available, and hides after the pointer leaves. |
+| Auto-hide | When enabled, the dock moves below the display, reveals after a 250 ms bottom-edge dwell on X11 without Ubuntu Dock settings, respects those settings when available, and hides after the pointer leaves. |
 | Overview | The same dock actor is moved into the application overview; GNOME's built-in dash is temporarily hidden and restored when this extension disables. |
 | Preferences | Show Apps and its custom image path, running apps, Bin, screen-space reservation, auto-hide, and blur. |
 

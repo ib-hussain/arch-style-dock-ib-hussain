@@ -30,7 +30,17 @@ export class TrashMonitor {
   }
 
   start(): void {
-    const monitor = this.file.monitor_directory(Gio.FileMonitorFlags.NONE, null);
+    // Minimal sessions can lack a GVfs trash backend. Keep the launcher even
+    // when live counts are unavailable and retry when the Bin is enabled again.
+    let monitor: Gio.FileMonitor;
+    try {
+      monitor = this.file.monitor_directory(Gio.FileMonitorFlags.NONE, null);
+    } catch (error) {
+      if (!(error instanceof GLib.Error)) throw error;
+      console.warn(`macos-dock: could not monitor the Bin: ${error.message}`);
+      this.full = false;
+      return;
+    }
     this.monitor = monitor;
     this.monitorId = this.signals.connect(monitor, "changed", () => this.refresh());
     this.refresh();
@@ -57,6 +67,10 @@ export class TrashMonitor {
       GLib.PRIORITY_DEFAULT,
       query,
       (_file, result) => {
+        // Cancellation may arrive after GIO completed but before this callback.
+        // Finish each request, but only publish the current one's result.
+        const current = this.query === query;
+        if (current) this.query = null;
         let count: number;
         try {
           count = this.file.query_info_finish(result).get_attribute_uint32("trash::item-count");
@@ -69,7 +83,7 @@ export class TrashMonitor {
           console.error("macos-dock: could not read the Bin's item count", error);
           return;
         }
-        if (this.query === query) this.query = null;
+        if (!current) return;
         const full = count > 0;
         if (full === this.full) return;
         this.full = full;

@@ -637,6 +637,7 @@ class Barrier {
   destroy() { this.destroyed = true; }
 }
 const Meta = {
+  is_wayland_compositor: () => !world.x11,
   BackendCapabilities: { BARRIERS: 1 },
   BarrierDirection: { NEGATIVE_Y: 1 },
   Barrier,
@@ -1125,6 +1126,7 @@ globalThis.global = {
 /** Back to a fresh session: one 1920x1080 monitor at scale 1, nothing running, nothing pinned, every setting at its default. */
 export function resetWorld() {
   world.clock = 0;
+  world.x11 = false;
   world.pointer = [100, 100];
   world.timelines = [];
   world.barriers = [];

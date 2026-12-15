@@ -245,10 +245,12 @@ test("enable puts the dock on the screen; disable takes all of it away", () => {
 
   assert.equal(layoutManager.chrome.size, 3, "the dock, edge sensor and reserved strip");
   assert.deepEqual(layoutManager.chrome.get(a.root), {
+    affectsInputRegion: false,
     affectsStruts: false,
     trackFullscreen: false,
   });
   assert.deepEqual(layoutManager.chrome.get(a.strut), {
+    affectsInputRegion: false,
     affectsStruts: true,
     trackFullscreen: false,
   });
@@ -267,6 +269,22 @@ test("enable puts the dock on the screen; disable takes all of it away", () => {
   settle();
   extension.disable();
   assert.equal(extension.dock, null);
+  assert.deepEqual(leaks(), []);
+});
+
+test("Shell shutdown drains no dock callbacks after the UI group is destroyed", () => {
+  setup();
+  const window = addWindow(0, 0, 1920, 1080);
+  const extension = enable();
+  favourites.emit("changed");
+  assert.equal(world.idle.size, 1);
+  uiGroup.emit("destroy");
+  assert.equal(runIdle(), 0);
+  assert.deepEqual(window.liveHandlers(), []);
+  window.destroy();
+  completeQueries();
+  assert.deepEqual(leaks(), []);
+  extension.disable();
   assert.deepEqual(leaks(), []);
 });
 
@@ -392,6 +410,46 @@ test("hover: sweeping across the dock, the bin and back stay in step with the mo
 // ---------------------------------------------------------------------------------------------
 // Where and when the dock is on screen
 
+test("a stationary pointer in the Bin's right padding stops requesting frames", () => {
+  const apps = setup();
+  const extension = enable();
+  const a = actors(apps);
+  settle();
+  const bin = extension.dock.model.currentGeometry.items.at(-1).li;
+  for (const inset of [2, 4, 8]) {
+    world.pointer = [Math.floor(bin.x + bin.w - inset), Math.floor(bin.y + bin.h / 2)];
+    a.container.emit("motion-event", motion(...world.pointer));
+    settle(60);
+    assert.equal(a.tooltip.visible, true);
+    assert.equal(a.tooltip.child.text, "Bin");
+    world.pointer = [100, 100];
+    stage.emit("captured-event", motion(...world.pointer));
+    settle(60);
+    assert.equal(a.tooltip.visible, false);
+  }
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("moving a favourite under a stationary pointer transfers focus to the new icon", () => {
+  const apps = setup();
+  const extension = enable();
+  const a = actors(apps);
+  settle();
+  world.pointer = centreOf(apps.files.iconActor);
+  a.container.emit("motion-event", motion(...world.pointer));
+  settle();
+  favourites.apps = [apps.firefox, apps.terminal, apps.files];
+  favourites.emit("changed");
+  runIdle();
+  settle();
+  assert.equal(a.tooltip.child.text, "Firefox");
+  near(apps.firefox.iconActor.sx * ICON_TEXTURE_SIZE, 75, "the new first app is magnified");
+  near(apps.files.iconActor.sx * ICON_TEXTURE_SIZE, 55, "the former first app is two slots away");
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
 test("the same dock is in the overview; fullscreen hides it", () => {
   const apps = setup();
   const extension = enable();
@@ -482,6 +540,77 @@ test("an overview already open receives the dock on enable", () => {
   overview.emit("hidden");
   assert.equal(a.root.visible, true);
   settle();
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("Arch X11 accepts a resting pointer, releases blank space and stops tracking while hidden", () => {
+  world.x11 = true;
+  world.ubuntuSchemaAvailable = false;
+  const apps = setup();
+  settings.set_boolean("auto-hide", true);
+  const behind = addWindow(0, 0, 1920, 1080);
+  const extension = enable();
+  const a = actors(apps);
+  const chrome = name => [...layoutManager.chrome.keys()].find(actor => actor.name === name);
+  const edge = chrome("macos-dock-edge");
+  const input = chrome("macos-dock-input");
+  settle();
+  assert.equal(layoutManager.chrome.get(a.root).affectsInputRegion, false);
+  for (let cycle = 0; cycle < 2; cycle++) {
+    assert.equal(edge.visible, true);
+    assert.equal(input.visible, false);
+    assert.deepEqual(behind.liveHandlers(), []);
+    world.pointer = [1400, 1079];
+    edge.emit("enter-event");
+    pump(100);
+    assert.equal(input.visible, false);
+    pump(160);
+    settle();
+    assert.ok(input.visible && edge.visible);
+    pump(500);
+    assert.equal(input.visible, true, "a pointer parked to one side does not cycle the dock");
+    assert.equal(world.timeouts.size, 0);
+    assert.equal(input.w, a.container.w);
+    assert.equal(input.x, a.root.x + a.container.x);
+    assert.equal(input.y + input.h, 1080);
+    assert.deepEqual(behind.liveHandlers().sort(), ["damaged", "notify"]);
+    world.pointer = [1400, 990];
+    edge.emit("leave-event");
+    pump();
+    pump(210);
+    pump(210);
+    settle();
+  }
+  assert.equal(input.visible, false);
+  assert.deepEqual(behind.liveHandlers(), []);
+  settings.set_boolean("auto-hide", false);
+  settle();
+  assert.equal(input.visible, true);
+  assert.equal(input.h, a.container.h);
+  overview.emit("showing");
+  assert.equal(input.visible, false);
+  overview.emit("hidden");
+  settle();
+  assert.equal(layoutManager.chrome.get(a.root).affectsInputRegion, false);
+  assert.equal(input.visible, true);
+  extension.disable();
+  behind.destroy();
+  assert.deepEqual(leaks(), []);
+});
+
+test("a hidden dock ignores the pointer during an app rebuild", () => {
+  const apps = setup();
+  settings.set_boolean("auto-hide", true);
+  const extension = enable();
+  const a = actors(apps);
+  settle();
+  world.pointer = centreOf(apps.files.iconActor);
+  favourites.emit("changed");
+  runIdle();
+  settle();
+  assert.equal(a.tooltip.visible, false);
+  assert.deepEqual(stage.liveHandlers(), []);
   extension.disable();
   assert.deepEqual(leaks(), []);
 });
@@ -843,6 +972,8 @@ test("a dock that is lifted off the screen is not repainted for what happens beh
   const a = actors(apps);
   settle(); // the glass is drawn, below the output
   assert.equal(a.root.translation_y, 160);
+  assert.deepEqual(redrawnBy(a, () => extension.dock.view.damageBackdrop(null)), [0, 0, 0],
+    "damage arriving at the end of a slide is ignored even before the watchers detach");
   assert.equal(a.blurRegions.every((region) => region.visible), true, "the blur is drawn, out of sight");
   assert.deepEqual(redrawnBy(a, () => behind.emit("damaged")), [0, 0, 0], "it is below the output");
   // A window that comes or goes damages somewhere that is not known: that has to be a repaint for a dock on the screen only.
@@ -1288,6 +1419,52 @@ test("apps coming and going rebuild the list once, and the icons that stay stay"
   a.entries[4] = editor.iconActor;
   settleChecked(a, state);
 
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("an unavailable trash backend leaves the Bin usable and the dock reversible", () => {
+  const apps = setup();
+  const createFile = gi.Gio.File.new_for_uri;
+  const warn = console.warn;
+  const warnings = [];
+  console.warn = message => warnings.push(message);
+  let extension;
+  try {
+    gi.Gio.File.new_for_uri = (uri) => {
+      const file = createFile(uri);
+      file.monitor_directory = () => {
+        throw new gi.GLib.Error(gi.Gio.IOErrorEnum, 15, "Operation not supported");
+      };
+      return file;
+    };
+    extension = enable();
+  } finally {
+    gi.Gio.File.new_for_uri = createFile;
+    console.warn = warn;
+  }
+  settle();
+  const a = actors(apps);
+  assert.ok(a.bin.visible && a.showApps.visible);
+  assert.equal(world.pendingQueries.length, 0);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /monitor the Bin/);
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("a completed but superseded trash query cannot overwrite the latest count", () => {
+  const apps = setup();
+  const extension = enable();
+  const a = actors(apps);
+  const old = world.pendingQueries.shift();
+  world.fileMonitors[0].emit("changed");
+  world.trashCount = 2;
+  completeQueries();
+  // Simulate a result that had already completed when cancel() was called.
+  world.trashCount = 0;
+  old.callback(old.file, { cancellable: { cancelled: false } });
+  assert.equal(a.bin.gicon.names[0], "user-trash-full");
   extension.disable();
   assert.deepEqual(leaks(), []);
 });

@@ -41,6 +41,9 @@ import that has no stand-in is an error. It checks that
   monitor, menu or chrome is left; this is repeated three times), also while a menu is open and a rebuild is queued;
 - Show Apps uses the packaged logo as the first icon, responds to a custom image path, and running icons retain their dots;
 - the same root is transferred to the overview while the built-in dash is hidden, then returned to desktop chrome;
+- X11 input tracks the visible dock, an absolute pointer can reveal it without pressure, and waiting off-centre at the edge keeps it open. Concealed docks stop watching window damage.
+- Shell shutdown disconnects the dock before actors disappear. An unavailable trash monitor leaves the Bin in place.
+- Reordering favourites transfers magnification under a stationary pointer. The Bin settles when its own margin moves its padding away.
 - edge reveal starts with the dock below the output, cancels an obsolete concealment timer and removes it on disable;
 - Ubuntu Dock's pressure threshold and timing drive the bottom work-area barrier; the 20px gap does not repeatedly hide and reveal the dock; the barrier is released and re-armed with the slide; the fallback sensor dwells when pressure is disabled;
 - the blur is painted in three boxes that never overlap and leave the glass's four corner squares alone, and every box is repainted whole in each frame the dock draws and when a window under the glass is redrawn, moved, added or removed, but not for a window that cannot reach the glass, while the dock is below the output, or with the blur off;

@@ -1,6 +1,10 @@
 # Dock investigation: open evidence and retest
 
-Updated 2026-12-10 (Pakistan time). The current test target is Arch Linux with GNOME Shell/Mutter 48.5 on X11 in VirtualBox (VMware SVGA II, MacTahoe-Dark-blue theme). The evidence is in `PRESENT_LOGS.txt` and 29 files under `screenshots-of-implementation/`.
+Latest results and remaining checks are in [GNOME 48 on X11](#gnome-48-on-x11--2026-12-15). Earlier entries describe the builds available at the time.
+
+## Initial evidence, 2026-12-10 (Pakistan time)
+
+The current test target is Arch Linux with GNOME Shell/Mutter 48.5 on X11 in VirtualBox (VMware SVGA II, MacTahoe-Dark-blue theme). The evidence is in `PRESENT_LOGS.txt` and 29 files under `screenshots-of-implementation/`.
 
 ## Correlating screenshots and logs
 
@@ -142,3 +146,36 @@ The look of the dot (size, colour, position against the reference) is still for 
 
 5. After hovering and resting on each icon over a white window, look at the glass for a dark halo or square that stays until the pointer moves again. The repair is meant to leave none.
 6. `journalctl --user -b --no-pager | grep -E 'StrayPaintEffect|backdrop-watch|vfunc_paint_node|JS ERROR'` should show nothing from this extension. If the stage keeps drawing while nothing moves (high CPU at rest), turn **Background blur** off and report it.
+
+## GNOME 48 on X11 — 2026-12-15
+
+### What the VM could have been running
+
+Reviewed the four incoming dock changes in order. `7d3789b` added the VM report. `3f8423d` changed the blur regions, window damage handling and mapped timeline. `2041e93` repaired partial paints after unrelated stage damage and introduced the Shell harness. `268e04b` added the running-dot scenario and results. The last change was a test and documentation change.
+
+The Arch installer at `ae1fc17` still lacked both `backdropDamage.js` and `backdropRepair.js`. The earlier sync covered the earlier fixes only. The frozen 2025-09-21 Arch desktop uses GNOME 48 on X11. Its extension installation stage copies a separate snapshot and compiles schemas. Pulling the dock source alone cannot update that snapshot or the active session. Keep the installer's GNOME 48 metadata. See [the single-extension update](INSTALLATION.md#arch-linux-with-archricepack-gnome-48-on-x11).
+
+### Reproduced and changed
+
+- In a session without a GVfs trash monitor, the incoming dock failed to enable with `Operation not supported`. The Bin now warns and keeps its default icon. Toggling it back on retries monitoring. Cancelled or superseded count requests cannot overwrite the current count. This was a separate failure from the earlier missing settings schema.
+- During Shell shutdown, queued app changes and window redraws reached disposed actors. The extension now disconnects when the Shell UI group is destroyed. Concealing the dock also stops window damage listeners once the slide completes.
+- X11 included the whole 160 px drawing strip in Shell's input region. At (40, 1020) on a 1920×1080 display the pointer missed the editor beside the dock. With an input region sized to the visible dock, the editor received the click. The drawing strip and optional strut stay out of the input region.
+- An absolute pointer could reach the edge without triggering pressure. X11 without Ubuntu Dock settings now uses 250 ms dwell. Three real pointer approaches revealed the dock, hovered an icon and concealed it on departure. Holding at (1400, 1079) stayed open across ten samples over about four seconds without repeated slides. No controller reveal call was needed. Ubuntu Dock's pressure choice is retained where available.
+- The Bin's right margin moved its own hover target away from a stationary pointer. Holding that padding hover until real motion deliberately differs from the reference. Reordering favourites also recalculates the focus table for the new item under the pointer.
+
+### Verification
+
+Ran GNOME Shell and Mutter 48.7 from Debian on Xvfb with software rendering, a private D-Bus session and isolated settings. Adapted the Wayland harness locally for X11 with xdotool motion, X root-window captures and the installed GTK test apps. The checked-in launcher remains a Wayland launcher. The installer JavaScript, stylesheet and logo were exercised directly. The only subsequent schema edit copied an XML comment.
+
+| Check | Result |
+| --- | --- |
+| `scenario-dots.mjs` and `check_dots.py`, 1920×1080 | 21 states including up to eight apps, 129 dots checked in pixels, zero failures. All 21 glass comparisons passed at threshold 8. |
+| `scenario-flows.mjs`, animations on | All 14 glass comparisons passed at threshold 8 through overview, window movement, maximize, blur changes and three disable/enable cycles. Each disable left zero dock actors. The final two seconds had zero stage frames. |
+| Hover, 1280×768 | Show Apps, a test launcher named Visual Studio Code and Bin, each over white and #21252e, blur on and off. All 12 X root captures matched exactly across the bottom 170 rows before and after a full stage redraw, including the tooltip and pointer location. The launcher used a generic themed icon. |
+| Stationary Bin pointer | At each inset from 2 through 8 px the label remained visible and the ticker stopped by the 2.2 s sample. |
+| Preferences | A separate GTK/Adwaita smoke test created all six switches and toggled the blur setting off and on. The isolated process warned about its session bus. |
+| Build and regression | `make test` passed 11 moving recordings, 16 settled states and 50 lifecycle tests. `node tests/mutate.mjs` caught 42/42 changes. Lint, strict schema compilation, staged install, zip build and the installer's optional settings test passed. The staged install matched the installer except for metadata and the generated schema cache. |
+
+The first hover comparison used an X root capture and a Shell screenshot. Eight pairs differed by one 43-pixel row on a test icon, including with blur off. To isolate the capture method, repeat each hover, wait 1.15 s, capture the X root, call `global.stage.queue_redraw()`, wait 400 ms and capture the X root again. Identical RGB pixels in all 12 pairs show no persistent change on the X display under those conditions. Settled frames cannot exclude brief artefacts while another animation crosses the glass.
+
+The isolated Shell logged missing desktop services and the expected trash warning. The final X11 runs showed no dock JS errors, disposed actors or detached timeline warnings. This setup cannot establish the appearance of the actual MacTahoe icons, fonts, VirtualBox driver, GNOME 48.5 guest, or Ubuntu pressure behavior. The [current checklist](TODO.md#outstanding-dock-work) covers those gaps.

@@ -146,8 +146,8 @@ const BREAKS = [
   [
     "the windows are watched with the blur off",
     "lib/dock.js",
-    'const wanted = this.shown && this.settings.get_boolean("blur");',
-    "const wanted = true;",
+    'const wanted = this.shown && (this.revealed || this.armId !== 0) && this.settings.get_boolean("blur");',
+    "const wanted = this.shown && (this.revealed || this.armId !== 0);",
     0,
   ],
   [

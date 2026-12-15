@@ -71,7 +71,8 @@ switches the Shell's animations on (see below); `SEED`, `CYCLES`, `DURATION` bel
   does it. Without it `ease()` jumps, so the dock's slide and the overview have no frames in between.
 - **A pointer cannot press the edge barrier** here (absolute virtual motion, no pressure), so the auto-hide scenario calls
   `reveal()` on the controller itself. The edge sensor and the pressure barrier are therefore not exercised.
-- **The Bin's right edge flickers in the reference too.** With the pointer 2–8 px inside the right edge of the Bin, the
-  reference page's `:hover` flips every frame (measured in Chromium), and so does the extension. If a pair rests there, live
-  and fresh can show different hover states: that is the reference's behaviour, not a stale pixel.
+- **The Bin's right edge** can flicker in the Chromium reference at 2–8 px inside the padding. The dock deliberately
+  holds that hover while the pointer is still. Check that the ticker settles there and moving away dismisses the label.
+- The GNOME 48 X11 results in [the worklog](../../WORKLOG.md) used local adaptations of these scripts.
+  The supplied launcher still targets the headless Wayland setup described above.
 - Software GL and a virtual monitor's frame clock, not the VM's VirtualBox graphics: how long things take is not the VM's.

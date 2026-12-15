@@ -54,13 +54,13 @@ export class Dock {
   private showAppsIcon: Gio.Icon;
   private readonly extensionPath: string;
   private readonly edge: St.Widget;
+  private readonly x11Input: St.Widget | null;
   private readonly dashWasVisible: boolean;
   private readonly ubuntuSettings: Gio.Settings | null;
   private pressureBarrier: Layout.PressureBarrier | null = null;
   private barrier: Meta.Barrier | null = null;
   private armId = 0;
   private edgeDwellId = 0;
-  private edgeArmed = true;
 
   /** Replaced when the output's scale changes: the scale decides how the 1.5px divider is snapped, and is fixed per model. */
   private model: DockModel;
@@ -106,12 +106,25 @@ export class Dock {
       },
       scale,
     );
-    // GNOME Shell maintains the input region for chrome on X11. Fullscreen is
-    // handled here together with overview, not through trackFullscreen.
-    Main.layoutManager.addChrome(this.view.root, {
-      affectsStruts: false,
-      trackFullscreen: false,
-    });
+    // X11 sends events for the whole rectangle of a tracked chrome actor,
+    // even when it is non-reactive. Only claim the dock, never the full
+    // monitor-wide drawing strip. Add the sensor behind the real controls.
+    // Wayland-only Mutter releases omit this function.
+    const meta = Meta as typeof Meta & { is_wayland_compositor?: () => boolean };
+    this.x11Input =
+      meta.is_wayland_compositor?.() === false
+        ? new St.Widget({ name: "macos-dock-input", reactive: true, visible: false })
+        : null;
+    if (this.x11Input) {
+      Main.layoutManager.addChrome(this.x11Input, { affectsStruts: false, trackFullscreen: false });
+      for (const event of ["enter-event", "motion-event", "leave-event"]) {
+        this.signals.connect(this.x11Input, event, () => {
+          this.wake();
+          return Clutter.EVENT_PROPAGATE;
+        });
+      }
+    }
+    this.addDesktopChrome();
     this.edge = new St.Widget({ name: "macos-dock-edge", reactive: true, visible: false });
     Main.layoutManager.addChrome(this.edge, { affectsStruts: false, trackFullscreen: false });
     this.signals.connect(this.edge, "enter-event", () => {
@@ -124,7 +137,7 @@ export class Dock {
     });
     this.signals.connect(this.edge, "leave-event", () => {
       this.cancelEdgeDwell();
-      this.edgeArmed = true;
+      if (this.revealed) this.wake();
       return Clutter.EVENT_PROPAGATE;
     });
     this.dashWasVisible = Main.overview.dash.visible;
@@ -182,6 +195,10 @@ export class Dock {
     }
     Main.layoutManager.removeChrome(this.edge);
     this.edge.destroy();
+    if (this.x11Input) {
+      Main.layoutManager.removeChrome(this.x11Input);
+      this.x11Input.destroy();
+    }
     if (this.inOverview) Main.layoutManager.overviewGroup.remove_child(this.view.root);
     else Main.layoutManager.removeChrome(this.view.root);
     this.view.destroy();
@@ -251,23 +268,38 @@ export class Dock {
   /** One frame: the pointer where it is now, the model advanced to this frame's time, the actors brought in line. */
   private frame(now: number): boolean {
     const [x, y] = global.get_pointer();
-    this.model.setPointer(x, y);
+    if (this.revealed) this.model.setPointer(x, y);
+    else this.model.setPointer(null, null);
     const result = this.model.tick(now);
     this.view.apply(result.geometry, result.hoveredLi);
+    const c = result.geometry.container;
+    let top = c.y - 80;
+    if (this.x11Input && this.revealed && !this.inOverview) {
+      top = c.y;
+      for (const item of result.geometry.items) top = Math.min(top, item.imgT.y);
+      const bottom = this.settings.get_boolean("auto-hide")
+        ? result.geometry.dock.y + RESERVED_HEIGHT
+        : c.y + c.h;
+      this.x11Input.set_position(Math.round(c.x), Math.floor(top));
+      this.x11Input.set_size(Math.round(c.w), bottom - Math.floor(top));
+      this.x11Input.show();
+    }
     this.followPointer(
       result.hoveredLi >= 0 || (this.revealed && this.settings.get_boolean("auto-hide")),
     );
     if (this.revealed && this.settings.get_boolean("auto-hide") && !this.overviewActive) {
-      const c = result.geometry.container;
       // The dock sits 20px above the edge: that gap must still count as a hover.
       const monitor = Main.layoutManager.primaryMonitor;
+      // Let the pointer travel along the edge to the dock. Otherwise a
+      // stationary pointer outside the dock width triggers an endless cycle.
+      const atEdge = monitor && this.edge.visible && y === monitor.y + monitor.height - 1;
       const inside =
         monitor !== null &&
         x >= c.x &&
         x <= c.x + c.w &&
-        y >= c.y - 80 &&
+        y >= Math.floor(top) &&
         y < monitor.y + monitor.height;
-      if (inside || this.menu.isOpen) this.cancelConceal();
+      if (atEdge || inside || this.menu.isOpen) this.cancelConceal();
       else this.scheduleConceal();
     }
     // A press whose release the dock never saw (the pointer was let go elsewhere) must not complete a later click.
@@ -349,6 +381,7 @@ export class Dock {
     if (!this.strut) {
       this.strut = new St.Widget({ name: "macos-dock-strut", reactive: false });
       Main.layoutManager.addChrome(this.strut, {
+        affectsInputRegion: false,
         affectsStruts: true,
         trackFullscreen: false,
       });
@@ -375,18 +408,19 @@ export class Dock {
         this.view.root.hide();
       }
     }
-    this.syncBackdrop();
     if (!show) {
       this.cancelConceal();
       this.cancelArm();
       this.cancelEdgeDwell();
       this.revealed = false;
+      this.x11Input?.hide();
+      this.syncBackdrop();
       this.view.setRevealed(false, false);
       this.syncRevealSource();
       return;
     }
     if (this.overviewActive || !this.settings.get_boolean("auto-hide")) this.reveal();
-    else if (!this.revealed) {
+    else if (!this.revealed && !this.armId) {
       this.view.setRevealed(false, false);
       this.syncRevealSource();
     } else this.wake();
@@ -394,9 +428,18 @@ export class Dock {
 
   /** The windows behind the glass are watched only while the glass is blurred and on screen. */
   private syncBackdrop(): void {
-    const wanted = this.shown && this.settings.get_boolean("blur");
+    const wanted =
+      this.shown && (this.revealed || this.armId !== 0) && this.settings.get_boolean("blur");
     if (wanted && !this.backdrop.watching) this.backdrop.start();
     else if (!wanted && this.backdrop.watching) this.backdrop.stop();
+  }
+
+  private addDesktopChrome(): void {
+    Main.layoutManager.addChrome(this.view.root, {
+      affectsInputRegion: false,
+      affectsStruts: false,
+      trackFullscreen: false,
+    });
   }
 
   /** Keep one actor, with the same children, in both the desktop and the applications overview. */
@@ -408,14 +451,12 @@ export class Dock {
     this.ticker.stop();
     this.view.root.remove_all_transitions();
     if (overview) {
+      this.x11Input?.hide();
       Main.layoutManager.removeChrome(this.view.root);
       Main.layoutManager.overviewGroup.add_child(this.view.root);
     } else {
       Main.layoutManager.overviewGroup.remove_child(this.view.root);
-      Main.layoutManager.addChrome(this.view.root, {
-        affectsStruts: false,
-        trackFullscreen: false,
-      });
+      this.addDesktopChrome();
     }
     this.inOverview = overview;
     if (this.shown) this.wake();
@@ -444,8 +485,13 @@ export class Dock {
     this.cancelConceal();
     this.cancelArm();
     this.cancelEdgeDwell();
-    if (this.revealed) return;
+    if (this.revealed) {
+      this.syncRevealSource();
+      this.wake();
+      return;
+    }
     this.revealed = true;
+    this.syncBackdrop();
     this.syncRevealSource();
     this.view.setRevealed(true, true, this.timing("animation-time", DEFAULT_REVEAL.animation));
     this.wake();
@@ -461,6 +507,8 @@ export class Dock {
         if (!this.shown || this.overviewActive || !this.settings.get_boolean("auto-hide"))
           return GLib.SOURCE_REMOVE;
         this.revealed = false;
+        this.x11Input?.hide();
+        this.edge.hide();
         this.menu.close();
         this.followPointer(false);
         this.model.setPointer(null, null);
@@ -469,6 +517,7 @@ export class Dock {
         this.cancelArm();
         this.armId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, duration, () => {
           this.armId = 0;
+          this.syncBackdrop();
           this.syncRevealSource();
           return GLib.SOURCE_REMOVE;
         });
@@ -503,9 +552,9 @@ export class Dock {
     this.edgeDwellId = 0;
   }
 
-  /** A one-pixel sensor is only used on backends without extended barriers. */
+  /** A one-pixel sensor handles edge dwell without needing relative motion. */
   private dwellAtEdge(): void {
-    if (!this.shown || this.revealed || !this.edgeArmed || this.edgeDwellId) return;
+    if (!this.shown || this.revealed || this.armId || this.edgeDwellId) return;
     this.edgeDwellId = GLib.timeout_add(
       GLib.PRIORITY_DEFAULT,
       this.timing("show-delay", DEFAULT_REVEAL.show),
@@ -521,7 +570,6 @@ export class Dock {
           x > work.x &&
           x < work.x + work.width - 1
         ) {
-          this.edgeArmed = false;
           this.reveal();
         }
         return GLib.SOURCE_REMOVE;
@@ -547,7 +595,7 @@ export class Dock {
     const monitor = Main.layoutManager.primaryMonitor;
     if (
       !this.shown ||
-      this.revealed ||
+      this.armId !== 0 ||
       this.overviewActive ||
       !this.settings.get_boolean("auto-hide") ||
       !monitor
@@ -564,13 +612,19 @@ export class Dock {
       display.supports_extended_barriers?.() ??
       !!(global.backend.capabilities & Meta.BackendCapabilities.BARRIERS);
     const required = this.ubuntuSettings?.get_boolean("require-pressure-to-show") ?? true;
-    if (!supported || !required) {
+    // Absolute tablets and VM pointers can reach the X11 edge without
+    // generating pressure. Honour an explicit Ubuntu Dock pressure policy.
+    if (!supported || !required || (this.x11Input && !this.ubuntuSettings)) {
       this.releasePressure();
       this.edge.show();
       return;
     }
     this.edge.hide();
     this.cancelEdgeDwell();
+    if (this.revealed) {
+      this.releasePressure();
+      return;
+    }
     if (this.barrier) return;
     const threshold =
       this.ubuntuSettings?.get_double("pressure-threshold") ?? DEFAULT_REVEAL.pressure;

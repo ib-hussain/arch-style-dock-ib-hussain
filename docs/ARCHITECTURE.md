@@ -4,9 +4,9 @@ This is a GNOME Shell extension with a reference HTML dock. The TypeScript in `s
 
 ## Runtime flow
 
-1. `src/extension.ts` creates a `Dock` with the extension's GSettings and path on enable; disable calls `destroy()`.
+1. `src/extension.ts` creates a `Dock` with the extension's GSettings and path on enable; disable calls `destroy()`. A managed destroy handler on `Main.uiGroup` also disables the dock during Shell shutdown before queued work can reach disposed actors.
 2. `src/lib/dock.ts` owns the view, model, input, edge reveal, settings, signals, menus, app list and Bin monitor. It adds the actor to Shell chrome, temporarily hides the built-in dash and restores it during teardown.
-3. `src/lib/appSource.ts` collects GNOME favourites and running apps. `src/lib/trash.ts` monitors the Bin. Their changes cause one queued rebuild of item specifications.
+3. `src/lib/appSource.ts` collects GNOME favourites and running apps. `src/lib/trash.ts` monitors the Bin. If GIO cannot monitor trash, the icon stays in its default state until the monitor can start on a later enable. Their changes cause one queued rebuild of item specifications.
 4. `src/lib/model.ts` accepts items, viewport, pointer and monotonic time. It computes hit targets, CSS-like transition states and dock geometry without GNOME imports.
 5. `src/lib/frameTicker.ts` requests compositor frames only while state changes, and only while the dock is mapped: it follows `notify::mapped`, so no timeline is playing when the shell detaches the dock. Each frame in `dock.ts` advances the model and hands geometry to `src/lib/dockView.ts`.
 6. `dockView.ts` positions the actors, the three blur boxes (`blurBoxes`), tooltips, dots and divider. The blur is made from the pixels already in the frame buffer, so every box is repainted whole in each frame the dock draws. `stylesheet.css` supplies colours, borders and fonts; geometry belongs to the model.
@@ -14,7 +14,11 @@ This is a GNOME Shell extension with a reference HTML dock. The TypeScript in `s
 8. `src/lib/backdropRepair.ts` puts an effect in front of the blur on each box. A paint of a box that the dock did not ask for (Clutter's `ACTOR_DIRTY` flag is not set: a tooltip, the pointer or an animation over the glass painted part of it) would blur stale pixels, so the repair has every visible box repainted whole once that frame has been painted (`after-paint` of the stage, one frame, never from inside the paint).
 9. `src/lib/contextMenu.ts` handles right-click actions. `src/lib/signalManager.ts` centralises signal disconnection on disable. `src/prefs.ts` binds Adwaita controls to the same schema.
 
-Auto-hide uses a bottom-edge actor and, when GNOME provides it, Ubuntu Dock's pressure setting and barrier. The 20 px gap above the edge is part of the hover area. Overview transitions move the same root actor between Shell groups. Check `src/lib/dock.ts` for the actual reveal, conceal, overview and fullscreen branches.
+On X11, Shell builds a rectangular input region from tracked chrome. The monitor-wide drawing root and optional strut opt out. A separate input actor behind the controls follows the glass width and reaches up to magnified icons. Auto-hide includes the 20 px gap below the glass. The actor hides during concealment and in overview. Window damage monitoring stops when the slide finishes.
+
+Without Ubuntu Dock settings, X11 uses a 250 ms dwell on a one-pixel edge sensor so absolute VM pointers can reveal the dock. Holding anywhere along that sensor keeps the dock open. Other configurations use pressure where available and requested, falling back to dwell. The model retains a stationary hover on the Bin padding if the margin animation itself moves that padding out from under the pointer. Real motion resumes hit testing.
+
+Overview transitions move the same root actor between Shell groups. Check `src/lib/dock.ts` for the actual reveal, conceal, overview and fullscreen branches.
 
 ## Maintained source and configuration
 
