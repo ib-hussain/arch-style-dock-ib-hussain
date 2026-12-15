@@ -4,7 +4,7 @@
 
 const SHELL = JSON.stringify(new URL("./shell.mjs", import.meta.url).href);
 
-const GI = new Set(["Adw", "Clutter", "GObject", "Gio", "GLib", "Meta", "Shell", "St"]);
+const GI = new Set(["Adw", "Clutter", "GObject", "Gio", "GLib", "Meta", "Mtk", "Shell", "St"]);
 
 /** The named exports the extension takes from each shell module, and nothing else. */
 const RESOURCES = {

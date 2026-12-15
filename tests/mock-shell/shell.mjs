@@ -373,11 +373,14 @@ export class Actor extends Emitter {
   add_effect_with_name(name, effect) {
     this._alive();
     if (this.effects.has(name)) throw new Error(`${this._label()} already has an effect named ${name}`);
+    effect.actor = this;
     this.effects.set(name, effect);
   }
 
   remove_effect_by_name(name) {
     this._alive();
+    const effect = this.effects.get(name);
+    if (effect) effect.actor = null;
     this.effects.delete(name);
   }
 
@@ -516,6 +519,7 @@ export class Event {
 
 /** What an effect is: Clutter calls `vfunc_paint_node` when the actor it is on is painted (see `paintFrame`). */
 class Effect {
+  get_actor() { return this.actor; }
   vfunc_paint_node(_node, _paintContext, _flags) {}
 }
 
@@ -1091,7 +1095,7 @@ const St = {
   },
 };
 
-export const gi = { Clutter, GObject, St, Shell, Meta, Gio, GLib, Adw: { PreferencesPage, PreferencesGroup, SwitchRow, EntryRow } };
+export const gi = { Mtk: {}, Clutter, GObject, St, Shell, Meta, Gio, GLib, Adw: { PreferencesPage, PreferencesGroup, SwitchRow, EntryRow } };
 
 export const resources = {
   "resource:///org/gnome/shell/misc/config.js": { PACKAGE_VERSION: "48.5" },

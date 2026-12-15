@@ -415,6 +415,8 @@ export interface ItemGeometry {
 }
 
 export interface Geometry {
+  /** Packed zoom uses the same fractional icon edges for picking and painting. */
+  packed?: boolean;
   /** .dock-container border box. */
   container: Rect;
   /** .dock box (60px tall, same width as the container). */
@@ -436,6 +438,8 @@ export interface TickResult {
 }
 
 export interface ModelOptions {
+  /** Use a continuous, bottom-anchored zoom instead of the reference focus table. */
+  smoothZoom?: boolean;
   /** Device scale of the output; the 1.5px divider is snapped to whole device pixels like Chromium does. */
   scale?: number;
   /**
@@ -622,7 +626,7 @@ export function hitTest(g: Geometry, px: number, py: number, exact: boolean): Ta
     const it = g.items[j];
     if (it.dot && inShape(it.dot, CSS.dotSize / 2)) return { kind: "li", index: j };
     const identity = it.scale === 1 && it.translateY === 0;
-    if (overlapsRect(exact || identity ? it.imgT : imgHitArea(it, ox, oy), b))
+    if (overlapsRect(exact || identity || g.packed ? it.imgT : imgHitArea(it, ox, oy), b))
       return { kind: "img", index: j };
     if (it.nameVisible && (inShape(it.name, CSS.nameRadius) || overlapsRect(it.arrow, b)))
       return { kind: "name", index: j };
@@ -648,7 +652,75 @@ interface ItemState {
   imgMarginLeft: AnimatedProperty<number>;
 }
 
+// Leave a small gap even for icon themes whose images fill the whole texture.
+// At 1.5x this adds two pixels on each side. Nothing changes at rest.
+const WAVE_SPACING = 8;
+
+/**
+ * Inspired by Pear Dock's DockZoom.js and Task.qml. Track the pointer in
+ * unexpanded coordinates so growing icons never steer the next frame.
+ * Ease entry separately from lateral motion. The latter advances on the
+ * frame clock so a stopped pointer converges even without new events.
+ */
+class ZoomWave {
+  private readonly strength = new AnimatedProperty(0, NumberKind, 200, (x) => 1 - (1 - x) ** 3);
+  private x = 0;
+  private destination = 0;
+
+  aim(pointerX: number | null, now: number): void {
+    if (pointerX !== null) {
+      if (this.strength.valueAt(now) === 0) this.x = pointerX;
+      this.destination = pointerX;
+    } else {
+      this.destination = this.x;
+    }
+    this.strength.setSpecified(pointerX === null ? 0 : 1, now);
+  }
+
+  advance(now: number, prev: number): void {
+    // A new event may restart the ticker after seconds of inactivity.
+    // Do not count that idle time as motion toward a newly selected icon.
+    const elapsed = Math.min(40, now - prev);
+    const gap = this.destination - this.x;
+    this.x = Math.abs(gap) < 0.1 ? this.destination : this.x + gap * (1 - Math.exp(-elapsed / 40));
+  }
+
+  idle(now: number): boolean {
+    return this.x === this.destination && !this.strength.isRunning(now);
+  }
+
+  /** Reserve each icon's growth in its own slot. Limit the entire wave
+   * together if it would take the end icons past the monitor edges. */
+  expand(
+    rows: { ml: number; base: number; s: number; bin: boolean }[],
+    left: number,
+    available: number,
+    now: number,
+  ): number {
+    const strength = this.strength.valueAt(now);
+    if (!strength || available <= 0) return 0;
+    let extra = 0;
+    for (const row of rows) {
+      const centre = left + row.ml + row.base - CSS.itemSize / 2 - (row.bin ? CSS.binPaddingX : 0);
+      left += row.ml + row.base;
+      // A one-slot standard deviation keeps the peak near the pointer at both ends.
+      const distance = (this.x - centre) / CSS.itemSize;
+      row.s = 1 + 0.5 * strength * Math.exp(-0.5 * distance * distance);
+      extra += (row.s - 1) * ((row.bin ? CSS.binImgSize : CSS.itemSize) + WAVE_SPACING);
+    }
+    if (!extra) return 0;
+    const fraction = Math.min(1, available / extra);
+    for (const row of rows) {
+      row.s = 1 + (row.s - 1) * fraction;
+      row.base += (row.s - 1) * ((row.bin ? CSS.binImgSize : CSS.itemSize) + WAVE_SPACING);
+    }
+    return extra * fraction;
+  }
+}
+
 export class DockModel {
+  private readonly wave: ZoomWave | null;
+  private viewportWidth = Infinity;
   private items: ItemState[] = [];
   private centreX = 0;
   private bottomY = 0;
@@ -667,6 +739,7 @@ export class DockModel {
   private geometry: Geometry;
 
   constructor(opts: ModelOptions = {}) {
+    this.wave = opts.smoothZoom ? new ZoomWave() : null;
     const scale = opts.scale ?? 1;
     // Chromium floors border widths to whole device pixels (minimum one): 1.5px is 1px at 1x, 1.5px at 2x.
     this.dividerWidth = Math.max(1, Math.floor(CSS.binBorderCss * scale)) / scale;
@@ -678,8 +751,10 @@ export class DockModel {
   }
 
   /** Position of the dock: the viewport's horizontal centre and bottom edge. */
-  setViewport(centreX: number, bottomY: number): void {
-    if (centreX === this.centreX && bottomY === this.bottomY) return;
+  setViewport(centreX: number, bottomY: number, width = Infinity): void {
+    if (centreX === this.centreX && bottomY === this.bottomY && width === this.viewportWidth)
+      return;
+    this.viewportWidth = width;
     this.centreX = centreX;
     this.bottomY = bottomY;
     this.layoutDirty = true;
@@ -768,6 +843,7 @@ export class DockModel {
   /** True when a tick would change nothing (no transition running, no hover update pending). */
   isIdle(now: number): boolean {
     if (this.pointerDirty || this.layoutDirty) return false;
+    if (this.wave) return this.wave.idle(now);
     return !this.items.some(
       (it) =>
         it.marginLeft.isRunning(now) ||
@@ -784,6 +860,36 @@ export class DockModel {
   tick(now: number): TickResult {
     const prev = this.lastTickTime || now;
     this.lastTickTime = now;
+
+    if (this.wave) {
+      // Only real motion or a new set of slots can retarget the wave.
+      // A moving divider or dot must never switch it off and back on.
+      if (this.pointerDirty || this.layoutDirty) {
+        const target = this.pointer
+          ? hitTest(this.geometry, this.pointer.x, this.pointer.y, this.exact)
+          : NONE;
+        const inside = target.kind !== "none" && target.kind !== "name";
+        this.wave.aim(this.pointer && inside ? this.pointer.x : null, now);
+      }
+      this.wave.advance(now, prev);
+      this.pointerDirty = this.layoutDirty = false;
+      this.geometry = this.computeGeometry(now);
+      // Pick against the resulting layout, as a button press will. The
+      // tooltip, running dot and click target must identify the same app.
+      this.target = this.pointer
+        ? hitTest(this.geometry, this.pointer.x, this.pointer.y, this.exact)
+        : NONE;
+      if (this.target.kind === "none") this.wave.aim(null, now);
+      const hoveredLi = "index" in this.target ? this.target.index : -1;
+      for (const [index, item] of this.geometry.items.entries())
+        item.nameVisible = index === hoveredLi;
+      return {
+        geometry: this.geometry,
+        animating: !this.isIdle(now),
+        hoveredLi,
+        hoveredImg: this.target.kind === "img" ? this.target.index : -1,
+      };
+    }
 
     if (this.hitAgainst === "current") {
       // Advance the transitions to this frame first, so the pointer is tested against what is on screen now.
@@ -811,7 +917,16 @@ export class DockModel {
         next.kind === "container" &&
         this.target.kind === "li" &&
         this.items[this.target.index]?.spec.kind === "bin";
-      if (!binPadding && !sameTarget(next, this.target)) {
+      // The raised Bin can also leave a stationary pointer on the
+      // bottom row of its own slot. Reversing the zoom there would put
+      // the image back under the pointer and restart the same transition.
+      const lifted =
+        !fromPointerEvent &&
+        this.target.kind === "img" &&
+        next.kind === "li" &&
+        next.index === this.target.index &&
+        this.items[next.index].spec.kind === "bin";
+      if (!lifted && !binPadding && !sameTarget(next, this.target)) {
         this.runPageScript(this.target, next);
         this.target = next;
       }
@@ -916,7 +1031,15 @@ export class DockModel {
     });
 
     const contentWidth = rows.reduce((sum, r) => sum + r.ml + r.base + r.mr, 0);
-    const containerW = contentWidth + 2 * (P + B);
+    const restWidth = contentWidth + 2 * (P + B);
+    const growth =
+      this.wave?.expand(
+        rows,
+        this.centreX - contentWidth / 2,
+        this.viewportWidth - restWidth,
+        now,
+      ) ?? 0;
+    const containerW = restWidth + growth;
     const containerH = CSS.dockHeight + 2 * (P + B);
     const containerX = this.centreX - containerW / 2;
     const dockY = this.bottomY - CSS.dockBottom - CSS.dockHeight;
@@ -932,9 +1055,10 @@ export class DockModel {
       const liX = cursor;
       cursor += r.base + r.mr;
 
-      const contentLeft = liX + (r.bin ? this.dividerWidth + CSS.binPaddingX : 0);
-      const centreX = contentLeft + CSS.itemSize / 2;
       const size = r.bin ? CSS.binImgSize : CSS.itemSize;
+      const spread = this.wave ? ((size + WAVE_SPACING) * (r.s - 1)) / 2 : 0;
+      const contentLeft = liX + (r.bin ? this.dividerWidth + CSS.binPaddingX : 0) + spread;
+      const centreX = contentLeft + CSS.itemSize / 2;
       // Flex centring of the img's margin box inside the 50px content box: the margin-left shifts the img by half of it.
       const imgX = r.bin
         ? contentLeft + (CSS.itemSize - size - r.imgMl) / 2 + r.imgMl
@@ -943,7 +1067,7 @@ export class DockModel {
       const img: Rect = { x: imgX, y: imgY, w: size, h: size };
 
       // transform-origin is the img centre; matrix(s,0,0,s,0,s*t) for scale(s) translateY(t).
-      const translateY = r.s * r.t;
+      const translateY = this.wave ? (size - size * r.s) / 2 : r.s * r.t;
       const w = size * r.s;
       const imgT: Rect = {
         x: imgX + size / 2 - w / 2,
@@ -990,6 +1114,7 @@ export class DockModel {
     if (hoveredLi >= 0 && hoveredLi < items.length) items[hoveredLi].nameVisible = true;
 
     return {
+      packed: growth > 0,
       container: { x: containerX, y: containerY, w: containerW, h: containerH },
       dock: { x: containerX, y: dockY, w: containerW, h: CSS.dockHeight },
       items,
@@ -1032,7 +1157,7 @@ export function paintGeometry(g: Geometry): PaintGeometry {
   return {
     container: snap(g.container),
     items: g.items.map((it) => ({
-      icon: move(imgHitArea(it, ox, oy)),
+      icon: move(g.packed ? it.imgT : imgHitArea(it, ox, oy)),
       name: it.nameVisible ? snap(it.name) : null,
       arrow: it.nameVisible ? snap(it.arrow) : null,
       dot: it.dot ? snap(it.dot) : null,

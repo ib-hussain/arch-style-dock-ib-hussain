@@ -46,7 +46,8 @@ import that has no stand-in is an error. It checks that
 - Reordering favourites transfers magnification under a stationary pointer. The Bin settles when its own margin moves its padding away.
 - edge reveal starts with the dock below the output, cancels an obsolete concealment timer and removes it on disable;
 - Ubuntu Dock's pressure threshold and timing drive the bottom work-area barrier; the 20px gap does not repeatedly hide and reveal the dock; the barrier is released and re-armed with the slide; the fallback sensor dwells when pressure is disabled;
-- the blur is painted in three boxes that never overlap and leave the glass's four corner squares alone, and every box is repainted whole in each frame the dock draws and when a window under the glass is redrawn, moved, added or removed, but not for a window that cannot reach the glass, while the dock is below the output, or with the blur off;
+- the smooth zoom keeps icon boxes apart and clears the dots during sweeps at 30, 60 and 120 Hz. Live settings, changing favourites and monitor changes preserve hit targets.
+- the rounded glass and tooltip clip the framebuffer and restore its clip stack. The fallback uses three non-overlapping boxes. Visible backdrops repaint in full on dock frames and on relevant window changes. Unrelated windows, a hidden dock and disabled blur need no repaint.
 - the frame ticker runs only while the dock is mapped and picks up again by itself, and the pointer-crossing events that the shell sends to the dock's children as it takes the dock off the stage leave no timeline playing (the stand-ins log Mutter's "Timelines with detached actors are not supported" warning, and any such warning fails a test);
 - a paint of a blur box that the dock did not ask for (the stand-ins model Clutter's dirty flags) is caught by the effect in front of the blur, and the boxes are repainted whole once, right after that paint; the dock's own frames are never taken for strays; the effect is there only while the blur is on; a repaint that is waiting when the blur is turned off or the dock is disabled leaves nothing behind;
 - nothing polls: with nothing to animate, no frame is asked for and nothing is scheduled;
@@ -55,7 +56,7 @@ import that has no stand-in is an error. It checks that
 - clicks, middle clicks, menus, the Bin, settings, monitor and scale changes, the preferences window, and that the schema,
   the preferences, the stylesheet and the code agree on their keys and classes.
 
-`mutate.mjs` checks that these tests can fail. It breaks a copy of the build in 42 known ways, one at a time (a signal that
+`mutate.mjs` checks that these tests can fail. It breaks a copy of the build in 49 known ways, one at a time (a signal that
 is not disconnected, a timer that is not removed, a menu that is not destroyed, a box one pixel off, …) and expects the
 lifecycle tests to notice every one.
 
@@ -75,7 +76,7 @@ glass, the frame buffer as it is with a fresh full repaint. It reproduces the gr
 with the build of `7d3789b` and showed that `3f8423d` still left stale halos, which `src/lib/backdropRepair.ts` removes.
 It also runs the running dots through real windows (`scenario-dots.mjs`: up to eight apps, a pinned app closed and opened
 again, the overview, the extension disabled and enabled) and found the missing dots of the screenshots in `6d943f1`.
-It is not part of `make test`, needs a Shell, and was run only on 46.0. Its README has the commands, the scenarios and
+These optional scenarios need a Shell. See [the X11 comparison](../WORKLOG.md#pear-dock-comparison) for the separate 48.7 runs with an adapted launcher. Its README has the commands, the scenarios and
 the artefacts of the rig itself (the software pointer, animations off by default, no edge barrier).
 
 ## Recording the page again

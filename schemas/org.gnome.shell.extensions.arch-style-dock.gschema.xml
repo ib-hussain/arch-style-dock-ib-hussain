@@ -33,6 +33,11 @@
       <summary>Reveal the dock at the bottom edge</summary>
       <description>Hide the dock below the screen and reveal it when the pointer reaches its bottom edge</description>
     </key>
+    <key name="smooth-zoom" type="b">
+      <default>false</default>
+      <summary>Smooth magnification</summary>
+      <description>Grow icons upwards in a continuous wave and make room for each icon. Turn off to use the original stepped zoom.</description>
+    </key>
     <key name="blur" type="b">
       <default>true</default>
       <summary>Background blur</summary>

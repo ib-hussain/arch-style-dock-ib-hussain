@@ -4,7 +4,7 @@ import Gio from "gi://Gio";
 import { ExtensionPreferences } from "resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js";
 import { SignalManager } from "./lib/signalManager.js";
 
-/** Data shared by the two groups of boolean settings, keeping UI labels separate from the schema. */
+/** Data shared by the groups of boolean settings, keeping UI labels separate from the schema. */
 interface SwitchRow {
   key: string;
   title: string;
@@ -77,13 +77,16 @@ export default class MacosDockPreferences extends ExtensionPreferences {
     page.add(contents);
     page.add(this.group(settings, "Screen", "How the dock sits on it", SCREEN_ROWS));
 
-    // The look and the motion of the dock are not settings: they are those of the reference dock, whatever the setup.
-    const about = new Adw.PreferencesGroup({
-      title: "Look and motion",
-      description:
-        "The size, spacing, magnification and timing of the dock are fixed: they are those of the reference dock it copies.",
-    });
-    page.add(about);
+    page.add(
+      this.group(settings, "Look and motion", "Choose how icons grow under the pointer", [
+        {
+          key: "smooth-zoom",
+          title: "Smooth magnification",
+          subtitle:
+            "Grow icons upwards in a wave and move neighbouring icons aside. Turn off for the original zoom.",
+        },
+      ]),
+    );
   }
 
   private group(

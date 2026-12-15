@@ -58,6 +58,7 @@ switches the Shell's animations on (see below); `SEED`, `CYCLES`, `DURATION` bel
 | `scenario-overlay.mjs` | A nearly invisible 40×40 actor slides across the glass, so that every frame is a partial paint the dock did not ask for; the glass is saved after every frame. | `frames_deviation.py <out> <baseline frames>`; and `final-live.png` against `final-fresh.png`. |
 | `scenario-autohide.mjs` | Needs `AUTOHIDE=true`. Reveals the dock (by calling the controller's `reveal()`, which is what the pressure barrier does), hovers it, lets it conceal itself, twelve times. | `compare_pairs.py` for the revealed states, `compare_hidden.py` for the concealed ones; the log counts idle frames hidden and revealed (0). |
 | `scenario-dots.mjs` | The running dots: three small test apps are pinned, up to eight run at once, a pinned app is closed and opened four times, an unpinned one closed and opened, then the overview, then the extension disabled and enabled twice with the apps running (21 states). | `check_dots.py <out>` (the actors' checks and each dot looked for in the live and the fresh picture) and `compare_pairs.py` (the glass, whose box changes with the number of icons). |
+| `scenario-glass.mjs` | Five temporary launchers, three backgrounds and four pointer stops per zoom mode. | [Rounded glass](#rounded-glass) checks for both missing blur and spill outside the arcs. |
 | `scenario-cursor.mjs` | Control, no extension: the same pointer moves over the editor window. | Shows the rig's own pointer artefact (below). |
 
 ## What the rig itself does to the picture
@@ -76,3 +77,17 @@ switches the Shell's animations on (see below); `SEED`, `CYCLES`, `DURATION` bel
 - The GNOME 48 X11 results in [the worklog](../../WORKLOG.md) used local adaptations of these scripts.
   The supplied launcher still targets the headless Wayland setup described above.
 - Software GL and a virtual monitor's frame clock, not the VM's VirtualBox graphics: how long things take is not the VM's.
+
+## Rounded glass
+
+Stage the build as above. Use a 1× monitor with blur on, auto-hide off and an isolated settings directory. This scenario installs five temporary desktop entries in the test home and changes its favourites. Set `DOCK_THEME_CSS` to an absolute Shell stylesheet path and `DOCK_ICON_THEME` to an installed icon theme name to match a guest.
+
+```sh
+ANIM=1 tests/real-shell/run.sh glass /tmp/dock-new scenario-glass.mjs 240
+python3 tests/real-shell/check_glass.py /tmp/dock-real-shell/out-glass
+python3 tests/real-shell/compare_pairs.py /tmp/dock-real-shell/out-glass 8
+```
+
+The scenario checks the tooltip and waits for magnification to settle before each live capture. It requests a stage redraw and uses the same capture method for the second picture. Each mode produces twelve pairs across stripes, white and dark backgrounds. Builds without the new setting run the first mode only.
+
+`check_glass.py` tests for soft stripes inside the top corners and untouched pixels outside all four arcs. It should detect the sharp stripes in the older three-box rendering. Run this check on Mutter with `Mtk.Region`. Add `--exact` for cursor-free X11 captures to compare all pixels in the bottom 170 rows, including the tooltip. The Wayland launcher can include the software pointer. See [the comparison and test environment](../../WORKLOG.md#pear-dock-comparison).

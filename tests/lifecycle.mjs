@@ -431,6 +431,131 @@ test("a stationary pointer in the Bin's right padding stops requesting frames", 
   assert.deepEqual(leaks(), []);
 });
 
+test("the bottom of the Bin settles even when zoom lifts the image away from the pointer", () => {
+  const apps = setup();
+  const extension = enable();
+  const a = actors(apps);
+  settle();
+  const { img } = extension.dock.model.currentGeometry.items.at(-1);
+  world.pointer = [Math.floor(img.x + img.w / 2), Math.floor(img.y + img.h - 0.5)];
+  a.bin.emit("motion-event", motion(...world.pointer));
+  settle(50);
+  assert.equal(a.tooltip.child.text, "Bin");
+  assert.equal(a.tooltip.visible, true);
+  assert.equal(running(), false);
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+});
+
+test("smooth magnification keeps every painted icon apart and above its dot throughout a sweep", () => {
+  const entries = Array.from({ length: 8 }, (_, i) => ({
+    id: String(i), kind: i === 7 ? "bin" : "icon", hasDot: i > 0 && i < 7, labelWidth: 120,
+  }));
+  for (const hz of [30, 60, 120]) {
+    const model = new DockModel({ smoothZoom: true });
+    model.setViewport(640, 768, 1280);
+    model.setItems(entries);
+    let now = 100;
+    const rest = model.tick(now).geometry;
+    const advance = () => {
+      const result = model.tick(now += 1000 / hz);
+      const { items, container } = paintGeometry(result.geometry);
+      let edge = container.x;
+      for (const [i, { icon, dot }] of items.entries()) {
+        assert.ok(icon.x >= edge - 1e-6, "no overlapping textures");
+        edge = icon.x + icon.w;
+        assert.ok(edge <= container.x + container.w, "icons fit in the glass");
+        if (dot) {
+          assert.ok(icon.y + icon.h <= dot.y, "the dot is below the icon");
+          near(icon.x + icon.w / 2, dot.x + dot.w / 2, "dot stays centred", 0.51);
+        }
+        assert.ok(icon.w <= 75 && icon.w >= (i === 7 ? 47 : 50));
+      }
+      return result;
+    };
+    const restAt = (x, y) => {
+      model.setPointer(x, y);
+      for (let i = 0; i < hz; i++) {
+        const frame = advance();
+        if (!frame.animating) return frame;
+      }
+      assert.fail(`still animating at ${x},${y} at ${hz} Hz`);
+    };
+    const cx = rest.items[3].centreX;
+    const peak = restAt(cx, 720).geometry.items;
+    near(peak[3].scale, 1.5, "same maximum texture size");
+    near(peak[2].scale, peak[4].scale, "symmetric neighbours");
+    assert.ok(peak[3].scale > peak[2].scale && peak[2].scale > peak[1].scale);
+    near(peak[3].imgT.y + peak[3].imgT.h, rest.items[3].img.y + 50, "fixed baseline");
+    const between = restAt(cx + 25, 720).geometry.items;
+    near(between[3].scale, between[4].scale, "continuous handoff at the midpoint");
+    now += 3000;
+    model.setPointer(470, 720);
+    assert.ok(advance().animating, "a long rest does not skip the next handoff");
+    for (const x of [460, 520, 600, 720, 825, 712, 634, 453, 697, 833]) {
+      model.setPointer(x, 720);
+      advance();
+    }
+    for (const [x, y] of [[789, 720], [495, 750], [825, 745], [470, 720]]) restAt(x, y);
+    const off = restAt(null, null);
+    assert.equal(off.hoveredLi, -1);
+    assert.deepEqual(paintGeometry(off.geometry), paintGeometry(rest));
+    model.setViewport(2200, 1120, rest.container.w + 12);
+    const tight = restAt(2200, 1070).geometry.container;
+    near(tight.w, rest.container.w + 12, "limit growth on a crowded monitor");
+    near(tight.x + tight.w / 2, 2200, "stay centred on an offset monitor");
+  }
+});
+
+test("smooth magnification switches live, survives monitor and app changes, and picks the displayed icon", () => {
+  const apps = setup();
+  const extension = enable();
+  const a = actors(apps);
+  settle();
+  assert.equal(settings.get_boolean("smooth-zoom"), false);
+  const actor = a.entries[3];
+  world.pointer = centreOf(actor);
+  actor.emit("motion-event", motion(...world.pointer));
+  settle();
+  const originalWidth = a.container.w;
+  settings.set_boolean("smooth-zoom", true);
+  settle();
+  assert.ok(a.container.w > originalWidth);
+  assert.equal(actors(apps).entries[3], actor);
+  assert.equal(a.tooltip.child.text, "Firefox");
+  click(actor, centreOf(actor));
+  assert.deepEqual(apps.firefox.calls, [["activate"]]);
+  const [x, y] = centreOf(a.entries[4]);
+  world.pointer = [x, y];
+  stage.emit("captured-event", motion(x, y));
+  settle();
+  assert.equal(a.tooltip.child.text, "Calculator");
+  click(a.entries[4], [x, y]);
+  assert.deepEqual(apps.calculator.calls, [["activate"]]);
+  display.scale = 2;
+  layoutManager.emit("monitors-changed");
+  settle();
+  assert.ok(a.container.w > originalWidth);
+  favourites.apps = [apps.firefox, apps.files, apps.terminal];
+  favourites.emit("changed");
+  runIdle();
+  settle();
+  assert.equal(actors(apps).entries[3], actor);
+  settings.set_boolean("smooth-zoom", false);
+  settle();
+  assert.equal(actors(apps).root, a.root);
+  assert.ok(!extension.dock.model.currentGeometry.packed);
+  settings.set_boolean("smooth-zoom", true);
+  pump();
+  extension.disable();
+  assert.deepEqual(leaks(), []);
+  const again = enable();
+  settle();
+  assert.equal(again.dock.model.currentGeometry.packed, true);
+  again.disable();
+  assert.deepEqual(leaks(), []);
+});
+
 test("moving a favourite under a stationary pointer transfers focus to the new icon", () => {
   const apps = setup();
   const extension = enable();
@@ -821,7 +946,125 @@ function redrawnBy(a, change) {
   return a.blurRegions.map((actor, i) => actor.redraws - before[i]);
 }
 
-test("the blur is a block and two ends that cover the glass without its corners and never overlap", () => {
+// The other cases leave Mtk.Region absent to exercise the Mutter 45 fallback.
+test("one continuous blur follows all four corners, viewport scaling and the slide", () => {
+  const apps = setup();
+  const region = () => ({
+    rects: [],
+    union_rectangle(r) { this.rects.push({ ...r }); },
+  });
+  gi.Mtk.Region = { create: region };
+  gi.Mtk.Rectangle = class { constructor(r) { Object.assign(this, r); } };
+  try {
+    const extension = enable();
+    const a = actors(apps);
+    settle();
+    assert.equal(a.blurRegions.length, 1);
+    const [actor] = a.blurRegions;
+    assert.deepEqual([actor.x, actor.y, actor.w, actor.h],
+      [a.container.x, a.container.y, a.container.w, a.container.h]);
+    assert.deepEqual([...actor.effects.keys()], [WATCH_EFFECT, BLUR]);
+    const watch = actor.get_effect(WATCH_EFFECT);
+    let top = 300;
+    let scale = 1;
+    let clipped = null;
+    let painted = null;
+    const stageSize = { width: 3840, height: 1080 };
+    Object.assign(actor, {
+      get_stage: () => Object.assign(stage, stageSize),
+      height: 68,
+      get_transformed_position: () => [2000, top],
+      get_transformed_size: () => [220, 68],
+      continue_paint() { assert.ok(clipped); painted = clipped; },
+    });
+    const fb = {
+      get_viewport_x: () => -1920 * scale,
+      get_viewport_y: () => -100 * scale,
+      get_viewport_width: () => stageSize.width * scale,
+      get_viewport_height: () => stageSize.height * scale,
+      push_region_clip(r) { assert.equal(clipped, null); clipped = r; },
+      pop_clip() { assert.ok(clipped); clipped = null; },
+    };
+    function paint(flags = Clutter.EffectPaintFlags.ACTOR_DIRTY) {
+      painted = null;
+      watch.vfunc_paint_node(null, { get_framebuffer: () => fb }, flags);
+      assert.equal(clipped, null, "the rest of Shell paints without the dock clip");
+      assert.ok(painted);
+      return painted;
+    }
+    for (scale of [1, 1.25, 2]) {
+      const mask = paint();
+      assert.equal(paint(), mask, "unchanged geometry reuses the mask");
+      const w = 220 * scale, h = 68 * scale, r = 16 * scale;
+      const rows = new Map();
+      for (const rect of mask.rects)
+        for (let j = 0; j < rect.height; j++) rows.set(rect.y + j - 200 * scale, rect);
+      assert.equal(rows.size, h);
+      for (let y = 0; y < h; y++) {
+        const row = rows.get(y);
+        const x0 = row.x - 80 * scale;
+        assert.equal(2 * x0 + row.width, w, "each span is centred");
+        for (let x = 0; x <= r; x++) {
+          const dy = Math.max(0, r - Math.min(y + 0.5, h - y - 0.5));
+          const dx = Math.max(0, r - x - 0.5);
+          assert.equal(x >= x0, dx * dx + dy * dy <= r * r, "the blur reaches exactly the arc");
+        }
+      }
+      top += 12;
+      assert.equal(paint().rects[0].y, mask.rects[0].y + 12 * scale);
+      top -= 12;
+    }
+    // A single separate sample covers both the rounded label and its
+    // triangular arrow, never a rectangular patch beside the arrow.
+    const tip = a.root.children.find(child => child.style_class === "macos-dock-tooltip-blur");
+    assert.equal(tip.visible, false);
+    world.pointer = centreOf(a.entries[3]);
+    a.entries[3].emit("motion-event", motion(...world.pointer));
+    settle();
+    assert.equal(tip.visible, true);
+    assert.equal(tip.h, a.tooltip.h + a.arrow.h);
+    const tipWatch = tip.get_effect(WATCH_EFFECT);
+    Object.assign(tip, {
+      height: 40,
+      get_transformed_position: () => [2000, 300],
+      get_transformed_size: () => [100, 40],
+      continue_paint() { painted = clipped; },
+    });
+    scale = 1;
+    tipWatch.vfunc_paint_node(null, { get_framebuffer: () => fb }, Clutter.EffectPaintFlags.ACTOR_DIRTY);
+    assert.equal(clipped, null);
+    const tail = painted.rects.filter(r => r.y >= 230);
+    assert.ok(tail.length >= 9);
+    assert.ok(tail.every(r => r.x + r.width / 2 === 130 && r.width <= 20));
+    assert.ok(tail.at(-1).width <= 2);
+    const previous = tip.redraws;
+    extension.dock.view.damageBackdrop({ x: tip.x + a.root.x, y: tip.y + a.root.y, w: 5, h: 5 });
+    assert.equal(tip.redraws, previous + 1, "damage behind just the label is tracked");
+    paint(Clutter.EffectPaintFlags.NONE);
+    assert.equal(afterPaintHandlers(), 1);
+    stage.emit("after-paint");
+    assert.equal(afterPaintHandlers(), 0);
+    actor.continue_paint = () => { throw new Error("interrupted paint"); };
+    assert.throws(() => paint(), /interrupted paint/);
+    assert.equal(clipped, null);
+    settings.set_boolean("blur", false);
+    assert.equal(actor.effects.size, 0);
+    assert.equal(tip.visible, false);
+    assert.equal(tip.effects.size, 0);
+    settings.set_boolean("blur", true);
+    assert.equal(tip.visible, true);
+    assert.equal(actor.effects.size, 2);
+    extension.disable();
+    assert.deepEqual(leaks(), []);
+  } finally {
+    delete gi.Mtk.Region;
+    delete gi.Mtk.Rectangle;
+    delete stage.width;
+    delete stage.height;
+  }
+});
+
+test("the fallback blur is a block and two ends that cover the glass without its corners and never overlap", () => {
   const overlap = (p, q) => p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h;
   assert.deepEqual(blurBoxes({ x: 802, y: 1000, w: 317, h: 60 }), [
     { x: 818, y: 1000, w: 285, h: 60 },
@@ -1786,7 +2029,7 @@ test("the stylesheet and the code use the same classes", () => {
   const css = read("stylesheet.css");
   const code = shellSide().map((path) => readFileSync(path, "utf8")).join("\n");
   const used = new Set([...code.matchAll(/style_class: "([^"]+)"/g)].map((m) => m[1]));
-  const styled = new Set([...css.matchAll(/^\.([a-z-]+)\s*\{/gm)].map((m) => m[1]));
+  const styled = new Set([...css.matchAll(/^\.([a-z-]+)\s*[,\{]/gm)].map((m) => m[1]));
   // The triangular arrow is drawn with Cairo; the dot uses a styled St.Widget.
   const drawn = new Set(["macos-dock-tooltip-arrow"]);
 

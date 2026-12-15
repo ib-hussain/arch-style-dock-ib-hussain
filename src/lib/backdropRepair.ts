@@ -19,6 +19,7 @@
 
 import Clutter from "gi://Clutter";
 import GObject from "gi://GObject";
+import { RoundedClip, supportsRoundedClip } from "./roundedClip.js";
 import { SignalManager } from "./signalManager.js";
 
 /** The name of the effect that watches a box. It is put on the box before the blur, so that its paint goes on to the blur. */
@@ -27,6 +28,7 @@ export const WATCH_EFFECT = "macos-dock-backdrop-watch";
 /** Says so when its actor is painted without a redraw having been queued on that actor. */
 const StrayPaintEffect = GObject.registerClass(
   class StrayPaintEffect extends Clutter.Effect {
+    clip: RoundedClip | null = null;
     onStrayPaint: (() => void) | null = null;
 
     vfunc_paint_node(
@@ -34,7 +36,21 @@ const StrayPaintEffect = GObject.registerClass(
       paintContext: Clutter.PaintContext,
       flags: Clutter.EffectPaintFlags,
     ): void {
-      super.vfunc_paint_node(node, paintContext, flags);
+      const actor = this.get_actor();
+      if (this.clip && actor) {
+        // The default paint node defers the next effect until after this
+        // method returns. Run it inside the clip and always restore the stack.
+        const fb = paintContext.get_framebuffer();
+        const region = this.clip.forActor(actor, fb);
+        if (region) fb.push_region_clip(region);
+        try {
+          actor.continue_paint(paintContext);
+        } finally {
+          if (region) fb.pop_clip();
+        }
+      } else {
+        super.vfunc_paint_node(node, paintContext, flags);
+      }
       if (!(flags & Clutter.EffectPaintFlags.ACTOR_DIRTY)) this.onStrayPaint?.();
     }
   },
@@ -50,8 +66,9 @@ export class BackdropRepair {
   constructor(private readonly repaint: () => void) {}
 
   /** Put the watching effect on a box. Call it before the box gets its blur. */
-  watch(actor: Clutter.Actor): void {
+  watch(actor: Clutter.Actor, shape: "glass" | "tooltip"): void {
     const effect = new StrayPaintEffect();
+    if (supportsRoundedClip()) effect.clip = new RoundedClip(shape);
     effect.onStrayPaint = () => this.repairAfterPaint(actor);
     this.watched.set(actor, effect);
     actor.add_effect_with_name(WATCH_EFFECT, effect);

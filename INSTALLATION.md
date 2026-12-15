@@ -14,6 +14,7 @@ To update **only the dock** from an existing [archRicePack](https://github.com/i
   src="configs/extensions/$uuid"
   dest="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$uuid"
   test -f "$src/lib/backdropDamage.js" && test -f "$src/lib/backdropRepair.js" || exit 1
+  test -f "$src/lib/roundedClip.js"
   glib-compile-schemas --strict --dry-run "$src/schemas"
   mkdir -p "$dest"
   rsync -a --delete "$src/" "$dest/"
@@ -47,6 +48,7 @@ To build from **this** repository instead, use the steps below with Git, Make, N
 
 - Move the pointer to the bottom edge to reveal the dock, then leave to hide it. The Arch Show Apps logo is the first icon. Click it for the app grid. Right-click an icon for its menu. The Bin stays last.
 - Open preferences with `make prefs`, or `gnome-extensions prefs arch-style-dock@ib-hussain`. You can show or hide the Bin and running apps, disable autohide, change the Show Apps image using an absolute path, and toggle background blur. Clear the image path to use the bundled `media/logo.png`.
+- In **Look and motion**, switch on **Smooth magnification** to try the [Pear Dock inspired zoom](WORKLOG.md#pear-dock-comparison). The change takes effect immediately. Switch it off to restore the original motion. The rounded dock and tooltip use the existing **Background blur** setting in either mode.
 - Show all saved options: `GSETTINGS_SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/schemas" gsettings list-recursively org.gnome.shell.extensions.arch-style-dock`.
 - Use the intended autohide if it was changed: `GSETTINGS_SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/schemas" gsettings set org.gnome.shell.extensions.arch-style-dock auto-hide true` and `GSETTINGS_SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/schemas" gsettings set org.gnome.shell.extensions.arch-style-dock reserve-space false`.
 - This extension does not register Super+S or Super+D; those shortcuts remain controlled by GNOME and your existing keyboard shortcut configuration.

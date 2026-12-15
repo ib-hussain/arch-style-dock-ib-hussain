@@ -93,6 +93,14 @@ const BREAKS = [
     "",
     0,
   ],
+  // Bottom-edge hover, continuous zoom and the rounded framebuffer clip.
+  ["the Bin repeatedly loses hover on its lower edge", "lib/model.js", "!lifted && !binPadding", "!binPadding", 0],
+  ["a growing icon does not reserve its width", "lib/model.js", "row.base += (row.s - 1)", "row.base += 0", 0],
+  ["zoom extends past the monitor", "lib/model.js", "Math.min(1, available / extra)", "1", 0],
+  ["framebuffer offsets are ignored", "lib/roundedClip.js", "fb.get_viewport_x() + sx * ax", "sx * ax", 0],
+  ["corners turn square again", "lib/roundedClip.js", "Math.round(radius - Math.sqrt(radius * radius - dy * dy))", "0", 0],
+  ["the arrow has a rectangular backdrop", "lib/roundedClip.js", "Math.ceil(width / 2 - half)", "0", 0],
+  ["the clip leaks into other actors", "lib/backdropRepair.js", "fb.pop_clip();", "void 0;", 0],
   // The blur behind the glass: boxes that overlap or cover the corners, and a blur that is not repainted whole.
   [
     "the blur boxes overlap and cover the glass's corners",
@@ -118,7 +126,7 @@ const BREAKS = [
   [
     "a window anywhere on the screen repaints the blur",
     "lib/dockView.js",
-    "if (area && !overlaps(area, { ...glass, y: glass.y + lift }))\n            return;",
+    "if (!overlaps(local, glass) && !(this.tooltipBox && overlaps(local, this.tooltipBox)))\n                return;",
     "",
     0,
   ],
@@ -180,12 +188,12 @@ const BREAKS = [
     0,
   ],
   // A blur box that Clutter paints for a redraw that is not its own is repainted whole right after that paint.
-  ["the blur boxes are not watched", "lib/dockView.js", "this.repair.watch(actor);", "", 0],
+  ["the blur boxes are not watched", "lib/dockView.js", "this.repair.watch(actor, actor === this.tooltipBlur ? \"tooltip\" : \"glass\");", "", 0],
   [
     "the watch is put behind the blur",
     "lib/dockView.js",
-    "this.repair.watch(actor);\n                actor.add_effect_with_name(BLUR_EFFECT, new Shell.BlurEffect({\n                    mode: Shell.BlurMode.BACKGROUND,\n                    radius: this.blurRadius(),\n                    brightness: 1,\n                }));",
-    "actor.add_effect_with_name(BLUR_EFFECT, new Shell.BlurEffect({\n                    mode: Shell.BlurMode.BACKGROUND,\n                    radius: this.blurRadius(),\n                    brightness: 1,\n                }));\n                this.repair.watch(actor);",
+    "this.repair.watch(actor, actor === this.tooltipBlur ? \"tooltip\" : \"glass\");\n                actor.add_effect_with_name(BLUR_EFFECT, new Shell.BlurEffect({\n                    mode: Shell.BlurMode.BACKGROUND,\n                    radius: this.blurRadius(),\n                    brightness: 1,\n                }));",
+    "actor.add_effect_with_name(BLUR_EFFECT, new Shell.BlurEffect({\n                    mode: Shell.BlurMode.BACKGROUND,\n                    radius: this.blurRadius(),\n                    brightness: 1,\n                }));\n                this.repair.watch(actor, actor === this.tooltipBlur ? \"tooltip\" : \"glass\");",
     0,
   ],
   ["a box keeps its watch when the blur is turned off", "lib/dockView.js", "this.repair.unwatch(actor);", "", 0],

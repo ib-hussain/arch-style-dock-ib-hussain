@@ -1,6 +1,48 @@
 # Dock investigation: open evidence and retest
 
-Latest results and remaining checks are in [GNOME 48 on X11](#gnome-48-on-x11--2026-12-15). Earlier entries describe the builds available at the time.
+See the [Pear Dock comparison](#pear-dock-comparison) for the latest changes and [GNOME 48 on X11](#gnome-48-on-x11--2026-12-15) for the previous build. Earlier entries describe the builds available at the time.
+
+## Pear Dock comparison
+
+2026-12-15, Pakistan time. The older [Pear Project Launchpad](https://github.com/Pear-Project/pearOS-Default-Launchpad) documents Latte Dock. The current [Pear Dock package](https://github.com/pearOS-archlinux/pkgbuilds/tree/8bb2a285673e15d907825b0c79d14b074e52ebcb/pearos-dock) targets KDE Plasma. Alexandru Balan credits Victor Calles's [WaveTask](https://github.com/vickoc911/org.kde.plasma.wavetask). I reviewed the package README, build recipe, skin, settings, QML and C++ backend at `8bb2a28`. The GNOME implementation below uses no KDE dependencies, imported Pear code or Pear assets.
+
+### What changed
+
+- **Glass.** Pear's [backend](https://github.com/pearOS-archlinux/pkgbuilds/blob/8bb2a285673e15d907825b0c79d14b074e52ebcb/pearos-dock/plugin/backend.cpp) gives KWin one rounded blur region. Our three rectangles left parts of the corners sharp. The Shell version now clips one continuous blur to the glass and a second to the tooltip and its arrow. The earlier repairs for partial redraws still run. Mutter without `Mtk.Region` retains the three rectangles and the tinted tooltip.
+- **Motion.** Pear's [zoom calculation](https://github.com/pearOS-archlinux/pkgbuilds/blob/8bb2a285673e15d907825b0c79d14b074e52ebcb/pearos-dock/package/contents/ui/code/DockZoom.js) and [task layout](https://github.com/pearOS-archlinux/pkgbuilds/blob/8bb2a285673e15d907825b0c79d14b074e52ebcb/pearos-dock/package/contents/ui/Task.qml) inspired **Look and motion → Smooth magnification**. It uses a Gaussian curve over the resting icon positions, a 200 ms entry and a 1.5× peak. Each icon grows up and reserves space on both sides. The switch defaults off to preserve the requested HTML motion.
+- **Bin.** In the original mode, the Bin could lift off a stationary pointer at its lower edge and repeatedly reverse the zoom. Holding that target until the next pointer movement lets the animation finish. The earlier right-padding fix remains.
+
+### Same theme, pointer and background
+
+These are 530 × 164 crops of the live X11 desktop at the same position over a striped test background. The launchers use the Arch logo, Papirus-Dark application icons and the MacTahoe-Dark-blue Shell theme from the Arch configuration. They exercise the launcher names and artwork without opening the named applications.
+
+**Before, original motion** (runtime of `9f49559`). The vertical lines remain visible through the tooltip and the ends of the dock.
+
+![Stripes through the Visual Studio Code label and the corners](docs/pear-before.png)
+
+**After, default motion.** The corners and tooltip are blurred. Compare the shape and width of the dock with the first picture.
+
+![The same icon sizes with continuous rounded blur and a clearer label](docs/pear-rounded.png)
+
+**After, smooth magnification enabled.** More space opens between the icons and their bottom edges stay aligned.
+
+![The same pointer position with smooth magnification and space between the icons](docs/pear-smooth.png)
+
+### Checks and limits
+
+GNOME Shell and Mutter 48.7 ran on Xvfb with software GL, a private D-Bus session and an isolated home. The [glass scenario](tests/real-shell/README.md#rounded-glass) used a local X11 launcher with xdotool and X root captures. The checked-in launcher uses headless Wayland. This sandbox denied Unix sockets, so that launcher was not run here.
+
+| Check | Observed result |
+| --- | --- |
+| 1280 × 768, stripes, white and dark, four pointer positions | All 24 pairs in the new build matched a full repaint across the bottom 170 rows exactly. All 12 old pairs also matched. The remaining defect was visible even on a fresh frame. |
+| Stripe contrast on the resting dock | In the upper corner samples the red channel spanned 154 levels on each side before, then 15 left and 16 right. The new pixel check failed on the old build and passed on both new modes. The background outside all four arcs was unchanged. |
+| Pointer sweep in an eight-item layout | At y = 745 the old model was still animating after 80 frames at 56 x positions. Both new modes settled at every position. At y = 720 the original icon boxes overlap by up to 7.5 px. Smooth mode reduced that to zero. Tests at 30, 60 and 120 Hz also kept the icons above their dots. |
+| Installer copy with smooth motion enabled | 21 states with up to eight running GTK test apps. All 129 expected dots were visible. All 21 glass pairs matched at threshold 8. |
+| Overview, window changes, blur toggles and repeated disable/enable | All 14 glass pairs matched at threshold 8. Each disable left zero tracked dock actors. The stage still drew during some window and overview transitions. The final two-second idle sample had zero frames. |
+| X11 edge with smooth motion | Three approaches revealed the dock, hovered an icon and hid on departure. Holding off-centre for ten samples kept it open. |
+| Build and settings | 11 motion recordings, 16 settled states and 54 lifecycle checks passed. All 49 test mutations were caught. TypeScript, lint, strict schema compilation, runtime comparisons and ZIP integrity passed. The GTK preferences switch changed the saved setting in both directions. |
+
+The isolated desktop lacked several services including a trash monitor. MacTahoe logged a CSS length warning and the isolated preferences process warned about its session bus. There were no dock JavaScript errors, disposed actors or detached timeline warnings in the final Shell runs. Check the [remaining guest and display tests](TODO.md#outstanding-dock-work) on Arch 48.5 with VirtualBox graphics and on Ubuntu. A successful settled capture cannot rule out every transient artifact during motion.
 
 ## Initial evidence, 2026-12-10 (Pakistan time)
 

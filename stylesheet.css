@@ -17,9 +17,10 @@
   border-radius: 16px;
 }
 
-/* Backdrop sampling uses three nonoverlapping boxes that leave the four 16px corner squares alone
- * (blurBoxes in src/lib/dockView.ts). A nearly transparent fill makes each box paint on every Shell theme. */
-.macos-dock-blur-region {
+/* One rounded backdrop (three rectangles on Mutter 45). The nearly transparent fill
+ * makes the blur actor paint on every Shell theme. */
+.macos-dock-blur-region,
+.macos-dock-tooltip-blur {
   background-color: rgba(0, 0, 0, 0.01);
 }
 

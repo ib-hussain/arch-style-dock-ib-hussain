@@ -23,10 +23,12 @@ On Ubuntu, disable the system Ubuntu Dock. Log out and back in, then run `make e
 | --- | --- |
 | Layout | Show Apps first, favourites in their GNOME order, unpinned running apps in first-seen order, Bin last. |
 | Appearance | A 60 px high glass dock, 20 px from the bottom edge, 16 px corners, 50 px base icons, rounded backdrop blur, running dots, and tooltips. |
-| Pointer | Magnification and horizontal expansion are calculated from the reference HTML's geometry and transitions. |
+| Pointer | The original HTML motion is the default. **Smooth magnification** grows each icon upwards and moves its neighbours aside as you sweep across the dock. |
 | Auto-hide | When enabled, the dock moves below the display, reveals after a 250 ms bottom-edge dwell on X11 without Ubuntu Dock settings, respects those settings when available, and hides after the pointer leaves. |
 | Overview | The same dock actor is moved into the application overview; GNOME's built-in dash is temporarily hidden and restored when this extension disables. |
-| Preferences | Show Apps and its custom image path, running apps, Bin, screen-space reservation, auto-hide, and blur. |
+| Preferences | Show Apps and its custom image path, running apps, Bin, screen-space reservation, auto-hide, blur and smooth magnification. |
+
+With **Background blur** on, Shell builds that provide `Mtk.Region` blur the full rounded dock and the tooltip down to its tip. See the [before and after pictures on GNOME 48 X11](WORKLOG.md#pear-dock-comparison). To try the optional motion, open `make prefs` and turn on **Look and motion → Smooth magnification**.
 
 The design reference is [examples/production-mockup.html](examples/production-mockup.html). The packaged Show Apps image is [media/logo.png](media/logo.png). The source currently declares GNOME Shell 45–50 in [metadata.json](metadata.json); the desktop rendering, edge pressure and compositor stability still need real-session verification, especially on GNOME 50.1. Automated tests use a Shell stand-in and cannot prove visual parity on every theme.
 

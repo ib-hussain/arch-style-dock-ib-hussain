@@ -6,7 +6,7 @@
  * Actor tree, bottom to top, which is the page's paint order:
  *
  *   root                 non-reactive strip along the bottom edge of the monitor
- *     blur boxes (3)     the `backdrop-filter: blur(13px)` of .dock-container, see `blurBoxes`
+ *     blur               one rounded region, or three boxes on Mutter 45
  *     container          .dock-container   (reactive; the glass)
  *     divider            .li-bin's border-left
  *     icon, dot          each li's img and its `::after` dot, item after item
@@ -24,6 +24,7 @@ import St from "gi://St";
 import type { DockEntry } from "./appSource.js";
 import { BackdropRepair } from "./backdropRepair.js";
 import { CSS, FOCUS_TABLE, type Geometry, paintGeometry, type Rect } from "./model.js";
+import { supportsRoundedClip } from "./roundedClip.js";
 import { SignalManager } from "./signalManager.js";
 
 /** Height of the strip the dock is drawn in. The highest thing painted is the tooltip, 69px above the container. */
@@ -42,7 +43,7 @@ export const ICON_TEXTURE_SIZE = Math.ceil(
 );
 
 /**
- * Where the blur behind the glass is painted: one box as tall as the glass and as wide as it is between its rounded
+ * Fallback for Mutter 45: one box as tall as the glass and as wide as it is between its rounded
  * corners, and one box down each end between the corners. Together they are the glass without its four corner squares,
  * which a blurred rectangle would show outside the rounded corners. No two boxes overlap.
  *
@@ -153,9 +154,13 @@ export class DockView {
   private readonly signals = new SignalManager();
   readonly root: St.Widget;
   private readonly container: St.Widget;
-  /** One actor for each of `blurBoxes`: the block, then the left and the right end. */
+  /** Use one continuous blur when the framebuffer can clip it to the glass. */
   private readonly blurRegions: St.Widget[];
-  private readonly blurPlacements = [new RectPlacement(), new RectPlacement(), new RectPlacement()];
+  private readonly blurPlacements: RectPlacement[];
+  private readonly tooltipBlur: St.Widget | null;
+  private readonly tooltipBlurPlacement = new RectPlacement();
+  private tooltipBox: Rect | null = null;
+  private readonly backdrops: St.Widget[];
   /** Repaints the boxes whole when Clutter paints one of them for a redraw that is not its own. */
   private readonly repair = new BackdropRepair(() => this.redrawBackdrop());
   /** The glass as it was last drawn, in stage coordinates with the dock revealed: what the blur is made from. */
@@ -189,7 +194,7 @@ export class DockView {
       visible: false,
     });
     this.blurRegions = Array.from(
-      { length: 3 },
+      { length: supportsRoundedClip() ? 1 : 3 },
       () =>
         new St.Widget({
           style_class: "macos-dock-blur-region",
@@ -197,6 +202,15 @@ export class DockView {
           visible: false,
         }),
     );
+    this.blurPlacements = this.blurRegions.map(() => new RectPlacement());
+    this.tooltipBlur = supportsRoundedClip()
+      ? new St.Widget({
+          style_class: "macos-dock-tooltip-blur",
+          reactive: false,
+          visible: false,
+        })
+      : null;
+    this.backdrops = this.tooltipBlur ? [...this.blurRegions, this.tooltipBlur] : this.blurRegions;
     this.tooltipLabel = new St.Label({
       style_class: "macos-dock-tooltip-label",
       x_align: Clutter.ActorAlign.CENTER,
@@ -217,6 +231,7 @@ export class DockView {
 
     for (const actor of this.blurRegions) this.root.add_child(actor);
     this.root.add_child(this.container);
+    if (this.tooltipBlur) this.root.add_child(this.tooltipBlur);
     this.root.add_child(this.tooltip);
     this.root.add_child(this.arrow);
     this.wire(this.container);
@@ -249,20 +264,20 @@ export class DockView {
   /** The output's device scale: needed for the blur, whose radius is in device pixels. */
   setScale(scale: number): void {
     this.scale = scale;
-    for (const actor of this.blurRegions) {
+    for (const actor of this.backdrops) {
       const effect = actor.get_effect(BLUR_EFFECT);
       if (effect instanceof Shell.BlurEffect) effect.set_radius(this.blurRadius());
     }
   }
 
-  /** `backdrop-filter: blur(13px)`, painted in the glass's `blurBoxes`: not in the square corners beyond the glass. */
+  /** `backdrop-filter: blur(13px)`, constrained to the glass. */
   setBlur(enabled: boolean): void {
     if (enabled === this.blurEnabled) return;
     this.blurEnabled = enabled;
-    for (const actor of this.blurRegions) {
+    for (const actor of this.backdrops) {
       if (enabled) {
         // The watch goes first: what it is given to paint is the blur.
-        this.repair.watch(actor);
+        this.repair.watch(actor, actor === this.tooltipBlur ? "tooltip" : "glass");
         actor.add_effect_with_name(
           BLUR_EFFECT,
           new Shell.BlurEffect({
@@ -276,9 +291,10 @@ export class DockView {
         this.repair.unwatch(actor);
       }
     }
-    for (const actor of this.blurRegions) {
-      if (enabled && this.container.visible) actor.show();
-      else if (!enabled) actor.hide();
+    for (const actor of this.backdrops) {
+      const visible = actor === this.tooltipBlur ? this.tooltip.visible : this.container.visible;
+      if (enabled && visible) actor.show();
+      else actor.hide();
     }
   }
 
@@ -330,7 +346,7 @@ export class DockView {
     if (!this.container.visible) this.container.show();
     this.containerPlacement.apply(this.container, paint.container, ox, oy);
     this.glass = paint.container;
-    const boxes = blurBoxes(paint.container);
+    const boxes = this.blurRegions.length === 1 ? [paint.container] : blurBoxes(paint.container);
     for (let i = 0; i < this.blurRegions.length; i++) {
       const actor = this.blurRegions[i];
       this.blurPlacements[i].apply(actor, boxes[i], ox, oy);
@@ -364,11 +380,18 @@ export class DockView {
         this.tooltipLabel.set_text(label);
         this.shownLabel = label;
       }
+      if (this.tooltipBlur) {
+        this.tooltipBox = { ...hovered.name, h: hovered.name.h + hovered.arrow.h };
+        this.tooltipBlurPlacement.apply(this.tooltipBlur, this.tooltipBox, ox, oy);
+        if (this.blurEnabled && !this.tooltipBlur.visible) this.tooltipBlur.show();
+      }
       this.tooltipPlacement.apply(this.tooltip, hovered.name, ox, oy);
       this.arrowPlacement.apply(this.arrow, hovered.arrow, ox, oy);
       if (!this.tooltip.visible) this.tooltip.show();
       if (!this.arrow.visible) this.arrow.show();
     } else {
+      this.tooltipBox = null;
+      if (this.tooltipBlur?.visible) this.tooltipBlur.hide();
       if (this.tooltip.visible) this.tooltip.hide();
       if (this.arrow.visible) this.arrow.hide();
     }
@@ -393,7 +416,10 @@ export class DockView {
     if (!glass || !this.blurEnabled || !this.root.visible) return;
     const lift = this.root.translation_y;
     if (lift >= STRIP_HEIGHT) return;
-    if (area && !overlaps(area, { ...glass, y: glass.y + lift })) return;
+    if (area) {
+      const local = { ...area, y: area.y - lift };
+      if (!overlaps(local, glass) && !(this.tooltipBox && overlaps(local, this.tooltipBox))) return;
+    }
     this.redrawBackdrop();
   }
 
@@ -419,7 +445,7 @@ export class DockView {
   /** Repaint every blur box whole, in this frame: see `damageBackdrop` for why. */
   private redrawBackdrop(): void {
     if (!this.blurEnabled) return;
-    for (const actor of this.blurRegions) {
+    for (const actor of this.backdrops) {
       if (actor.visible) actor.queue_redraw();
     }
   }
@@ -485,6 +511,7 @@ export class DockView {
       order.push(item.icon);
       if (item.dot) order.push(item.dot);
     }
+    if (this.tooltipBlur) order.push(this.tooltipBlur);
     order.push(this.tooltip, this.arrow);
     for (const actor of order) this.root.set_child_above_sibling(actor, null);
   }

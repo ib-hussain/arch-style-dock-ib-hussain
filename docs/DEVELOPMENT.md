@@ -9,7 +9,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), [TODO.md](../TODO.md) and [tests/README
 - Change positions, magnification, pointer targets or timing in `src/lib/model.ts`; it is independent of GNOME and checked against the HTML recordings.
 - Change Shell actors and painting in `src/lib/dockView.ts` and `stylesheet.css`. GNOME's St styles are not a browser CSS implementation.
 - Change autohide, pressure barrier, event handling, overview transitions, monitoring or teardown in `src/lib/dock.ts`.
-- Change how a stray paint of the blur boxes is noticed and repaired in `src/lib/backdropRepair.ts`; the blur boxes themselves are in `src/lib/dockView.ts`.
+- Change the blur actors in `src/lib/dockView.ts`, their device-pixel masks in `src/lib/roundedClip.ts` and the clip lifetime and repaint handling in `src/lib/backdropRepair.ts`. Use the [striped glass test](../tests/real-shell/README.md#rounded-glass) to check the result.
 - Change app order in `src/lib/appSource.ts`; update the GSettings XML and `src/prefs.ts` together for new settings.
 - Modify the reference HTML only when deliberately changing the design contract. Re-recording fixtures requires Playwright; see `tests/README.md`.
 - Do not edit `dist/` or the tracked root JavaScript snapshots for new behaviour. The Makefile rebuilds and installs from `src/`.
