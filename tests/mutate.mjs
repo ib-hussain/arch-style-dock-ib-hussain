@@ -59,6 +59,8 @@ const BREAKS = [
   ],
   ["the Bin is still watched after destroy", "lib/dock.js", "this.trash.stop();", "", 0],
   ["the menu is not destroyed", "lib/dock.js", "this.menu.destroy();", "", 0],
+  ["the drawing strip consumes X11 clicks", "lib/dock.js", "affectsInputRegion: false", "affectsInputRegion: true", 0],
+  ["an obsolete flag prevents Shell 50 startup", "lib/dock.js", "this.x11Input ? { affectsInputRegion: false } : {}", "{ affectsInputRegion: false }", 0],
   ["the chrome is not removed", "lib/dock.js", "Main.layoutManager.removeChrome(this.view.root);", "", 0],
   ["the blur is not removed when switched off", "lib/dockView.js", "actor.remove_effect_by_name(BLUR_EFFECT);", "", 0],
   ["a release with another button still clicks", "lib/dock.js", "event.get_button() === pressed.button", "true", 0],

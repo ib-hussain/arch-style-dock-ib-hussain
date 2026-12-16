@@ -8,7 +8,7 @@ The target is a macOS-style desktop with an Arch app-grid button at the far left
 
 The reference has a 60 px dock, 50 px icon slots, 16 px glass corners, 20 px bottom clearance and 5 px running dots. The centre of an icon, its tooltip, click target and dot must agree through animation. The [architecture](ARCHITECTURE.md) explains ownership. The [developer guide](DEVELOPMENT.md) lists checks.
 
-The main extension descended from [vinnytherobot/MacOSDock](https://github.com/vinnytherobot/MacOSDock) and uses its own rendering and lifecycle model. Preserve [the MIT notice](../LICENSE.MacOSDock) and the [project licence](../LICENSE). The separate `codex/ubuntu-dock-native` experiment uses `arch-native-dock@ib-hussain`. The general backend was developed on `codex/general-dock-backend` and promoted to `main`. The frozen Arch installer uses its own GNOME 48-only copy. See [snapshot sync](SKILLS.md#keep-the-arch-installer-aligned).
+The main extension descended from [vinnytherobot/MacOSDock](https://github.com/vinnytherobot/MacOSDock) and uses its own rendering and lifecycle model. Preserve [the MIT notice](../LICENSE.MacOSDock) and the [project licence](../LICENSE). Both development branches were retired on 16 December 2026. The general backend (`codex/general-dock-backend`, `867645d`) reached `main`. The separate Ubuntu experiment (`codex/ubuntu-dock-native`, `06c5a16`) used `arch-native-dock@ib-hussain` and stayed separate. Start future branches from `main`. The frozen Arch installer uses its own GNOME 48-only copy. See [snapshot sync](SKILLS.md#keep-the-arch-installer-aligned).
 
 ## Arch VM acceptance
 
@@ -60,3 +60,10 @@ The striped background exposes a change that a repaint comparison alone cannot d
 - The installed ZIP ran under GNOME Shell and Mutter 48.7 on Xvfb, using software GL and a private D-Bus session. The MacTahoe and Papirus-Dark glass test used temporary launchers. All 24 pairs matched across the bottom 170 rows exactly. Fourteen overview, window and toggle comparisons passed at threshold 8. Three disables left zero dock actors. Three edge approaches and the off-centre hold passed. All seven GTK switches appeared and the smooth setting toggled in both directions.
 - The matching Arch installer runtime showed all 129 expected dots in 21 states with up to eight GTK test applications. All 21 glass comparisons passed. No detached timeline warning or dock JavaScript exception appeared in these runs. The isolated session lacked a trash monitor and some desktop services. The preferences process warned about D-Bus and the theme produced a CSS length warning.
 - The supplied WOFF identifies itself as San Francisco Display. Its embedded licence (name record 13) restricts it to Apple Watch development without separate written permission. Keep it out of release assets. The tooltip requests the installed family and falls back through the desktop. A WOFF copied into an extension folder does not register a GNOME font.
+
+
+## Ubuntu GNOME 50.1 startup
+
+The [16 December Ubuntu transcript](https://github.com/ib-hussain/arch-style-dock-ib-hussain/blob/84fd852/PRESENT_LOGS.txt) shows two stages. The running Shell first failed to discover the new installation. After login the extension loaded but Shell rejected `affectsInputRegion` in `addChrome` at 04:38:27. The journal filters repeat the same failure. With the option removed and a fresh session the maintainer recorded `ACTIVE` on Wayland.
+
+Commit `5e610a0` omitted the option everywhere. Shell 48 on X11 still includes the full rectangle in its input region by default, so exclude the strip and strut there, including when returning from overview. Leave the edge and dock sensors interactive. On Wayland omit the property entirely. Ubuntu pressure and motion still need the [desktop checks](../TODO.md).

@@ -903,6 +903,8 @@ class LayoutManager extends Emitter {
   }
   addChrome(actor, params) {
     actor._alive();
+    if (!world.x11 && Object.hasOwn(params, "affectsInputRegion"))
+      throw new Error('Unrecognized parameter "affectsInputRegion"');
     if (this.chrome.has(actor)) throw new Error(`${actor._label()} is chrome already`);
     uiGroup.add_child(actor);
     this.chrome.set(actor, params);

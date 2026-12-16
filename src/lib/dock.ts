@@ -124,7 +124,7 @@ export class Dock {
         });
       }
     }
-    this.addDesktopChrome();
+    this.addDrawingChrome(this.view.root, false);
     this.edge = new St.Widget({ name: "macos-dock-edge", reactive: true, visible: false });
     Main.layoutManager.addChrome(this.edge, { affectsStruts: false, trackFullscreen: false });
     this.signals.connect(this.edge, "enter-event", () => {
@@ -393,11 +393,7 @@ export class Dock {
     }
     if (!this.strut) {
       this.strut = new St.Widget({ name: "macos-dock-strut", reactive: false });
-      Main.layoutManager.addChrome(this.strut, {
-        // changes added by vscode agent. verify before push or commit
-        affectsStruts: true,
-        trackFullscreen: false,
-      });
+      this.addDrawingChrome(this.strut, true);
     }
     this.strut.set_position(monitor.x, monitor.y + monitor.height - RESERVED_HEIGHT);
     this.strut.set_size(monitor.width, RESERVED_HEIGHT);
@@ -447,10 +443,12 @@ export class Dock {
     else if (!wanted && this.backdrop.watching) this.backdrop.stop();
   }
 
-  private addDesktopChrome(): void {
-    Main.layoutManager.addChrome(this.view.root, {
-        // changes added by vscode agent. verify before push or commit
-      affectsStruts: false,
+  private addDrawingChrome(actor: St.Widget, affectsStruts: boolean): void {
+    // On X11 the full-width strip and strut must leave input to the narrow
+    // sensor. Shell 50 removed affectsInputRegion and rejects even a false value.
+    Main.layoutManager.addChrome(actor, {
+      ...(this.x11Input ? { affectsInputRegion: false } : {}),
+      affectsStruts,
       trackFullscreen: false,
     });
   }
@@ -469,7 +467,7 @@ export class Dock {
       Main.layoutManager.overviewGroup.add_child(this.view.root);
     } else {
       Main.layoutManager.overviewGroup.remove_child(this.view.root);
-      this.addDesktopChrome();
+      this.addDrawingChrome(this.view.root, false);
     }
     this.inOverview = overview;
     if (this.shown) this.wake();
