@@ -245,12 +245,12 @@ test("enable puts the dock on the screen; disable takes all of it away", () => {
 
   assert.equal(layoutManager.chrome.size, 3, "the dock, edge sensor and reserved strip");
   assert.deepEqual(layoutManager.chrome.get(a.root), {
-    affectsInputRegion: false,
+        // changes added by vscode agent. verify before push or commit
     affectsStruts: false,
     trackFullscreen: false,
   });
   assert.deepEqual(layoutManager.chrome.get(a.strut), {
-    affectsInputRegion: false,
+        // changes added by vscode agent. verify before push or commit
     affectsStruts: true,
     trackFullscreen: false,
   });
@@ -681,7 +681,8 @@ test("Arch X11 accepts a resting pointer, releases blank space and stops trackin
   const edge = chrome("macos-dock-edge");
   const input = chrome("macos-dock-input");
   settle();
-  assert.equal(layoutManager.chrome.get(a.root).affectsInputRegion, false);
+        // changes added by vscode agent. verify before push or commit
+  assert.equal(layoutManager.chrome.get(a.root).affectsInputRegion, undefined);
   for (let cycle = 0; cycle < 2; cycle++) {
     assert.equal(edge.visible, true);
     assert.equal(input.visible, false);
@@ -717,7 +718,8 @@ test("Arch X11 accepts a resting pointer, releases blank space and stops trackin
   assert.equal(input.visible, false);
   overview.emit("hidden");
   settle();
-  assert.equal(layoutManager.chrome.get(a.root).affectsInputRegion, false);
+        // changes added by vscode agent. verify before push or commit
+  assert.equal(layoutManager.chrome.get(a.root).affectsInputRegion, undefined);
   assert.equal(input.visible, true);
   extension.disable();
   behind.destroy();

@@ -394,7 +394,7 @@ export class Dock {
     if (!this.strut) {
       this.strut = new St.Widget({ name: "macos-dock-strut", reactive: false });
       Main.layoutManager.addChrome(this.strut, {
-        affectsInputRegion: false,
+        // changes added by vscode agent. verify before push or commit
         affectsStruts: true,
         trackFullscreen: false,
       });
@@ -449,7 +449,7 @@ export class Dock {
 
   private addDesktopChrome(): void {
     Main.layoutManager.addChrome(this.view.root, {
-      affectsInputRegion: false,
+        // changes added by vscode agent. verify before push or commit
       affectsStruts: false,
       trackFullscreen: false,
     });
