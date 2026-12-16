@@ -14,7 +14,7 @@ git diff --check
 git diff --cached --check
 ```
 
-The [offline suite](../tests/README.md) replays motion and settled hit maps recorded from the reference page, then runs the extension with Shell stand-ins. The mutation runner injects known defects into isolated copies. The archive check compares every shipped file with the tracked snapshot. Keep the build unchanged until mutation testing ends.
+The [offline suite](../tests/README.md) replays motion and settled hit maps recorded from the reference page, then runs the extension with Shell stand-ins. The mutation runner injects known defects into isolated copies. The archive check compares the runtime with the tracked snapshot and checks each generated TrueType table against its WOFF source. Use `DOCK_CHECK_FONTS=1` in the glass scenario to verify actual rendering on a clean Pango 1.56+ system. Keep the build unchanged until mutation testing ends.
 
 For changes to rendering, try [the real Shell scenarios](../tests/real-shell/README.md) in an isolated environment. Include [the striped corner test](../tests/real-shell/README.md#rounded-glass) for blur changes. The supplied launcher uses headless Wayland. The GNOME 48 X11 comparison used a local Xvfb launcher. Record the capture method, scale, Shell version and theme when comparing pixels.
 

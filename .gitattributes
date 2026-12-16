@@ -6,6 +6,7 @@ package-lock.json whitespace=cr-at-eol
 *.jpg binary
 *.webp binary
 *.zip binary
-# Keep reference-only material out of exported sources.
-assets/**.woff binary export-ignore
+assets/*.woff binary
+# Keep diagnostics and reference captures out of exported sources.
+PRESENT_LOGS.txt export-ignore
 media/screenshots export-ignore

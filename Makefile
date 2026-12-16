@@ -35,7 +35,8 @@ test: build
 # from media/. GNOME compiles the XML on the machine installing the ZIP.
 stage: build
 	mkdir -p dist/media dist/schemas
-	cp metadata.json stylesheet.css LICENSE dist/
+	cp metadata.json stylesheet.css LICENSE LICENSE.MacOSDock dist/
+	node tools/stage-fonts.mjs assets dist/assets
 	cp media/logo.png dist/media/
 	cp schemas/*.gschema.xml dist/schemas/
 

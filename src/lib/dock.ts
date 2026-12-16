@@ -105,6 +105,7 @@ export class Dock {
         onRelease: (event) => this.onRelease(event),
       },
       scale,
+      extensionPath,
     );
     // X11 sends events for the whole rectangle of a tracked chrome actor,
     // even when it is non-reactive. Only claim the dock, never the full

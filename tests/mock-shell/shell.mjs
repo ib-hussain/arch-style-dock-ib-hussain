@@ -428,6 +428,10 @@ class Bin extends Widget {
 
 /** The text is measured as 8px a character, so that widths are predictable. */
 class Label extends Widget {
+  clutter_text = {
+    get_pango_context: () => ({ get_font_map: () => world.fontMap }),
+  };
+
   set_text(text) {
     this._alive();
     this.text = text;
@@ -1133,6 +1137,7 @@ globalThis.global = {
 export function resetWorld() {
   world.clock = 0;
   world.x11 = false;
+  world.fontMap = {}; // Older Pango versions have no add_font_file().
   world.pointer = [100, 100];
   world.timelines = [];
   world.barriers = [];

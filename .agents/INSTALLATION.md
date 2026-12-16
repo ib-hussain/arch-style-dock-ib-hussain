@@ -2,6 +2,8 @@
 
 Run commands as the user who signs in to GNOME. Choose **one** installation method. All three install `arch-style-dock@ib-hussain` and use the same settings. Save any edits to the installed extension before replacing it.
 
+Use the [source build](#build-from-source) for GNOME 50 or the bundled fonts. Both changes came after the published 3.0.0 ZIP.
+
 ## Release ZIP
 
 1. Check `gnome-shell --version`. The extension lists GNOME 45–50. The main test system is Arch GNOME 48 on X11.
@@ -26,7 +28,7 @@ cd arch-style-dock-ib-hussain
 make test install
 ```
 
-For updates in an existing checkout, run `git switch main && git pull --ff-only origin main && make test install`. The Makefile builds the TypeScript and compiles the settings schema.
+For updates in an existing checkout, run `git switch main && git pull --ff-only origin main && make test install`. The Makefile builds the TypeScript, unpacks the supplied WOFF faces as TrueType and compiles the settings schema. On [Pango 1.56 or later](https://docs.gtk.org/Pango/method.FontMap.add_font_file.html), GNOME Shell can load the fonts directly from the extension. Older versions use the installed family or desktop fallback. No system font installation is needed. See [font terms](../assets/LICENSE).
 
 ## Arch Linux with archRicePack (GNOME 48 on X11)
 
@@ -42,6 +44,8 @@ The [Arch installer](https://github.com/ib-hussain/archRicePack) bundles a GNOME
   test -f "$src/metadata.json"
   test -f "$src/lib/roundedClip.js"
   test -f "$src/media/logo.png"
+  test -f "$src/assets/dock-400.ttf"
+  test -f "$src/assets/dock-700.ttf"
   glib-compile-schemas --strict --dry-run "$src/schemas"
   mkdir -p "$dest"
   rsync -a --delete "$src/" "$dest/"
@@ -77,6 +81,7 @@ GNOME continues to handle the desktop shortcuts. The tooltip requests San Franci
 
 ## Troubleshooting
 
+- **“Extension does not exist” after installing** — Sign out and back in so Shell discovers the new directory. If GNOME 50 then rejects `affectsInputRegion`, install the current source and start a fresh session.
 - **UUID mismatch for `arch-repo` or `arch-style-dock-ib-hussain`** — Move the source checkout to `~/src` using Files. Leave the installed UUID directory in place. Sign back in and check the path.
 - **Can’t recursively copy directory** — GNOME moves the extracted extension from its cache to the data directory. If those folders are on different filesystems, create a temporary cache beside the data directory and retry the ZIP install with the commands below.
 - **Missing settings** — Reinstall the ZIP or run `make install` from the dock checkout. A custom copy must compile the XML in its installed `schemas/` folder.

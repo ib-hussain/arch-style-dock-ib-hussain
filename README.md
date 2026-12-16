@@ -8,7 +8,9 @@ A macOS-style dock for GNOME Shell. Open the app grid from the Arch logo, keep f
 
 ## Install or upgrade
 
-Download **arch-style-dock@ib-hussain.v3.0.0.zip** from the release assets. Open a terminal in the download folder and run this as your desktop user.
+**GNOME 50 users** should [install from main](.agents/INSTALLATION.md#build-from-source). It fixes a startup error in 3.0.0. The current source build also includes both [tooltip font faces](assets/LICENSE).
+
+For the original stable release, download **arch-style-dock@ib-hussain.v3.0.0.zip** from the release assets. Open a terminal in the download folder and run this as your desktop user.
 
 ```sh
 gnome-extensions install --force arch-style-dock@ib-hussain.v3.0.0.zip

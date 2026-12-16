@@ -11,8 +11,15 @@ mkdir -p "$DEST/media"
 FILES="extension.js prefs.js lib metadata.json stylesheet.css schemas media/logo.png"
 if [ "$REV" = "." ]; then
   for f in $FILES; do cp -r "$ROOT/$f" "$DEST/$f"; done
+  node "$ROOT/tools/stage-fonts.mjs" "$ROOT/assets" "$DEST/assets"
 else
   git -C "$ROOT" archive "$REV" $FILES | tar -x -C "$DEST"
+  if git -C "$ROOT" cat-file -e "$REV:tools/stage-fonts.mjs" 2>/dev/null; then
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    git -C "$ROOT" archive "$REV" assets | tar -x -C "$tmp"
+    node "$ROOT/tools/stage-fonts.mjs" "$tmp/assets" "$DEST/assets"
+  fi
 fi
 rm -f "$DEST/schemas/gschemas.compiled"
 echo "staged $REV in $DEST"

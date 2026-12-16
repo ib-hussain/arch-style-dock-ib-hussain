@@ -238,6 +238,43 @@ const running = () => world.timelines.some((timeline) => timeline.running);
 // ---------------------------------------------------------------------------------------------
 // Lifecycle
 
+test("the tooltip registers both bundled faces once across Shell toggles", () => {
+  setup();
+  const files = [];
+  world.fontMap = {
+    get_family: name => name === "San Francisco Display" && files.length > 0 ? {} : null,
+    add_font_file: path => { files.push(path); return true; },
+  };
+  const extension = enable();
+  extension.disable();
+  extension.enable();
+  extension.disable();
+  assert.deepEqual(files, [400, 700].map(weight => `/mock/extensions/${UUID}/assets/dock-${weight}.ttf`));
+  assert.deepEqual(leaks(), []);
+});
+
+test("a rejected tooltip font leaves the dock usable with desktop fonts", () => {
+  const apps = setup();
+  world.fontMap = {
+    get_family: () => null,
+    add_font_file() { throw new Error("invalid font"); },
+  };
+  const warn = console.warn;
+  const warnings = [];
+  console.warn = message => warnings.push(message);
+  try {
+    const extension = enable();
+    settle();
+    assert.ok(actors(apps).root.visible);
+    extension.disable();
+    assert.deepEqual(leaks(), []);
+  } finally {
+    console.warn = warn;
+  }
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /invalid font/);
+});
+
 test("enable puts the dock on the screen; disable takes all of it away", () => {
   const apps = setup();
   const extension = enable();

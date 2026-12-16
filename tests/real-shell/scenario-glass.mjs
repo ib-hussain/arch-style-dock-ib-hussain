@@ -2,10 +2,25 @@
 // archRicePack favourites without launching or depending on those apps.
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {glass, liveShot, pointer, prepare, say, sleep, until} from './lib.mjs';
+
+// A successful registration alone cannot prove which font Pango chose.
+function checkFonts(label) {
+    const text = label.clutter_text;
+    const run = text.get_layout().get_iter().get_run_readonly();
+    const regular = run.item.analysis.font.describe();
+    const bold = text.get_pango_context().load_font(
+        Pango.FontDescription.from_string('San Francisco Display Bold 16px')).describe();
+    for (const [face, weight] of [[regular, Pango.Weight.NORMAL], [bold, Pango.Weight.BOLD]]) {
+        if (face.get_family() !== 'San Francisco Display' || face.get_weight() !== weight)
+            throw new Error(`Expected San Francisco Display weight ${weight}, got ${face.to_string()}`);
+    }
+    say(`tooltip font ${regular.to_string()}, bold face ${bold.to_string()}`);
+}
 
 async function pinLaunchers(dock) {
     const entries = [
@@ -73,6 +88,8 @@ export default async function run() {
                     const label = dock.view.tooltip.visible ? dock.view.tooltipLabel.text : 'none';
                     const expected = dock.view.items[index]?.label ?? 'none';
                     if (label !== expected) throw new Error(`Expected ${expected}, got ${label}`);
+                    if (index === 3 && bg === 'stripes' && GLib.getenv('DOCK_CHECK_FONTS') === '1')
+                        checkFonts(dock.view.tooltipLabel);
                     await liveShot(`pair-${pair}-live`);
                     global.stage.queue_redraw();
                     await sleep(400);

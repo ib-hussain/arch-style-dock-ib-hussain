@@ -21,7 +21,7 @@ A second checkout below the extensions directory causes a UUID warning. Move it 
 
 ## Keep the Arch installer aligned
 
-Use a sibling [archRicePack](https://github.com/ib-hussain/archRicePack) checkout. Check its own status and pull with fast-forward only before updating. From the dock checkout run `make stage`. Copy the staged runtime, stylesheet, logo, XML and licences into `configs/extensions/arch-style-dock@ib-hussain/`. Preserve the installer's `["48"]` shell list when copying the other metadata fields. Compare all files, inspect any stale files individually and run the following.
+Use a sibling [archRicePack](https://github.com/ib-hussain/archRicePack) checkout. Check its own status and pull with fast-forward only before updating. From the dock checkout run `make stage`. Copy the staged runtime, stylesheet, logo, XML, generated `assets/` and licences into `configs/extensions/arch-style-dock@ib-hussain/`. Preserve the installer's `["48"]` shell list when copying the other metadata fields. Compare all files, inspect any stale files individually and run the following.
 
 ```sh
 bundle=../archRicePack/configs/extensions/arch-style-dock@ib-hussain
@@ -33,7 +33,7 @@ glib-compile-schemas --strict --dry-run "$bundle/schemas"
 ## Publish a GitHub release
 
 1. Confirm publication was requested. Fetch tags. Choose an unused semantic version and keep the UUID and schema stable. Match `package.json`, both root records in `package-lock.json` and `metadata.json`’s `version-name`. Keep `version` a monotonically increasing integer.
-2. Update release notes, installation filenames, compatibility claims and attribution. Run [development checks](DEVELOPMENT.md). Verify a clean install and an upgrade from the actual ZIP using GNOME’s installer. Check that the icon, source schema and both licences are present.
+2. Update release notes, installation filenames, compatibility claims and attribution. Run [development checks](DEVELOPMENT.md). Verify a clean install and an upgrade from the actual ZIP using GNOME’s installer. Check the icon, source schema, both TrueType faces, [font terms](../assets/LICENSE), GPL and upstream MIT notice. Verify separate redistribution permission for third-party fonts before publishing.
 3. Review and publish the tested commit on `main`. Tag that exact commit once. Never repoint a published tag. The [release workflow](../.github/workflows/release.yml) uses the tag and the local Makefile. The release notes live in [.github/release-notes.md](../.github/release-notes.md).
 4. Confirm the tag target, workflow conclusion, published status and asset names on GitHub. Download the ZIP and its checksum, run `sha256sum --check` and compare the contents with `node tests/archive.mjs <archive>` from a checkout of the tag. A pushed tag alone does not establish that the release assets are available.
 

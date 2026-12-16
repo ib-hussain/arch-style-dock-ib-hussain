@@ -31,7 +31,7 @@ The [16 December log](https://github.com/ib-hussain/arch-style-dock-ib-hussain/b
 | 02:35:45 | One timestamped 1000 ms dock timeline warning appears before the 02:41:19 restart. The short journal repeats it. The release checks both the mapped flag and an attached stage before starting a timeline. A regression test simulates a stale mapped flag. The log does not establish which call triggered the original warning. |
 | After the restart | No later detached dock warning, missing Ubuntu schema crash or dock JavaScript exception appeared in the supplied excerpt. Update checks for rice-top-bar, unavailable search providers, wallpaper decoding and the MacTahoe length warning are separate diagnostics. |
 
-The transcript tried an installer path from the dock checkout, then ran `make install` successfully. Use the [correct installation path](INSTALLATION.md) for the checkout in hand. Raw desktop logs now stay local. The [previous investigation](https://github.com/ib-hussain/arch-style-dock-ib-hussain/blob/be86391/WORKLOG.md) preserves the detailed measurements, source analysis and test commands. [Earlier screenshots](https://github.com/ib-hussain/arch-style-dock-ib-hussain/tree/main/media/screenshots) retain their host filenames. Some December 10 filenames were five hours ahead of the guest.
+The transcript tried an installer path from the dock checkout, then ran `make install` successfully. Use the [correct installation path](INSTALLATION.md) for the checkout in hand. Keep future raw desktop logs local. The [previous investigation](https://github.com/ib-hussain/arch-style-dock-ib-hussain/blob/be86391/WORKLOG.md) preserves the detailed measurements, source analysis and test commands. [Earlier screenshots](https://github.com/ib-hussain/arch-style-dock-ib-hussain/tree/main/media/screenshots) retain their host filenames. Some December 10 filenames were five hours ahead of the guest.
 
 ## Regression history
 
@@ -59,11 +59,18 @@ The striped background exposes a change that a repaint comparison alone cannot d
 - GNOME’s installer accepted the 20-file ZIP and a forced upgrade with the cache and data directories on one filesystem. The first isolated attempt put them on separate filesystems. [Troubleshooting](INSTALLATION.md#troubleshooting) includes the workaround.
 - The installed ZIP ran under GNOME Shell and Mutter 48.7 on Xvfb, using software GL and a private D-Bus session. The MacTahoe and Papirus-Dark glass test used temporary launchers. All 24 pairs matched across the bottom 170 rows exactly. Fourteen overview, window and toggle comparisons passed at threshold 8. Three disables left zero dock actors. Three edge approaches and the off-centre hold passed. All seven GTK switches appeared and the smooth setting toggled in both directions.
 - The matching Arch installer runtime showed all 129 expected dots in 21 states with up to eight GTK test applications. All 21 glass comparisons passed. No detached timeline warning or dock JavaScript exception appeared in these runs. The isolated session lacked a trash monitor and some desktop services. The preferences process warned about D-Bus and the theme produced a CSS length warning.
-- The supplied WOFF identifies itself as San Francisco Display. Its embedded licence (name record 13) restricts it to Apple Watch development without separate written permission. Keep it out of release assets. The tooltip requests the installed family and falls back through the desktop. A WOFF copied into an extension folder does not register a GNOME font.
-
+- The original 3.0.0 ZIP used an installed font or the desktop fallback. The [current build](#tooltip-fonts-after-300) stages two faces.
 
 ## Ubuntu GNOME 50.1 startup
 
 The [16 December Ubuntu transcript](https://github.com/ib-hussain/arch-style-dock-ib-hussain/blob/84fd852/PRESENT_LOGS.txt) shows two stages. The running Shell first failed to discover the new installation. After login the extension loaded but Shell rejected `affectsInputRegion` in `addChrome` at 04:38:27. The journal filters repeat the same failure. With the option removed and a fresh session the maintainer recorded `ACTIVE` on Wayland.
 
 Commit `5e610a0` omitted the option everywhere. Shell 48 on X11 still includes the full rectangle in its input region by default, so exclude the strip and strut there, including when returning from overview. Leave the edge and dock sensors interactive. On Wayland omit the property entirely. Ubuntu pressure and motion still need the [desktop checks](../TODO.md).
+
+## Tooltip fonts after 3.0.0
+
+Commit `84fd852` supplied two WOFF files. Font metadata identifies file 2 as Regular (400) and file 1 as Bold (700). File 2 matches the earlier regular WOFF byte for byte. Both retain the Apple Watch restriction in name record 13. The [font notice](../assets/LICENSE) separates those terms from the maintainer’s original contributions. Linux packaging does not grant additional rights.
+
+In a clean session Pango 1.56.3 accepted both WOFF paths but rendered Noto Sans. The build now unpacks TrueType at staging time. An independent FontTools comparison found the same 20 tables per face, allowing only the rebuilt file checksum adjustment. The HTML examples use the original WOFFs.
+
+The 23-file ZIP passed a clean GNOME install and forced upgrade. On GNOME 48.7 X11 under Xvfb with MacTahoe and Papirus-Dark, the actual Visual Studio Code text run used San Francisco Display in both modes. Pango resolved the bold face too. All 24 glass pairs matched on redraw and 14 overview, window and toggle comparisons passed. Three disables left zero dock actors. The edge dwell, hide and desktop click beside the dock ran in a separate session. The offline suite passed 11 motion recordings, 16 settled states, 57 lifecycle tests and 53 injected defects.

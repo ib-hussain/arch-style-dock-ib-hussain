@@ -27,6 +27,23 @@ import { CSS, FOCUS_TABLE, type Geometry, paintGeometry, type Rect } from "./mod
 import { supportsRoundedClip } from "./roundedClip.js";
 import { SignalManager } from "./signalManager.js";
 
+/** St uses Pango for both measuring and painting. Register the family before
+ * the first width request. The font map lives for the Shell process, so reuse
+ * existing faces across toggles and leave the desktop font settings alone. */
+function loadTooltipFonts(label: St.Label, extensionPath: string): void {
+  const map = label.clutter_text.get_pango_context().get_font_map();
+  if (typeof map?.add_font_file !== "function" || map.get_family("San Francisco Display")) return;
+
+  try {
+    for (const weight of [400, 700]) {
+      map.add_font_file(`${extensionPath}/assets/dock-${weight}.ttf`);
+    }
+  } catch (error) {
+    // A damaged or partial installation must still leave the dock usable.
+    console.warn(`macos-dock: could not load a tooltip font: ${error}`);
+  }
+}
+
 /** Height of the strip the dock is drawn in. The highest thing painted is the tooltip, 69px above the container. */
 export const STRIP_HEIGHT = 160;
 
@@ -181,6 +198,7 @@ export class DockView {
   constructor(
     private readonly input: ViewInput,
     scale: number,
+    extensionPath: string,
   ) {
     this.scale = scale;
 
@@ -216,6 +234,7 @@ export class DockView {
       x_align: Clutter.ActorAlign.CENTER,
       y_align: Clutter.ActorAlign.CENTER,
     });
+    loadTooltipFonts(this.tooltipLabel, extensionPath);
     this.tooltip = new St.Bin({
       style_class: "macos-dock-tooltip",
       child: this.tooltipLabel,

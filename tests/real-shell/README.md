@@ -88,6 +88,8 @@ python3 tests/real-shell/check_glass.py /tmp/dock-real-shell/out-glass
 python3 tests/real-shell/compare_pairs.py /tmp/dock-real-shell/out-glass 8
 ```
 
+For a current build with Pango 1.56 or later, add `DOCK_CHECK_FONTS=1` to the scenario command in a clean session without San Francisco Display installed. The test reads the actual text run for the Visual Studio Code tooltip in each zoom mode and resolves the bold face separately. A silent substitution fails the test. Leave this off for older builds or when testing fallback.
+
 The scenario checks the tooltip and waits for magnification to settle before each live capture. It requests a stage redraw and uses the same capture method for the second picture. Each mode produces twelve pairs across stripes, white and dark backgrounds. Builds without the new setting run the first mode only.
 
 `check_glass.py` tests for soft stripes inside the top corners and untouched pixels outside all four arcs. It should detect the sharp stripes in the older three-box rendering. Run this check on Mutter with `Mtk.Region`. Add `--exact` for cursor-free X11 captures to compare all pixels in the bottom 170 rows, including the tooltip. The Wayland launcher can include the software pointer. See [the comparison and test environment](../../.agents/MEMORY.md#pear-dock-comparison).
