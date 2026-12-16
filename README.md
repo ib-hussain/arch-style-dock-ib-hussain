@@ -35,6 +35,6 @@ The first stable release was tested on **Arch Linux, GNOME Shell 48.5 and X11 in
 
 ## Credits
 
-Ibrahim Hussain developed this dock from [vinnytherobot/MacOSDock](https://github.com/vinnytherobot/MacOSDock). The current extension has its own identity, layout engine, GNOME integration and rendering code. The original [MIT notice](LICENSE.MacOSDock) accompanies the [GPLv3 licence](LICENSE).
+Ibrahim Hussain developed this dock from [vinnytherobot/MacOSDock](https://github.com/vinnytherobot/MacOSDock). The current extension has its own identity, layout engine, GNOME integration and rendering code. 
 
 The [HTML reference](examples/production-mockup.html) draws on [Vihanga’s Big Sur dock](https://codepen.io/vihanga/pen/gOmXvRr). [Pear Dock](https://github.com/pearOS-archlinux/pkgbuilds/tree/8bb2a285673e15d907825b0c79d14b074e52ebcb/pearos-dock) by Alexandru Balan, derived from Victor Calles’s [WaveTask](https://github.com/vickoc911/org.kde.plasma.wavetask), inspired the rounded blur and optional smooth zoom.

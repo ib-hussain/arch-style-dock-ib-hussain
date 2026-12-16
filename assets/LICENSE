@@ -1,31 +1,3 @@
-Dock font notices
-=================
-
-The supplied files identify themselves as San Francisco Display by Apple Inc.
-
-    myCustom_SF_looking_linux_font.2.woff  ->  dock-400.ttf  (Regular)
-    myCustom_SF_looking_linux_font.1.woff  ->  dock-700.ttf  (Bold)
-
-The build unpacks the TrueType tables without changing the font names or
-licence records. The extension's GPL and the MIT terms below grant no
-rights to Apple's font data. Obtain separate permission for use or
-redistribution outside the terms in the fonts.
-
-Embedded licence (name ID 13, both fonts)
------------------------------------------
-
-This San Francisco font is licensed to you by Apple Inc. (“Apple”) in consideration of your agreement to the following terms. If you do not agree with these terms, do not use the San Francisco font.
-
-You may use the San Francisco font solely for purposes of design and development of applications for the Apple Watch. The foregoing right includes the right to show the San Francisco font in screen shots, images or mock-ups of an Apple Watch application.
-
-This San Francisco font is pre-release and is subject to change and should not be relied upon as a final commercial release of the San Francisco font. You may use this font only for the purposes described in this License and only if you are a Registered Apple Developer who is part of an iOS Developer Program team, or as otherwise expressly permitted by Apple in writing. To the extent that there are any inconsistent terms in any applicable Apple software license agreements, these terms shall govern your use of the San Francisco font.
-
-Original contributions
-----------------------
-
-The following terms apply only to original contributions by Ibrahim Hussain
-to these assets, to the extent he owns them.
-
 MIT License
 
 Copyright (c) 2026 Ibrahim Hussain

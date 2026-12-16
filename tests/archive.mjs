@@ -47,7 +47,7 @@ const fonts = new Map([
 const expected = [
   ...fonts.keys(), "assets/LICENSE",
   "extension.js", "prefs.js", "metadata.json", "stylesheet.css", "media/logo.png",
-  "LICENSE", "LICENSE.MacOSDock", `schemas/${manifest["settings-schema"]}.gschema.xml`,
+  "LICENSE", `schemas/${manifest["settings-schema"]}.gschema.xml`,
   ...readdirSync("src/lib").filter(name => name.endsWith(".ts")).map(name => `lib/${name.slice(0, -3)}.js`),
 ];
 const files = execFileSync("unzip", ["-Z1", zip], { encoding: "utf8" }).trimEnd().split("\n");

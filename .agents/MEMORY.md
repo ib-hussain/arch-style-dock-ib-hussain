@@ -8,7 +8,7 @@ The target is a macOS-style desktop with an Arch app-grid button at the far left
 
 The reference has a 60 px dock, 50 px icon slots, 16 px glass corners, 20 px bottom clearance and 5 px running dots. The centre of an icon, its tooltip, click target and dot must agree through animation. The [architecture](ARCHITECTURE.md) explains ownership. The [developer guide](DEVELOPMENT.md) lists checks.
 
-The main extension descended from [vinnytherobot/MacOSDock](https://github.com/vinnytherobot/MacOSDock) and uses its own rendering and lifecycle model. Preserve [the MIT notice](../LICENSE.MacOSDock) and the [project licence](../LICENSE). Both development branches were retired on 16 December 2026. The general backend (`codex/general-dock-backend`, `867645d`) reached `main`. The separate Ubuntu experiment (`codex/ubuntu-dock-native`, `06c5a16`) used `arch-native-dock@ib-hussain` and stayed separate. Start future branches from `main`. The frozen Arch installer uses its own GNOME 48-only copy. See [snapshot sync](SKILLS.md#keep-the-arch-installer-aligned).
+The main extension descended from [vinnytherobot/MacOSDock](https://github.com/vinnytherobot/MacOSDock) and uses its own rendering and lifecycle model. Preserve the [project licence](../LICENSE). Both development branches were retired on 16 December 2026. The general backend (`codex/general-dock-backend`, `867645d`) reached `main`. The separate Ubuntu experiment (`codex/ubuntu-dock-native`, `06c5a16`) used `arch-native-dock@ib-hussain` and stayed separate. Start future branches from `main`. The frozen Arch installer uses its own GNOME 48-only copy. See [snapshot sync](SKILLS.md#keep-the-arch-installer-aligned).
 
 ## Arch VM acceptance
 
