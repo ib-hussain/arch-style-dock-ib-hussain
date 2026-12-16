@@ -9,7 +9,7 @@ dist-legacy/
 *.tsbuildinfo
 
 # Raw diagnostics and recordings
-/PRESENT_LOGS.txt
+# /PRESENT_LOGS.txt
 logs.txt
 *.log
 *.webm

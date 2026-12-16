@@ -1,0 +1,168 @@
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: make install
+npm run clean
+
+> macos-dock@3.0.0 clean
+> rm -rf dist
+
+npm run build
+
+> macos-dock@3.0.0 build
+> node ./node_modules/typescript/bin/tsc
+
+glib-compile-schemas --strict schemas/
+mkdir -p dist/media dist/schemas
+cp metadata.json stylesheet.css LICENSE dist/
+cp media/logo.png dist/media/
+cp schemas/*.gschema.xml dist/schemas/
+mkdir -p "/home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain"
+cp -R dist/. "/home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/"
+glib-compile-schemas --strict "/home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/schemas"
+Installed. Log out, sign back in, then run make enable.
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: gnome-extensions enable arch-style-dock@ib-hussain
+Extension “arch-style-dock@ib-hussain” does not exist
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: gnome-extensions list
+ding@rastersoft.com
+snapd-prompting@canonical.com
+snapd-search-provider@canonical.com
+tiling-assistant@ubuntu.com
+ubuntu-appindicators@ubuntu.com
+web-search-provider@ubuntu.com
+apps-menu@gnome-shell-extensions.gcampax.github.com
+launch-new-instance@gnome-shell-extensions.gcampax.github.com
+places-menu@gnome-shell-extensions.gcampax.github.com
+window-list@gnome-shell-extensions.gcampax.github.com
+auto-move-windows@gnome-shell-extensions.gcampax.github.com
+drive-menu@gnome-shell-extensions.gcampax.github.com
+light-style@gnome-shell-extensions.gcampax.github.com
+native-window-placement@gnome-shell-extensions.gcampax.github.com
+screenshot-window-sizer@gnome-shell-extensions.gcampax.github.com
+status-icons@gnome-shell-extensions.gcampax.github.com
+system-monitor@gnome-shell-extensions.gcampax.github.com
+user-theme@gnome-shell-extensions.gcampax.github.com
+windowsNavigator@gnome-shell-extensions.gcampax.github.com
+workspace-indicator@gnome-shell-extensions.gcampax.github.com
+ubuntu-dock@ubuntu.com
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: 
+
+AFTER LOGIN TO THE SHELL:
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: journalctl -b /usr/bin/gnome-shell --no-pager | grep -iE 'arch-|dock'
+Dec 16 04:04:51 ibLaptop gnome-shell[3174]: Found user extension ubuntu-dock@ubuntu.com, but not loading from /home/ibrahim/.local/share/gnome-shell/extensions/ubuntu-dock@ubuntu.com directory as part of session mode.
+Dec 16 04:38:27 ibLaptop gnome-shell[96667]: Extension arch-style-dock@ib-hussain: Error: Unrecognized parameter "affectsInputRegion"
+                                               addDesktopChrome@file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/lib/dock.js:416:28
+                                               Dock@file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/lib/dock.js:115:14
+                                               enable@file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/extension.js:11:21
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: make install 
+npm run clean
+
+> macos-dock@3.0.0 clean
+> rm -rf dist
+
+npm run build
+
+> macos-dock@3.0.0 build
+> node ./node_modules/typescript/bin/tsc
+
+glib-compile-schemas --strict schemas/
+mkdir -p dist/media dist/schemas
+cp metadata.json stylesheet.css LICENSE dist/
+cp media/logo.png dist/media/
+cp schemas/*.gschema.xml dist/schemas/
+mkdir -p "/home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain"
+cp -R dist/. "/home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/"
+glib-compile-schemas --strict "/home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/schemas"
+Installed. Log out, sign back in, then run make enable.
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: make enable
+gnome-extensions enable arch-style-dock@ib-hussain
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: gnome-extensions info arch-style-dock@ib-hussain
+arch-style-dock@ib-hussain
+  Name: Arch-MacOS Dock
+  Description: A macOS-style dock for GNOME Shell with an Arch launcher, rounded glass, optional smooth magnification, running indicators and automatic hiding.
+  Path: /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain
+  URL: https://github.com/ib-hussain/arch-style-dock-ib-hussain
+  Version: 3.0.0 (20)
+  Enabled: Yes
+  State: ERROR
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: 
+
+VSCODE APPLIES THE FIX AND I LOGGED OUT AND IN AND THIS IS THE RESULT:
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: gnome-extensions info arch-style-dock@ib-hussain
+arch-style-dock@ib-hussain
+  Name: Arch-MacOS Dock
+  Description: A macOS-style dock for GNOME Shell with an Arch launcher, rounded glass, optional smooth magnification, running indicators and automatic hiding.
+  Path: /home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain
+  URL: https://github.com/ib-hussain/arch-style-dock-ib-hussain
+  Version: 3.0.0 (20)
+  Enabled: Yes
+  State: ACTIVE
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: journalctl -b /usr/bin/gnome-shell --no-pager | grep -iE 'arch-style|-dock|hussain|ib-hussain'
+Dec 16 04:04:51 ibLaptop gnome-shell[3174]: Found user extension ubuntu-dock@ubuntu.com, but not loading from /home/ibrahim/.local/share/gnome-shell/extensions/ubuntu-dock@ubuntu.com directory as part of session mode.
+Dec 16 04:05:02 ibLaptop gnome-shell[3174]: [rice-top-bar@ib-hussain] enabling
+Dec 16 04:05:02 ibLaptop gnome-shell[3174]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
+Dec 16 04:05:02 ibLaptop gnome-shell[3174]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
+Dec 16 04:05:02 ibLaptop gnome-shell[3174]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
+Dec 16 04:05:12 ibLaptop gnome-shell[3174]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
+Dec 16 04:38:27 ibLaptop gnome-shell[96667]: [rice-top-bar@ib-hussain] enabling
+Dec 16 04:38:27 ibLaptop gnome-shell[96667]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
+Dec 16 04:38:27 ibLaptop gnome-shell[96667]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
+Dec 16 04:38:27 ibLaptop gnome-shell[96667]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
+Dec 16 04:38:27 ibLaptop gnome-shell[96667]: Extension arch-style-dock@ib-hussain: Error: Unrecognized parameter "affectsInputRegion"
+                                               addDesktopChrome@file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/lib/dock.js:416:28
+                                               Dock@file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/lib/dock.js:115:14
+                                               enable@file:///home/ibrahim/.local/share/gnome-shell/extensions/arch-style-dock@ib-hussain/extension.js:11:21
+Dec 16 04:38:33 ibLaptop gnome-shell[96667]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
+Dec 16 04:53:12 ibLaptop gnome-shell[137443]: [rice-top-bar@ib-hussain] enabling
+Dec 16 04:53:12 ibLaptop gnome-shell[137443]: [rice-top-bar@ib-hussain] applied transparent inline style to panelBox
+Dec 16 04:53:12 ibLaptop gnome-shell[137443]: [rice-top-bar@ib-hussain] applied transparent inline style to panel
+Dec 16 04:53:12 ibLaptop gnome-shell[137443]: [rice-top-bar@ib-hussain] enabled; transparent panel style is active
+Dec 16 04:53:17 ibLaptop gnome-shell[137443]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
+Dec 16 04:59:49 ibLaptop gnome-shell[137443]: Error while downloading update for extension rice-top-bar@ib-hussain: (Unexpected response: Not Found)
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: gnome-shell --version
+GNOME Shell 50.1
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: npm --version
+11.17.0
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: node --version
+v24.19.0
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: fastfetch
+
+
+
+
+                  -`
+                 .o+`
+                `ooo/
+               `+oooo:
+              `+oooooo:
+              -+oooooo+:
+            `/:-:++oooo+:
+           `/++++/+++++++:                ibrahim@ibLaptop
+          `/++++++++++++++:
+         `/+++ooooooooooooo/`             ┌────────────────────── Operating System ──────────────────────┐
+        ./ooosssso++osssssso+`            󰨡 OS: ▸ Ubuntu 26.04 (Resolute Raccoon) x86_64
+       .oossssso-````/ossssss+`            Kernel:   ▸ Linux 7.0.0-44-generic
+      -osssssso.      :ssssssso.           Shell:  ▸ bash 5.3.9
+     :osssssss/        osssso+++.          Terminal:  ▸ code 1.149.0
+    /ossssssss/        +ssssooo/-         󰌾 DM:  ▸ gdm-password 50.1 (Wayland)
+  `/ossssso+/:-        -:/+osssso+-        DE:  ▸ GNOME 50.1
+ `+sso+:-`                 `.-/+oso:       WM:  ▸ Mutter (Wayland)
+`++:.                           `-/+/     󰃣 WM Theme:  ▸ MacTahoe-Dark-blue
+.`                                 `/      Packages:  ▸ 2204 (dpkg)
+                                          ├────────────────────── Device ────────────────────────────────┤
+                                          󰟀 Host:  ▸ HP Notebook
+                                           BIOS:  ▸ F.34 (15.34)
+                                           RAM Memory:  ▸ 7.07 GiB / 11.05 GiB (64%)
+                                          󰾴 Swap:  ▸ 1.30 MiB / 4.00 GiB (0%)
+                                          󰍛 Processor:  ▸ Intel(R) Core(TM) i5-7200U (4) @ 3.10 GHz
+                                          󰢮 Videocard:  ▸ Intel HD Graphics 620 @ 1.00 GHz [Integrated]
+                                          │ Storage:   ▸ 37.28 GiB / 63.09 GiB (59%) - ext4
+                                          │ Storage:   ▸ 699.60 GiB / 862.50 GiB (81%) - fuseblk
+                                          │ Storage:   ▸ 205.21 GiB / 232.28 GiB (88%) - fuseblk
+                                          ├─────────────────────── Machine Information ──────────────────┤
+                                          󰁹 Battery:  ▸ 100% [AC Connected]
+                                           Uptime:  ▸ 1 hour, 4 mins
+                                           DateTime:  ▸ 2026-12-16 05:06:38
+                                           OS Time Life:  ▸ 113 days
+                                          󰇧 Locale:  ▸ en_US.UTF-8
+                                          └──────────────────────────────────────────────────────────────┘
+                                                                  ● ● ● ● ● ● ● ●
+
+ibrahim@ibLaptop{/DataDrive/Downloads/Repositories/arch-style-dock-ib-hussain/main}: 

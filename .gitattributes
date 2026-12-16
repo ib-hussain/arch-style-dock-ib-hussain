@@ -7,5 +7,5 @@ package-lock.json whitespace=cr-at-eol
 *.webp binary
 *.zip binary
 # Keep reference-only material out of exported sources.
-assets/sanfranciscodisplay-regular-webfont.woff binary export-ignore
+assets/**.woff binary export-ignore
 media/screenshots export-ignore
